@@ -25,24 +25,28 @@ DDE 6.3 does not use them.
 4. `treeland-protocols` (Wayland protocols) - uploaded
 5. `dtkgui` (Qt 6 GUI library, Treeland support enabled) - uploaded
 6. `dtkdeclarative` (Qt Quick / QML library) - uploaded
-7. `dtkwidget` (Qt Widgets library) - upload retry needed
+7. `dtkwidget` (Qt Widgets library) - uploaded
 
 Only the Qt 6 build is packaged (`-DDTK5=OFF`).
 
 ## DDE base
 
-8. `dde-api` (Go, vendored snapshot) - packaged
-9. `dde-daemon` (Go, vendored snapshot with dde-api 6.3.0) - packaged
-10. `dde-qt-dbus-factory` - not required by DDE 6.3 core; Ubuntu's Qt 5
-    package is left untouched
-11. `dde-appearance`, `dde-launchpad`, `dde-control-center`
-12. `dde-shell` (three-island dock patches)
-13. `dde-file-manager` and its DTK/Qt 6 dependencies
-14. remaining DDE session, portal, theme and tray packages
+8. `dde-api` (Go, vendored snapshot) - uploaded
+9. `dde-daemon` (Go, vendored snapshot with dde-api 6.3.0) - uploaded
+10. `dde-application-manager` - uploaded
+11. `dde-tray-loader` - uploaded
+12. `deepin-pw-check` - uploaded
+13. `wlr-protocols` - uploaded
+14. `dde-launchpad` - uploaded
+15. `dde-control-center` - uploaded
+16. `dde-appearance` - uploaded (merged snapshot revision pending)
+17. `dde-shell` (three-island dock patches) - uploaded (merged snapshot revision pending)
+18. `dde-file-manager` and its DTK/Qt 6 dependencies
+19. remaining DDE session, portal, theme and tray packages
 
 ## Treeland (experimental)
 
-15. `dde-wlroots`, `treeland`, `ddm`
+20. `dde-wlroots`, `treeland`, `ddm`
 
 The Vulkan renderer needs Qt 6.11 APIs and must be disabled for Ubuntu
 26.04's Qt 6.10.  The overlay patch
