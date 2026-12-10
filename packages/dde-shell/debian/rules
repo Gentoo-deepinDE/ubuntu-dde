@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+		-DBUILD_WITH_X11=ON \
+		-DDS_BUILD_WITH_QT6=ON \
+		-DBUILD_TESTING=OFF \
+		-DBUILD_EXAMPLES=OFF \
+		-DFRAME_BUILD_COVERAGE=OFF \
+		-DAPPLETS_BUILD_COVERAGE=OFF \
+		-DDOCK_BUILD_COVERAGE=OFF

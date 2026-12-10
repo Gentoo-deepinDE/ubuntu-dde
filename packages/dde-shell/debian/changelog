@@ -1,0 +1,6 @@
+dde-shell (6.3.0-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Include the three-island dock, notification and tray fixes.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 03:50:00 +0800

@@ -1,0 +1,13 @@
+Source snapshot
+---------------
+https://github.com/Gentoo-deepinDE/dde-appearance (tag 6.3.0)
+
+sha256: 408eb06082f397bac8f7e258c6ccc71c046f3469c12715d6d3222dd8e3ee5617
+
+Contains upstream dde-appearance 6.3.0 with the overlay patches already
+merged:
+
+  dde-base/dde-appearance/files/01-gtk-wayland-settings.patch
+  dde-base/dde-appearance/files/03-sync-dtk-theme-type.patch
+
+Patches are maintained in dde-overlay; this tree is the merged result.

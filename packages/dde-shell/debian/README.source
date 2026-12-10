@@ -1,0 +1,10 @@
+Source snapshot
+---------------
+https://github.com/Gentoo-deepinDE/dde-shell (tag 6.3.0)
+
+sha256: c0766da83f2ac2872e26201fa14123ef5d2e5c6caa432e36ff4ebd82f1e0a71b
+
+Contains upstream dde-shell 6.3.0 with every overlay patch already merged
+(three-island dock, notification card/bubble, tray lifecycle, dock
+keep-showing/solid background and Qt 6.10 build fixes).  Patches remain in
+dde-overlay and are rebased there before a new snapshot is tagged.
