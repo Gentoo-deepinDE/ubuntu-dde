@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DDTK5=OFF \
+		-DBUILD_WITH_SYSTEMD=ON \
+		-DBUILD_EXAMPLES=OFF \
+		-DBUILD_TESTING=OFF \
+		-DBUILD_DOCS=OFF \
+		-DD_DSG_APP_DATA_FALLBACK=/var/dsg/appdata \
+		-DCMAKE_SKIP_BUILD_RPATH=ON

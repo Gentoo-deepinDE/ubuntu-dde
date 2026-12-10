@@ -1,0 +1,58 @@
+Source: dtkcore
+Section: libdevel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               pkg-config,
+               libdtkcommon-dev,
+               libdtk6log-dev (>= 6.7.33),
+               libdbus-1-dev,
+               libicu-dev,
+               libsystemd-dev,
+               libuchardet-dev,
+               qt6-base-dev,
+               qt6-base-dev-tools,
+               qt6-base-private-dev,
+               qt6-tools-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dtkcore
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: libdtk6core
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         lshw
+Multi-Arch: same
+Description: DTK core library for Qt 6 applications
+ DTK Core is the base library of Deepin Qt/C++ applications.  It provides
+ application, logging, settings and utility classes shared by the DTK
+ stack.
+ .
+ This package contains the shared library.
+
+Package: libdtk6core-bin
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         libdtk6core (= ${binary:Version})
+Description: DTK core utilities for Qt 6 applications
+ DTK Core is the base library of Deepin Qt/C++ applications.
+ .
+ This package contains the command line utilities shipped with DTK Core.
+
+Package: libdtk6core-dev
+Architecture: any
+Depends: ${misc:Depends},
+         libdtk6core (= ${binary:Version}),
+         libdtk6core-bin (= ${binary:Version}),
+         libdtkcommon-dev,
+         libdtk6log-dev
+Description: DTK core development files for Qt 6 applications
+ DTK Core is the base library of Deepin Qt/C++ applications.
+ .
+ This package contains the headers, CMake package files and pkg-config
+ metadata needed to build against DTK Core.
