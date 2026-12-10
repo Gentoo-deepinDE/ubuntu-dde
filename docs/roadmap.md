@@ -41,12 +41,14 @@ Only the Qt 6 build is packaged (`-DDTK5=OFF`).
 15. `dde-control-center` - uploaded
 16. `dde-appearance` - uploaded (merged snapshot revision pending)
 17. `dde-shell` (three-island dock patches) - uploaded (merged snapshot revision pending)
-18. `dde-file-manager` and its DTK/Qt 6 dependencies
-19. remaining DDE session, portal, theme and tray packages
+18. `dde-session-shell` (needed by dde-network-core and the greeter)
+19. `dde-network-core` (needs dde-session-shell-dev; includes the NM flags fix)
+20. `dde-file-manager` and its DTK/Qt 6 dependencies
+21. remaining DDE session, portal, theme and tray packages
 
 ## Treeland (experimental)
 
-20. `dde-wlroots`, `treeland`, `ddm`
+22. `dde-wlroots`, `treeland`, `ddm`
 
 The Vulkan renderer needs Qt 6.11 APIs and must be disabled for Ubuntu
 26.04's Qt 6.10.  The overlay patch
