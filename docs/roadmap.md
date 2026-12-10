@@ -2,33 +2,47 @@
 
 Target: Ubuntu 26.04 (resolute), `ppa:up-inhalchu/ubuntu-deepinde`.
 
-The build order follows the dependency chain.  A package can only be built
-after the packages listed before it have published successfully.
+Build order follows the dependency chain.  A package is only uploaded when
+every Build-Depends is available in the Ubuntu 26.04 archive or has been
+published earlier in this PPA, and its version constraint is satisfied.
+
+## Qt policy
+
+Qt 6 comes from the Ubuntu 26.04 archive (currently 6.10).  This PPA does
+not build, bundle, vendor or replace Qt itself.  Do not add a Qt minor
+version to package or PPA text.
+
+Ubuntu archive packages may be replaced only when the replacement keeps the
+DDE session buildable and the impact is limited to users who explicitly add
+this PPA.  Qt packages and the Qt 5 `libdframeworkdbus2` are not replaced;
+DDE 6.3 does not use them.
 
 ## DTK base
 
 1. `dtkcommon` (data / CMake helpers) - uploaded
-2. `dtklog` (Qt 6 logging library) - packaged, awaiting upload
-3. `dtkcore` (Qt 6 core library) - packaged
-4. `dtkgui` (Qt 6 GUI library)
-5. `dtkdeclarative` (Qt Quick / QML library)
-6. `dtkwidget` (Qt Widgets library)
+2. `dtklog` (Qt 6 logging library) - uploaded
+3. `dtkcore` (Qt 6 core library) - uploaded
+4. `treeland-protocols` (Wayland protocols) - uploaded
+5. `dtkgui` (Qt 6 GUI library, Treeland support enabled) - uploaded
+6. `dtkdeclarative` (Qt Quick / QML library) - uploaded
+7. `dtkwidget` (Qt Widgets library) - upload retry needed
 
-Only the Qt 6 build is packaged (`-DDTK5=OFF`).  Qt comes from the Ubuntu
-archive; do not add a Qt minor version to package or PPA text.
+Only the Qt 6 build is packaged (`-DDTK5=OFF`).
 
 ## DDE base
 
-7. `dde-qt-dbus-factory`
-8. `dde-api`, `dde-daemon`
-9. `dde-appearance`, `dde-launchpad`, `dde-control-center`
-10. `dde-shell` (three-island dock patches)
-11. `dde-file-manager` and its DTK/Qt 6 dependencies
-12. remaining DDE session, portal, theme and tray packages
+8. `dde-api` (Go, vendored snapshot) - packaged
+9. `dde-daemon` (Go, vendored snapshot with dde-api 6.3.0) - packaged
+10. `dde-qt-dbus-factory` - not required by DDE 6.3 core; Ubuntu's Qt 5
+    package is left untouched
+11. `dde-appearance`, `dde-launchpad`, `dde-control-center`
+12. `dde-shell` (three-island dock patches)
+13. `dde-file-manager` and its DTK/Qt 6 dependencies
+14. remaining DDE session, portal, theme and tray packages
 
 ## Treeland (experimental)
 
-13. `dde-wlroots`, `treeland-protocols`, `treeland`, `ddm`
+15. `dde-wlroots`, `treeland`, `ddm`
 
 The Vulkan renderer needs Qt 6.11 APIs and must be disabled for Ubuntu
 26.04's Qt 6.10.  The overlay patch
@@ -43,3 +57,10 @@ mirror the runtime packages of the overlay meta
 (`dde-base/deepin-desktop-full`) using the Ubuntu binary package names
 produced by this PPA.  Do not upload it until all of its dependencies have
 published.
+
+## Source snapshots
+
+Packages that need Go vendoring or merged patches have a standalone
+per-package source repository under https://github.com/Gentoo-deepinDE.
+The patches remain in `dde-overlay`; the Ubuntu packaging consumes the
+tagged snapshot as its `.orig.tar.gz`.

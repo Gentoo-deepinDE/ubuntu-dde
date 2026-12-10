@@ -1,0 +1,6 @@
+dde-daemon (6.3.0-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Build against the vendored source snapshot (dde-api 6.3.0 included).
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 02:40:00 +0800

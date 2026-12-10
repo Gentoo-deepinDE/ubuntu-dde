@@ -1,0 +1,15 @@
+Source snapshot
+---------------
+This package uses the standalone source snapshot from
+
+  https://github.com/Gentoo-deepinDE/dde-api  (tag 6.3.0)
+
+sha256: a2695d489bea54fe46e0f0e4a601e567fd093a1b8b6ada60231baa2c8b089a0d
+
+It contains upstream dde-api 6.3.0, a complete Go vendor tree, the packager
+README and the patch maintained in dde-overlay:
+
+  dde-base/dde-api/files/0001-install-dev-module-mode.patch
+
+The overlay remains the source of truth for the patch.  The snapshot is
+built with GO111MODULE=on, GOFLAGS=-mod=vendor and GOPROXY=off.

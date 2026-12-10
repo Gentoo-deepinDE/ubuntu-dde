@@ -1,0 +1,24 @@
+#!/usr/bin/make -f
+
+export GOCACHE = $(CURDIR)/debian/gocache
+export GO111MODULE = on
+export GOFLAGS = -mod=vendor
+export GOPROXY = off
+export GOBUILD_OPTIONS = -ldflags '-linkmode=external -extldflags "-Wl,-z,relro,-z,now,-pie,-z,noexecstack"'
+
+%:
+	dh $@ --buildsystem=makefile
+
+override_dh_auto_build:
+	dh_auto_build -- build-binary build-dev ts-to-policy
+
+override_dh_auto_install:
+	cp -f misc/sysusers/deepin-daemon.conf debian/deepin-daemon.sysusers
+	dh_installsysusers --name=deepin-daemon
+	dh_auto_install -- INSTALL_LOCALE_HELPER=1
+
+override_dh_installsystemd:
+	dh_installsystemd --no-start --no-restart-on-upgrade
+
+override_dh_strip:
+	dh_strip --dbgsym-migration=dde-api-dbg

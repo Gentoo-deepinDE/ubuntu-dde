@@ -1,0 +1,15 @@
+Source snapshot
+---------------
+This package uses the standalone source snapshot from
+
+  https://github.com/Gentoo-deepinDE/dde-daemon  (tag 6.3.0)
+
+It contains upstream dde-daemon 6.3.0, a complete Go vendor tree including
+dde-api 6.3.0, and the overlay patches already applied:
+
+  dde-base/dde-daemon/files/01-wallpaper-dirs-mkdir.patch
+  dde-base/dde-daemon/files/03-config-manager-optional.patch
+
+Patch 02-ddcutil-2.x.patch is already part of upstream 6.3.0.  Patches are
+maintained in dde-overlay; the snapshot is built with GO111MODULE=on,
+GOFLAGS=-mod=vendor and GOPROXY=off.

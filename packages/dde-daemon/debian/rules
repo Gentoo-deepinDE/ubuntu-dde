@@ -1,0 +1,22 @@
+#!/usr/bin/make -f
+
+export GOCACHE = $(CURDIR)/debian/gocache
+export GO111MODULE = on
+export GOFLAGS = -mod=vendor
+export GOPROXY = off
+export BUILD_TAGS =
+export CFLAGS = -W -Wall -fPIC -fstack-protector-all -z relro -z noexecstack -z now -pie
+
+%:
+	dh $@ --buildsystem=makefile
+
+override_dh_auto_build:
+	dh_auto_build -- build
+
+override_dh_auto_install:
+	dh_auto_install
+	dh_installsysusers dde-daemon.sysusers
+	dh_installtmpfiles dde-daemon.tmpfiles
+
+override_dh_installsystemd:
+	dh_installsystemd --no-start --no-stop-on-upgrade
