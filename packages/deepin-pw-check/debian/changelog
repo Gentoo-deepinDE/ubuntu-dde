@@ -1,0 +1,6 @@
+deepin-pw-check (6.0.13-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Build with a vendored Go module tree; no network access at build time.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 04:45:00 +0800

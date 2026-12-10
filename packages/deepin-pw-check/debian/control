@@ -1,0 +1,45 @@
+Source: deepin-pw-check
+Section: devel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               golang-go,
+               pkg-config,
+               libcrack2-dev,
+               libiniparser-dev,
+               libpam0g-dev,
+               deepin-gettext-tools
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-pw-check
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-pw-check
+Architecture: any
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         policykit-1
+Description: DDE password check service
+ deepin-pw-check verifies password strength for the DDE account and
+ authentication panels and provides the corresponding D-Bus service.
+
+Package: libdeepin-pw-check
+Architecture: any
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         libpam-runtime
+Breaks: libpam-cracklib
+Replaces: libpam-cracklib
+Description: DDE password check library and PAM module
+ This package contains the shared library and the PAM module used by the
+ DDE password check service.
+
+Package: libdeepin-pw-check-dev
+Architecture: any
+Depends: libdeepin-pw-check (= ${binary:Version}),
+         ${misc:Depends},
+         ${shlibs:Depends}
+Description: development files for deepin-pw-check
+ This package contains the header, static library and pkg-config metadata
+ for deepin-pw-check.

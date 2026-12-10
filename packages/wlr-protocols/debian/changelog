@@ -1,0 +1,5 @@
+wlr-protocols (0.0.1-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 04:30:00 +0800

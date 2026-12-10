@@ -60,10 +60,15 @@ published.
 
 ## Source snapshots
 
-Packages that need Go vendoring or merged patches have a standalone
-per-package source repository under https://github.com/Gentoo-deepinDE.
-The patches remain in `dde-overlay`; the Ubuntu packaging consumes the
-tagged snapshot as its `.orig.tar.gz`.
+`dde-overlay` is also the patch repository: its `files/` directories are
+small and are the source of truth.  C++/QML packages use the upstream
+tarball plus the overlay patch series; they do not get a full source mirror.
+
+Only packages that need a Go `vendor/` tree (currently `dde-api` and
+`dde-daemon`) have a standalone source snapshot repository under
+https://github.com/Gentoo-deepinDE.  For those, the Ubuntu packaging
+consumes the tagged snapshot as its `.orig.tar.gz`; the patches still
+remain in `dde-overlay`.
 
 Gentoo ebuilds follow the same split:
 

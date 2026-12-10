@@ -1,0 +1,40 @@
+Source: dtklog
+Section: libdevel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               pkg-config,
+               libspdlog-dev,
+               libsystemd-dev,
+               qt6-base-dev,
+               qt6-base-private-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dtklog
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: libdtk6log
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Multi-Arch: same
+Description: simple, convenient and thread-safe logger for Qt-based C++ apps
+ DtkLog is the logging library of the Deepin Toolkit (DTK).  It provides
+ console, file, rolling-file and systemd journal appenders for Qt 6
+ applications.
+ .
+ This package contains the shared library.
+
+Package: libdtk6log-dev
+Architecture: any
+Depends: ${misc:Depends},
+         libdtk6log (= ${binary:Version})
+Description: simple, convenient and thread-safe logger for Qt-based C++ apps
+ DtkLog is the logging library of the Deepin Toolkit (DTK).  It provides
+ console, file, rolling-file and systemd journal appenders for Qt 6
+ applications.
+ .
+ This package contains the development headers, CMake package files and
+ pkg-config metadata.

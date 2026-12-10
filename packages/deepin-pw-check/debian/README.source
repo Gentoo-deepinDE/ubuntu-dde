@@ -1,0 +1,8 @@
+Source snapshot
+---------------
+https://github.com/Gentoo-deepinDE/deepin-pw-check (tag 6.0.13)
+
+Contains upstream deepin-pw-check 6.0.13, a complete Go vendor tree, and a
+build-time check for the cracklib Mangle() API (2.9 two-argument,
+2.10 three-argument).  The overlay keeps the patch history in
+dde-base/deepin-pw-check/files/.

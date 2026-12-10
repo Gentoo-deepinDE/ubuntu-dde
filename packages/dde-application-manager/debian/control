@@ -1,0 +1,39 @@
+Source: dde-application-manager
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               libsystemd-dev,
+               qt6-base-dev,
+               qt6-base-private-dev,
+               qt6-wayland-dev,
+               qt6-wayland-private-dev,
+               libxkbcommon-dev,
+               libdtkcommon-dev,
+               libdtk6core-dev (>= 6.7.41),
+               treeland-protocols (>> 0.5.10),
+               dde-api-dev (>> 6.0.39)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dde-application-manager
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: dde-application-manager
+Architecture: any
+Depends: ${misc:Depends},
+         ${shlibs:Depends}
+Description: application manager for DDE
+ The DDE application manager launches applications through systemd so they
+ can be placed in the correct cgroup and receive the right desktop
+ environment.
+
+Package: dde-application-manager-api
+Architecture: any
+Depends: dde-application-manager (= ${binary:Version}),
+         ${misc:Depends}
+Description: D-Bus interface files for dde-application-manager
+ This package contains the D-Bus interface XML and CMake package files used
+ by applications that talk to the DDE application manager.

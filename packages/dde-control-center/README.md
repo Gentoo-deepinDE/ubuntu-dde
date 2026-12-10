@@ -1,0 +1,21 @@
+# dde-control-center
+
+Ubuntu packaging for the DDE control center, used by the
+`ubuntu-deepinde` PPA on Ubuntu 26.04 (resolute).
+
+- Upstream: https://github.com/linuxdeepin/dde-control-center
+- Version: 6.3.0
+- PPA: `ppa:up-inhalchu/ubuntu-deepinde`
+
+The source snapshot already contains the overlay patch series:
+
+- Wobbly windows switch (X11 KWin effect);
+- fourth dock mode matching dde-shell's three-island layout;
+- system information, eye-comfort and Treeland/Wayland fixes;
+- Qt 6.10 build fixes.
+
+Patches remain in `dde-overlay` and are rebased there; this package pulls
+the tagged merged snapshot and does not apply patches at build time.
+
+`-DDISABLE_AUTHENTICATION=ON` skips the face/fingerprint plugin (which
+needs `libdareader`) for now; the rest of the control center is complete.

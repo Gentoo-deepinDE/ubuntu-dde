@@ -1,0 +1,10 @@
+Source snapshot
+---------------
+https://github.com/Gentoo-deepinDE/dde-control-center (tag 6.3.0)
+
+sha256: 6b2bfd902a30263e193bd3391a0d273e409daf35e070a68afa23a3bfc45abe75
+
+Contains upstream dde-control-center 6.3.0 with every overlay patch
+already merged (Wobbly windows, fourth dock mode, Treeland/Wayland,
+system information, eye-comfort and Qt 6.10 build fixes).  Patches remain
+in dde-overlay and are rebased there before a new snapshot is tagged.

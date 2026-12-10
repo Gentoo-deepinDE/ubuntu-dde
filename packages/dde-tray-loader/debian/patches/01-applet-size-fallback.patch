@@ -1,0 +1,26 @@
+--- a/src/loader/widgetplugin.cpp
++++ b/src/loader/widgetplugin.cpp
+@@ -303,7 +303,13 @@
+         auto pluginPopup = Plugin::PluginPopup::get(appletWidget->windowHandle());
+         if (!hasCreated) {
+             connect(pluginPopup, &Plugin::PluginPopup::eventGeometry, appletWidget, [appletWidget](const QRect &geometry) {
+-                appletWidget->setFixedSize(geometry.size());
++                // On X11 the initial plugin popup geometry often arrives as a
++                // tiny 15x15 rect, which clips the applet completely.  Fall
++                // back to the widget's own size hint in that case.
++                QSize size = geometry.size();
++                if (size.width() < 100 || size.height() < 100)
++                    size = appletWidget->sizeHint();
++                appletWidget->setFixedSize(size);
+                 appletWidget->update();
+             });
+         }
+@@ -311,6 +317,8 @@
+         pluginPopup->setPluginId(m_pluginsItemInterface->pluginName());
+         pluginPopup->setItemKey(itemKey);
+         pluginPopup->setPopupType(Plugin::PluginPopup::PopupTypeEmbed);
++        if (appletWidget->width() < 100 || appletWidget->height() < 100)
++            appletWidget->setFixedSize(appletWidget->sizeHint());
+         appletWidget->show();
+         appletWidget->setFocus();
+     }

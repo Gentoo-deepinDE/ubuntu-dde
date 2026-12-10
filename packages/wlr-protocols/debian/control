@@ -1,0 +1,17 @@
+Source: wlr-protocols
+Section: libdevel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/swaywm/wlr-protocols
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: wlr-protocols
+Architecture: all
+Depends: ${misc:Depends}
+Description: Wayland protocol extensions for wlroots
+ This package contains the unstable wlr-protocols XML files and the
+ pkg-config metadata used by wlroots-based compositors and clients.

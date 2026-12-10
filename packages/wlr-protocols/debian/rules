@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	sed -e 's:@prefix@:/usr:g' \
+	    -e 's:@datadir@:/usr/share:g' \
+	    -e 's:@datarootdir@:/usr/share:g' \
+	    wlr-protocols.pc.in > debian/wlr-protocols.pc
+
+override_dh_auto_build:
+override_dh_auto_test:
+
+override_dh_auto_install:
+	dh_install
+	install -Dm644 debian/wlr-protocols.pc \
+		debian/wlr-protocols/usr/share/pkgconfig/wlr-protocols.pc
