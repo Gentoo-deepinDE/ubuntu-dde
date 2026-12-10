@@ -64,3 +64,11 @@ Packages that need Go vendoring or merged patches have a standalone
 per-package source repository under https://github.com/Gentoo-deepinDE.
 The patches remain in `dde-overlay`; the Ubuntu packaging consumes the
 tagged snapshot as its `.orig.tar.gz`.
+
+Gentoo ebuilds follow the same split:
+
+- patches are kept in `dde-overlay` and are only applied while initially
+  packaging and testing a version;
+- normal ebuild builds pull the tagged, build-ready snapshot from
+  `https://github.com/Gentoo-deepinDE/<package>` and do not re-apply the
+  patch series.
