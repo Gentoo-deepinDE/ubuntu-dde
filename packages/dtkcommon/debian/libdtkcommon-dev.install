@@ -1,0 +1,3 @@
+usr/lib/*/cmake/Dtk/*
+usr/lib/*/cmake/Dtk6/*
+usr/lib/*/cmake/DtkBuildHelper/*

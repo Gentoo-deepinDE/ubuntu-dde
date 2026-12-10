@@ -1,0 +1,26 @@
+Source: dtkcommon
+Section: libdevel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dtkcommon
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: libdtkdata
+Architecture: all
+Depends: ${misc:Depends}
+Description: DTK common data files
+ Common configuration data shared by the Deepin Toolkit (DTK) libraries,
+ installed under /usr/share/dsg.
+
+Package: libdtkcommon-dev
+Architecture: any
+Depends: ${misc:Depends},
+         libdtkdata (= ${binary:Version})
+Description: DTK common development files
+ CMake package files and build helpers used by the Deepin Toolkit (DTK)
+ libraries.
