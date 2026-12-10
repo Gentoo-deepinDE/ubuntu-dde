@@ -1,0 +1,79 @@
+Source: dtkdeclarative
+Section: libs
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-kde-tools,
+               libdtkcommon-dev,
+               libdtk6core-dev,
+               libdtk6gui-dev (>= 6.7.42),
+               qt6-base-dev,
+               qt6-base-dev-tools,
+               qt6-base-private-dev,
+               qt6-declarative-dev,
+               qt6-declarative-private-dev,
+               qt6-shadertools-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dtkdeclarative
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: libdtk6declarative
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         libdtk6core,
+         libdtk6gui
+Multi-Arch: same
+Description: DTK declarative library for Qt 6 applications
+ DtkDeclarative is the Qt Quick/QML foundation of Deepin applications.
+ It provides the DTK QML types, controls and style integration used by the
+ DDE shell and applications.
+ .
+ This package contains the shared library, the QML plugin and translations.
+
+Package: qml6-module-qtquick-controls2-styles-chameleon
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         qml6-module-qtquick,
+         qml6-module-qtquick-controls,
+         qml6-module-qtquick-shapes,
+         qml6-module-qt5compat-graphicaleffects,
+         qml6-module-qtqml-workerscript,
+         qml6-module-qtquick-templates,
+         qml6-module-qtquick-effects,
+         libdtk6declarative (= ${binary:Version})
+Description: Deepin Chameleon style for Qt Quick Controls 2
+ The Chameleon style is the Deepin look for Qt Quick Controls 2, built on
+ top of the DTK declarative library.
+
+Package: dtk6-exhibition
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         libdtk6declarative (= ${binary:Version}),
+         qml6-module-qtquick-controls2-styles-chameleon (= ${binary:Version})
+Description: DTK QML controls demonstration application
+ This package contains the DTK declarative exhibition application, useful
+ for checking that the QML modules and the Chameleon style are installed
+ and working.
+
+Package: libdtk6declarative-dev
+Architecture: any
+Depends: ${misc:Depends},
+         libdtk6declarative (= ${binary:Version}),
+         libdtk6core-dev,
+         libdtk6gui-dev (>= 6.7.42),
+         libdtkcommon-dev,
+         qt6-base-dev,
+         qt6-declarative-dev
+Description: DTK declarative development files
+ DtkDeclarative is the Qt Quick/QML foundation of Deepin applications.
+ .
+ This package contains the headers, CMake package files, pkg-config
+ metadata and Qt Creator project templates.

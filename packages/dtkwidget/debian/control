@@ -1,0 +1,73 @@
+Source: dtkwidget
+Section: libdevel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               pkg-config,
+               libdtkcommon-dev,
+               libdtkdata,
+               libdtk6core-dev,
+               libdtk6core-bin,
+               libdtk6gui-dev,
+               libudev-dev,
+               libxext-dev,
+               x11proto-xext-dev,
+               libxcb-util0-dev,
+               libstartup-notification0-dev,
+               libmtdev-dev,
+               libegl1-mesa-dev,
+               libfontconfig1-dev,
+               libfreetype-dev,
+               libglib2.0-dev,
+               libxrender-dev,
+               libxi-dev,
+               libcups2-dev,
+               qt6-base-dev,
+               qt6-base-private-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools,
+               qt6-svg-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dtkwidget
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: libdtk6widget
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         libdtkdata
+Multi-Arch: same
+Description: DTK widget library for Qt 6 applications
+ DtkWidget is the Deepin graphical user interface library for Qt 6
+ applications.  It provides the widgets, dialogs, window helpers and
+ translations used across the DDE desktop.
+ .
+ This package contains the shared library and its translations.
+
+Package: libdtk6widget-bin
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         libdtk6widget (= ${binary:Version})
+Description: DTK widget utilities for Qt 6 applications
+ DtkWidget is the Deepin graphical user interface library for Qt 6
+ applications.
+ .
+ This package contains the command line utilities shipped with DTK Widget.
+
+Package: libdtk6widget-dev
+Architecture: any
+Depends: ${misc:Depends},
+         libdtk6widget (= ${binary:Version}),
+         libdtk6core-dev,
+         libdtk6gui-dev,
+         libcups2-dev
+Description: DTK widget development files for Qt 6 applications
+ DtkWidget is the Deepin graphical user interface library for Qt 6
+ applications.
+ .
+ This package contains the headers, CMake package files and pkg-config
+ metadata needed to build against DTK Widget.

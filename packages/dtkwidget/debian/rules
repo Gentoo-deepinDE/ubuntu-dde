@@ -1,0 +1,13 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DDTK5=OFF \
+		-DBUILD_TESTING=OFF \
+		-DBUILD_PLUGINS=OFF \
+		-DBUILD_DOCS=OFF \
+		-DDTK_STATIC_TRANSLATION=YES \
+		-DCMAKE_SKIP_BUILD_RPATH=ON

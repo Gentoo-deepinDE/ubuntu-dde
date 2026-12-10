@@ -1,0 +1,20 @@
+Source: treeland-protocols
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Section: dde
+Homepage: https://github.com/linuxdeepin/treeland-protocols
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+Rules-Requires-Root: no
+
+Package: treeland-protocols
+Section: dde
+Architecture: all
+Depends: ${misc:Depends}
+Description: Wayland protocol extensions for the Treeland compositor
+ This package contains the public, DDE-internal and deprecated Wayland
+ protocol XML files used by the Treeland compositor, together with the
+ CMake and pkg-config files that let other projects locate them.

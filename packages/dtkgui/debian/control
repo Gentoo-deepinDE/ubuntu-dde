@@ -1,0 +1,63 @@
+Source: dtkgui
+Section: libdevel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               pkg-config,
+               extra-cmake-modules,
+               libdtkcommon-dev,
+               libdtkdata,
+               libdtk6core-dev,
+               libdtk6core-bin,
+               librsvg2-dev,
+               wayland-protocols,
+               treeland-protocols (>= 0.7.0),
+               qt6-base-dev,
+               qt6-base-dev-tools,
+               qt6-base-private-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools,
+               qt6-wayland-dev,
+               qt6-wayland-private-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dtkgui
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: libdtk6gui
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         qt6-image-formats-plugins
+Multi-Arch: same
+Description: DTK GUI library for Qt 6 applications
+ DTK GUI is the base graphical library of Deepin Qt/C++ applications.
+ It provides image format plugins, icon helpers, window effects and
+ platform integration shared by the DTK stack.
+ .
+ This package contains the shared library and its plugins.
+
+Package: libdtk6gui-bin
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         libdtk6gui (= ${binary:Version})
+Description: DTK GUI utilities for Qt 6 applications
+ DTK GUI is the base graphical library of Deepin Qt/C++ applications.
+ .
+ This package contains the command line utilities shipped with DTK GUI.
+
+Package: libdtk6gui-dev
+Architecture: any
+Depends: ${misc:Depends},
+         libdtk6gui (= ${binary:Version}),
+         libdtk6gui-bin (= ${binary:Version}),
+         libdtkcommon-dev,
+         libdtk6core-dev
+Description: DTK GUI development files for Qt 6 applications
+ DTK GUI is the base graphical library of Deepin Qt/C++ applications.
+ .
+ This package contains the headers, CMake package files and pkg-config
+ metadata needed to build against DTK GUI.

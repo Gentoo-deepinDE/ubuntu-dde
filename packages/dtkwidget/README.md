@@ -1,0 +1,13 @@
+# dtkwidget
+
+Ubuntu packaging for the DTK widget library, used by the `ubuntu-dde` PPA
+on Ubuntu 26.04 (resolute).
+
+- Upstream: https://github.com/linuxdeepin/dtkwidget
+- Version: 6.7.55
+- PPA: `ppa:up-inhalchu/ubuntu-deepinde`
+
+Only the Qt 6 build is packaged (`-DDTK5=OFF`).  Translations are compiled
+into the library and also installed under
+`/usr/share/dtk6/DWidget/translations`, so runtime translations work
+without the development package.
