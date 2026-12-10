@@ -1,0 +1,20 @@
+# Debian build artifacts
+*.deb
+*.ddeb
+*.udeb
+*.dsc
+*.changes
+*.buildinfo
+*.orig.tar.*
+*.debian.tar.*
+*.diff.gz
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
+debian/*.substvars
+debian/*.debhelper
+build/
+obj-*/
+
+# quilt
+.pc/
