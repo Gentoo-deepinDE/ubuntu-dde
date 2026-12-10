@@ -1,0 +1,20 @@
+Source: deepin-wayland-protocols
+Section: libdevel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               extra-cmake-modules
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-wayland-protocols
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-wayland-protocols
+Architecture: any
+Depends: ${misc:Depends}
+Description: Wayland protocol extensions for the Deepin desktop
+ This package contains the non-standard Wayland protocol XML files used by
+ the Deepin desktop environment, together with the CMake package files that
+ let other projects locate them.

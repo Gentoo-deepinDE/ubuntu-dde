@@ -1,0 +1,54 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: deepin-wayland-protocols
+Source: https://github.com/linuxdeepin/deepin-wayland-protocols
+
+Files: *
+Copyright: 2020-2026 UnionTech Software Technology Co., Ltd.
+License: CC0-1.0
+ To the extent possible under law, the author(s) have waived all copyright
+ and related or neighboring rights to this work.
+ .
+ See https://creativecommons.org/publicdomain/zero/1.0/legalcode.
+
+Files: README.md README.zh_CN.md
+Copyright: UnionTech Software Technology Co., Ltd.
+License: CC-BY-4.0
+ This work is licensed under the Creative Commons Attribution 4.0
+ International License.
+ .
+ See https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Files: cmake/Modules/*
+Copyright: 2019 Vlad Zahorodnii <vlad.zahorodnii@kde.org>
+License: BSD-3-Clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
+ .
+ 1. Redistributions of source code must retain the above copyright notice,
+    this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright notice,
+    this list of conditions and the following disclaimer in the documentation
+    and/or other materials provided with the distribution.
+ 3. Neither the name of the copyright holder nor the names of its
+    contributors may be used to endorse or promote products derived from this
+    software without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+ LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
+
+Files: debian/*
+Copyright: 2026 Up-Inhalchu <wang2020aa@outlook.com>
+License: CC0-1.0
+ To the extent possible under law, the author(s) have waived all copyright
+ and related or neighboring rights to this work.
+ .
+ See https://creativecommons.org/publicdomain/zero/1.0/legalcode.
