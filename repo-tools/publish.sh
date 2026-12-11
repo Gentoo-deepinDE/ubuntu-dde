@@ -10,6 +10,7 @@ set -euo pipefail
 
 REPO="${REPO:-Gentoo-deepinDE/ubuntu-dde}"
 SUITE="${SUITE:-resolute}"
+REPO_VERSION="${REPO_VERSION:-$(cat "$ROOT/repo-tools/VERSION")}"
 if [ "$SUITE" = "resolute" ] && [ -z "${TAG:-}" ]; then
 	TAG="repo"
 else
@@ -22,7 +23,7 @@ OUT="$ROOT/repo"
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
-python3 "$ROOT/repo-tools/make-index.py" "$DEB_DIR" "$OUT" --key "$KEY" --suite "$SUITE"
+python3 "$ROOT/repo-tools/make-index.py" "$DEB_DIR" "$OUT" --key "$KEY" --suite "$SUITE" --version "$REPO_VERSION"
 
 if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
 	gh release create "$TAG" --repo "$REPO" \

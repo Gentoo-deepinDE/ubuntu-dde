@@ -62,6 +62,11 @@ def main():
     architectures = "amd64 arm64"
     if "--architectures" in sys.argv:
         architectures = sys.argv[sys.argv.index("--architectures") + 1]
+    repo_version = ""
+    if "--version" in sys.argv:
+        repo_version = sys.argv[sys.argv.index("--version") + 1]
+    elif os.path.exists(os.path.join(os.path.dirname(__file__), "VERSION")):
+        repo_version = open(os.path.join(os.path.dirname(__file__), "VERSION")).read().strip()
 
     os.makedirs(repo_dir, exist_ok=True)
     debs = sorted(
@@ -102,7 +107,7 @@ def main():
     index_files = ["Packages", "Packages.gz"]
     lines = [
         "Origin: Ubuntu Deepin",
-        "Label: Ubuntu Deepin",
+        f"Label: Ubuntu Deepin {repo_version}".rstrip(),
         f"Suite: {suite}",
         f"Codename: {suite}",
         "Date: " + datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S UTC"),
