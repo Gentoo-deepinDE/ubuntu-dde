@@ -10,6 +10,7 @@ set -euo pipefail
 
 REPO="${REPO:-Gentoo-deepinDE/ubuntu-dde}"
 SUITE="${SUITE:-resolute}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPO_VERSION="${REPO_VERSION:-$(cat "$ROOT/repo-tools/VERSION")}"
 if [ "$SUITE" = "resolute" ] && [ -z "${TAG:-}" ]; then
 	TAG="repo"
@@ -18,7 +19,6 @@ else
 fi
 KEY="${KEY:-11E38F41438658CA4937BA2D9E946C31AAF00906}"
 DEB_DIR="${1:?usage: publish.sh DEB_DIR}"
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/repo"
 
 rm -rf "$OUT"

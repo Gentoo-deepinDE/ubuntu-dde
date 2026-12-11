@@ -10,6 +10,10 @@ export CARGO_NET_OFFLINE = true
 
 override_dh_auto_configure:
 
+override_dh_update_autotools_config:
+
+override_dh_autoreconf:
+
 override_dh_auto_build:
 	cargo build --release -p rofd-ffi --offline
 
