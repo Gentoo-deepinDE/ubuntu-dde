@@ -68,6 +68,14 @@ uploaded to a separate GitHub Release, so publishing 26.10 never overwrites
 
 Support policy:
 
+- Each suite is supported while its Ubuntu series is supported by Ubuntu
+  (until the Ubuntu archive reaches EOL).
+- At EOL this repository stops publishing that suite. The release notes are
+  marked archived, and the release tag may be deleted after a short grace
+  period so existing users can still upgrade or pin.
+- Deleting a tag is destructive for anyone still using it. Announce the
+  deletion in the repository before removing assets.
+
 - 26.04 LTS is the primary target and is fully tested.
 - 26.10 and 27.04 are best-effort; their failures do not block 26.04.
 - 28.04 LTS becomes the next primary target; porting starts at alpha.
