@@ -1,3 +1,17 @@
+deepin-pw-check (6.0.13-0ubuntu3) resolute; urgency=medium
+
+  * Add the GLib/GObject/GDK-Pixbuf cgo build dependencies required by the
+    vendored go-lib packages.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 08:30:00 +0800
+
+deepin-pw-check (6.0.13-0ubuntu2) resolute; urgency=medium
+
+  * Install the pkg-config file in the multiarch path so dependent DTK/DDE
+    packages find libdeepin_pw_check.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 06:40:00 +0800
+
 deepin-pw-check (6.0.13-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for the ubuntu-deepinde PPA.

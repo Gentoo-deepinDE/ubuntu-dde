@@ -5,3 +5,4 @@ usr/share/dde-api/
 usr/share/icons/hicolor/
 usr/share/polkit-1/
 var/lib/polkit-1/
+lib/systemd/system/*.service

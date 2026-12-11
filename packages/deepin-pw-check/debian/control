@@ -5,9 +5,16 @@ Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
 Build-Depends: debhelper-compat (= 13),
                golang-go,
                pkg-config,
+               libasound2-dev,
                libcrack2-dev,
+               libgdk-pixbuf-2.0-dev,
+               libgdk-pixbuf-xlib-2.0-dev,
+               libglib2.0-dev,
+               libgtk-3-dev,
+               libgudev-1.0-dev,
                libiniparser-dev,
                libpam0g-dev,
+               libpulse-dev,
                deepin-gettext-tools
 Standards-Version: 4.7.0
 Rules-Requires-Root: no

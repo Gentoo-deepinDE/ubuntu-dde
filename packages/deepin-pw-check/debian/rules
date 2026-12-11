@@ -3,7 +3,7 @@
 include /usr/share/dpkg/architecture.mk
 
 export PAM_MODULE_DIR = usr/lib/$(DEB_HOST_MULTIARCH)/security
-export PKG_FILE_DIR = usr/lib/pkgconfig
+export PKG_FILE_DIR = usr/lib/$(DEB_HOST_MULTIARCH)/pkgconfig
 export GO111MODULE = on
 export GOFLAGS = -mod=vendor
 export GOPROXY = off
