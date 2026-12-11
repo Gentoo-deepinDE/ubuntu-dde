@@ -1,0 +1,32 @@
+Source: deepin-desktop-full
+Section: metapackages
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-desktop-full
+Architecture: all
+Depends: ${misc:Depends},
+         deepin-desktop,
+         deepin-screensaver,
+         deepin-power-control,
+         ddm,
+         treeland,
+         dde-seatd,
+         deepin-movie,
+         deepin-album,
+         deepin-image-viewer,
+         deepin-calculator,
+         deepin-screen-recorder,
+         deepin-log-viewer,
+         deepin-boot-maker,
+         deepin-terminal
+Description: complete Deepin Desktop Environment for Ubuntu
+ This metapackage extends deepin-desktop with the lock screen, power mode
+ helper, the Wayland/Treeland session and the Deepin applications that are
+ available as packages in this PPA or the Ubuntu archive.
