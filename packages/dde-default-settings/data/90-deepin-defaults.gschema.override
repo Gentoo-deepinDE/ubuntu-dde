@@ -1,0 +1,22 @@
+[com.deepin.xsettings]
+icon-theme-name='macaron'
+theme-name='deepin-dark'
+gtk-theme-name='deepin-dark'
+gtk-cursor-theme-name='macaron'
+gtk-font-name='Source Han Sans SC 10.5'
+dtk-window-radius=8
+
+[com.deepin.dde.appearance]
+icon-theme='macaron'
+gtk-theme='deepin-dark'
+cursor-theme='macaron'
+font-standard='Source Han Sans SC'
+font-size=10.5
+
+[org.gnome.desktop.interface]
+gtk-theme='deepin-dark'
+icon-theme='macaron'
+cursor-theme='macaron'
+cursor-size=24
+font-name='Source Han Sans SC 10.5'
+monospace-font-name='Noto Mono 10.5'

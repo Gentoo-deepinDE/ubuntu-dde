@@ -1,0 +1,11 @@
+{
+    "magic": "dsg.config.override",
+    "version": "1.0",
+    "contents": {
+        "theme-name": {"value": "deepin-dark", "serial": 0, "permissions": "readwrite"},
+        "icon-theme-name": {"value": "macaron", "serial": 0, "permissions": "readwrite"},
+        "gtk-theme-name": {"value": "deepin-dark", "serial": 0, "permissions": "readwrite"},
+        "gtk-cursor-theme-name": {"value": "macaron", "serial": 0, "permissions": "readwrite"},
+        "gtk-font-name": {"value": "Source Han Sans SC 10.5", "serial": 0, "permissions": "readwrite"}
+    }
+}

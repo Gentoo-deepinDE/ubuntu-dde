@@ -1,0 +1,9 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DUSE_DEEPIN_POLKIT=OFF \
+		-DBUILD_TESTING=OFF

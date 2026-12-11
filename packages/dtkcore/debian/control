@@ -50,7 +50,7 @@ Depends: ${misc:Depends},
          libdtk6core (= ${binary:Version}),
          libdtk6core-bin (= ${binary:Version}),
          libdtkcommon-dev,
-         libdtk6log-dev
+         libdtk6log-dev (>= 6.7.33)
 Description: DTK core development files for Qt 6 applications
  DTK Core is the base library of Deepin Qt/C++ applications.
  .

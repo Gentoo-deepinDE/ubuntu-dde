@@ -1,0 +1,6 @@
+deepin-desktop-schemas (6.0.13-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Build the schema override tool offline from the vendored Go tree.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 09:55:00 +0800

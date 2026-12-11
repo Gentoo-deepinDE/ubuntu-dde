@@ -1,0 +1,5 @@
+deepin-sound-theme (15.10.6-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 12:50:00 +0800

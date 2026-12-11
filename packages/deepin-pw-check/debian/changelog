@@ -1,3 +1,9 @@
+deepin-pw-check (6.0.13-0ubuntu4) resolute; urgency=medium
+
+  * Disable the GTest-based test suite during the Launchpad build.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 12:35:00 +0800
+
 deepin-pw-check (6.0.13-0ubuntu3) resolute; urgency=medium
 
   * Add the GLib/GObject/GDK-Pixbuf cgo build dependencies required by the

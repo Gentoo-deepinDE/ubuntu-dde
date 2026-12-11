@@ -1,0 +1,26 @@
+{
+    "magic": "dsg.config.override",
+    "version": "1.0",
+    "contents": {
+        "Display_Mode": {
+            "value": "fashion",
+            "serial": 0,
+            "permissions": "readwrite"
+        },
+        "Position": {
+            "value": "bottom",
+            "serial": 0,
+            "permissions": "readwrite"
+        },
+        "Icon_Size": {
+            "value": 36,
+            "serial": 0,
+            "permissions": "readwrite"
+        },
+        "Hide_Mode": {
+            "value": "keep-showing",
+            "serial": 0,
+            "permissions": "readwrite"
+        }
+    }
+}

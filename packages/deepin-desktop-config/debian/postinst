@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+# /etc/gtk-3.0/settings.ini is owned by the GTK package; update it in place
+# instead of shipping a conflicting file.
+f=/etc/gtk-3.0/settings.ini
+if [ -f "$f" ]; then
+    sed -i -E \
+        -e 's/^gtk-theme-name[[:space:]]*=.*/gtk-theme-name=deepin-dark/' \
+        -e 's/^gtk-icon-theme-name[[:space:]]*=.*/gtk-icon-theme-name=macaron/' \
+        -e 's/^gtk-cursor-theme-name[[:space:]]*=.*/gtk-cursor-theme-name=macaron/' \
+        "$f"
+    grep -q '^gtk-im-module' "$f" || echo 'gtk-im-module=fcitx' >> "$f"
+fi
+
+#DEBHELPER#
+exit 0

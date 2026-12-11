@@ -1,0 +1,26 @@
+#!/usr/bin/make -f
+
+export GO111MODULE = on
+export GOFLAGS = -mod=vendor
+export GOPROXY = off
+export GOCACHE = $(CURDIR)/debian/gocache
+
+DEB_HOST_ARCH := $(shell dpkg-architecture -qDEB_HOST_ARCH)
+ifeq ($(DEB_HOST_ARCH),amd64)
+ARCH_VALUE := x86
+else ifeq ($(DEB_HOST_ARCH),arm64)
+ARCH_VALUE := arm
+else ifeq ($(DEB_HOST_ARCH),i386)
+ARCH_VALUE := x86
+else
+ARCH_VALUE := x86
+endif
+
+%:
+	dh $@ --buildsystem=makefile
+
+override_dh_auto_build:
+	dh_auto_build -- ARCH=$(ARCH_VALUE)
+
+override_dh_auto_install:
+	dh_auto_install -- ARCH=$(ARCH_VALUE)

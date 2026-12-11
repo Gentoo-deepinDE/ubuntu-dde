@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_install:
+	install -Dm644 data/gtk-3.0-settings.ini \
+		debian/deepin-desktop-config/etc/skel/.config/gtk-3.0/settings.ini
+	install -Dm644 data/gtk-2.0-gtkrc \
+		debian/deepin-desktop-config/etc/gtk-2.0/gtkrc
+	install -Dm644 data/portals.conf \
+		debian/deepin-desktop-config/etc/xdg-desktop-portal/portals.conf
+	install -Dm644 data/10-type-simple.conf \
+		debian/deepin-desktop-config/usr/lib/systemd/user/dde-lock.service.d/10-type-simple.conf
+	install -Dm644 data/90-deepin-xft \
+		debian/deepin-desktop-config/etc/X11/Xresources/90-deepin-xft
+	install -Dm644 data/90-deepin-qt.conf \
+		debian/deepin-desktop-config/etc/environment.d/90-deepin-qt.conf

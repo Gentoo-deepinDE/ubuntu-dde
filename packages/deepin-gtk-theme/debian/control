@@ -1,0 +1,18 @@
+Source: deepin-gtk-theme
+Section: gnome
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-gtk-theme
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-gtk-theme
+Architecture: all
+Depends: ${misc:Depends}
+Breaks: libgtk-3-0 (<= 3.5.0)
+Description: Deepin GTK themes
+ This package contains the Deepin GTK 2/3/4 and GNOME Shell themes used by
+ the DDE desktop.

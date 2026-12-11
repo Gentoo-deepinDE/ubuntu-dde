@@ -1,0 +1,9 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_install:
+	dh_auto_install
+	sed -i 's/border-color: none;/border-color: transparent;/' \
+		debian/deepin-gtk-theme/usr/share/themes/deepin-dark/gtk-3.0/gtk.css

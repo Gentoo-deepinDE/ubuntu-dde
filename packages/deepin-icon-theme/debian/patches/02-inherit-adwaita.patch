@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mozixun <mozixun@fedoraproject.org>
+Date: Wed, 09 Dec 2026 00:00:00 +0800
+Subject: [PATCH] fix: inherit Adwaita so GTK 4 keeps GNOME window buttons
+
+GTK 4 builds its window controls as GtkImages with use-fallback = TRUE and
+the icon names window-minimize-symbolic, window-maximize-symbolic /
+window-restore-symbolic and window-close-symbolic.  use-fallback expands a
+name by dropping trailing dash components, so window-maximize-symbolic also
+tries window-maximize, and open-menu-symbolic also tries open-menu.
+
+Bloom ships no *-symbolic window or menu icons, but it does ship the plain
+ones (actions/24/window-maximize.svg is a "+" shape, plus window-minimize,
+window-close and open-menu).  The plain Bloom glyph therefore replaced the
+GNOME symbolic icon, so every GTK 4 window showed Bloom's window buttons and
+menu icon on top of an otherwise stock libadwaita layout.
+
+Bloom only inherited Papirus, and papirus-icon-theme is not installed here,
+so the runtime chain collapsed to "bloom hicolor" with no Adwaita fallback at
+all.  Inherit Adwaita first so missing symbolic icons resolve to GNOME while
+the theme's own icons still win; keep Papirus after it as an optional
+fallback for everything else, and hicolor last.
+
+Adwaita has to come before Papirus: a theme's own icons win over inherited
+ones, but among inherited themes the earlier Inherits entry has priority
+(insert_theme() recurses in order and load_themes() then reverses the list).
+Papirus also ships window-*-symbolic, so Papirus,Adwaita would still give
+Papirus glyphs instead of GNOME's.
+
+The other Deepin themes need no separate change: bloom-dark, bloom-classic,
+bloom-classic-dark and vintage all inherit bloom, so they pick up Adwaita
+through it (verified with Gtk.IconTheme.lookup_by_gicon()).
+
+GTK 3 is unaffected: its title buttons are drawn from the theme's
+gtk-3.0/assets/titlebutton-*.png images, not from the icon theme.
+
+diff --git a/bloom/index.theme b/bloom/index.theme
+--- a/bloom/index.theme
++++ b/bloom/index.theme
+@@ -1,6 +1,6 @@
+ [Icon Theme]
+ Name=bloom
+-Inherits= Papirus
++Inherits=Adwaita,Papirus,hicolor
+ 
+ Example=x-directory-normal
+ 

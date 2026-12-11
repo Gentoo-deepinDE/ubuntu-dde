@@ -1,0 +1,25 @@
+Source: deepin-desktop-schemas
+Section: misc
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               libglib2.0-bin,
+               golang-go
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-desktop-schemas
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-desktop-schemas
+Architecture: any
+Depends: ${misc:Depends}
+Conflicts: deepin-default-gsettings
+Replaces: deepin-default-gsettings
+Breaks: dde-daemon (<< 2.92.2),
+        startdde (<< 2.91.0),
+        deepin-wm (<< 0.2.1),
+        deepin-default-gsettings
+Description: GSettings schemas for the Deepin desktop
+ This package contains the GSettings schemas and overrides shared by the
+ DDE components, together with the app-store and app-store client settings.

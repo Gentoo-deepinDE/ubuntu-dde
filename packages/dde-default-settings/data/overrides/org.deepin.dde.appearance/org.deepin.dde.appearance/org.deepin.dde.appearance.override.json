@@ -1,0 +1,13 @@
+{
+    "magic": "dsg.config.override",
+    "version": "1.0",
+    "contents": {
+        "Global_Theme": {"value": "macaron.dark", "serial": 0, "permissions": "readwrite"},
+        "Gtk_Theme": {"value": "deepin-dark", "serial": 0, "permissions": "readwrite"},
+        "Icon_Theme": {"value": "macaron", "serial": 0, "permissions": "readwrite"},
+        "Cursor_Theme": {"value": "macaron", "serial": 0, "permissions": "readwrite"},
+        "Font_Standard": {"value": "Source Han Sans SC", "serial": 0, "permissions": "readwrite"},
+        "Font_Size": {"value": 10.5, "serial": 0, "permissions": "readwrite"},
+        "Theme_Auto": {"value": false, "serial": 0, "permissions": "readwrite"}
+    }
+}

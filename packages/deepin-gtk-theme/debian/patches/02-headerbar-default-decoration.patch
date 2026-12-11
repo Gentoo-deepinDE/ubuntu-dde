@@ -1,0 +1,100 @@
+diff -ruN deepin-gtk-theme-pristine/deepin/gtk-3.0/gtk.css deepin-gtk-theme-work/deepin/gtk-3.0/gtk.css
+--- a/deepin/gtk-3.0/gtk.css	2025-03-07 10:43:05.000000000 +0800
++++ b/deepin/gtk-3.0/gtk.css	2026-12-04 17:07:43.100625828 +0800
+@@ -4100,17 +4100,14 @@
+     background-color: rgba(231, 232, 235, 0.95);
+     box-shadow: none;
+ }
+-headerbar.default-decoration button.titlebutton,
+-.titlebar.default-decoration button.titlebutton {
+-    padding: 0 0px;
+-    min-width: 0;
+-    min-height: 0;
+-    margin: 0;
+-}
+ /* remove the space between closebutton and right side */
+ headerbar box.right{
+ 	margin-right: -7px;
+ }
++headerbar.default-decoration box.right,
++.titlebar.default-decoration box.right {
++	margin-right: 0px;
++}
+ headerbar button.titlebutton,
+ .titlebar .button.titlebutton {
+     padding: 0;
+diff -ruN deepin-gtk-theme-pristine/deepin/gtk-3.0/gtk-dark.css deepin-gtk-theme-work/deepin/gtk-3.0/gtk-dark.css
+--- a/deepin/gtk-3.0/gtk-dark.css	2025-03-07 10:43:05.000000000 +0800
++++ b/deepin/gtk-3.0/gtk-dark.css	2026-12-04 17:07:43.101663584 +0800
+@@ -4149,17 +4149,14 @@
+     background-color: shade(@base_color, 0.5);
+     box-shadow: none;
+ }
+-headerbar.default-decoration button.titlebutton,
+-.titlebar.default-decoration button.titlebutton {
+-    padding: 0px;
+-    min-width: 0;
+-    min-height: 0;
+-    margin: 0;
+-}
+ /* remove the space between closebutton and right side */
+ headerbar box.right{
+ 	margin-right: -3px;
+ }
++headerbar.default-decoration box.right,
++.titlebar.default-decoration box.right {
++	margin-right: 0px;
++}
+ headerbar button.titlebutton,
+ .titlebar button.titlebutton {
+     padding: 0;
+diff -ruN deepin-gtk-theme-pristine/deepin-dark/gtk-3.0/gtk.css deepin-gtk-theme-work/deepin-dark/gtk-3.0/gtk.css
+--- a/deepin-dark/gtk-3.0/gtk.css	2025-03-07 10:43:05.000000000 +0800
++++ b/deepin-dark/gtk-3.0/gtk.css	2026-12-04 17:07:43.102617276 +0800
+@@ -4123,17 +4123,14 @@
+     background-color: transparent;
+     box-shadow: none;
+ }
+-headerbar.default-decoration button.titlebutton,
+-.titlebar.default-decoration button.titlebutton {
+-    padding: 0 4px;
+-    min-width: 0;
+-    min-height: 0;
+-    margin: 0;
+-}
+ /* remove the space between closebutton and right side */
+ headerbar box.right{
+ 	margin-right: -3px;
+ }
++headerbar.default-decoration box.right,
++.titlebar.default-decoration box.right {
++	margin-right: 0px;
++}
+ headerbar button.titlebutton,
+ .titlebar .button.titlebutton {
+     padding: 0;
+diff -ruN deepin-gtk-theme-pristine/deepin-dark/gtk-3.0/gtk-dark.css deepin-gtk-theme-work/deepin-dark/gtk-3.0/gtk-dark.css
+--- a/deepin-dark/gtk-3.0/gtk-dark.css	2025-03-07 10:43:05.000000000 +0800
++++ b/deepin-dark/gtk-3.0/gtk-dark.css	2026-12-04 17:07:43.103361067 +0800
+@@ -4120,17 +4120,14 @@
+     background-color: shade(@base_color, 0.5);
+     box-shadow: none;
+ }
+-headerbar.default-decoration button.titlebutton,
+-.titlebar.default-decoration button.titlebutton {
+-    padding: 0 4px;
+-    min-width: 0;
+-    min-height: 0;
+-    margin: 0;
+-}
+ /* remove the space between closebutton and right side */
+ headerbar box.right{
+ 	margin-right: -3px;
+ }
++headerbar.default-decoration box.right,
++.titlebar.default-decoration box.right {
++	margin-right: 0px;
++}
+ headerbar button.titlebutton,
+ .titlebar button.titlebutton {
+     padding: 0;
