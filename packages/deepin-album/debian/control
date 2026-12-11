@@ -24,7 +24,7 @@ Build-Depends: debhelper-compat (= 13),
                libfontconfig1-dev,
                libglib2.0-dev,
                libxrender-dev,
-               libdfm6-mount-dev (>= 6.6.13),
+               libdfm6-mount-dev (>= 1.4.6),
                libavformat-dev,
                libffmpegthumbnailer-dev
 Standards-Version: 4.7.0
