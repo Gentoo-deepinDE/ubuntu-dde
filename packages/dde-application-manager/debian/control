@@ -11,8 +11,8 @@ Build-Depends: debhelper-compat (= 13),
                qt6-wayland-dev,
                qt6-wayland-private-dev,
                libxkbcommon-dev,
-               libdtkcommon-dev,
-               libdtk6core-dev (>= 6.7.41),
+               libdtkcommon-dev (>= 6.7.56),
+               libdtk6core-dev (>= 6.7.55),
                treeland-protocols (>> 0.5.10),
                dde-api-dev (>> 6.0.39)
 Standards-Version: 4.7.0

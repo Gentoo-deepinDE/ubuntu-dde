@@ -1,3 +1,9 @@
+dde-session (6.2.2-0ubuntu4) resolute; urgency=medium
+
+  * Require DTK 6.7.x from this PPA instead of Ubuntu's older DTK 6.0.x.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 14:10:00 +0800
+
 dde-session (6.2.2-0ubuntu3) resolute; urgency=medium
 
   * Add libdtk6log-dev explicitly; Dtk6Core's CMake config requires Dtk6Log.
