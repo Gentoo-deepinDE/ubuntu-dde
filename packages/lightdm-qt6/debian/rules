@@ -14,6 +14,7 @@ override_dh_auto_configure:
 		--disable-libaudit
 
 override_dh_auto_build:
+	$(MAKE) -C debian/build/common
 	$(MAKE) -C debian/build/liblightdm-gobject
 	$(MAKE) -C debian/build/liblightdm-qt
 

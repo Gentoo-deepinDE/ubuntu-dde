@@ -93,17 +93,6 @@ Description: Wrapper for dde-shell plugin system
  provides the runtime components including dock, notification, OSD,
  and other shell applets.
 
-Package: dde-shell-example
-Architecture: any
-Depends:
- libdde-shell (= ${binary:Version}),
- qml6-module-qt-labs-platform,
- ${misc:Depends},
- ${shlibs:Depends},
-Multi-Arch: same
-Description: Example plugins for dde-shell
- This package contains example plugins demonstrating the
- dde-shell plugin system.
 
 Package: libdde-shell-dev
 Architecture: any

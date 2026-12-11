@@ -11,7 +11,12 @@ override_dh_auto_configure:
 		VERSION=$(DEB_VERSION_UPSTREAM)
 
 override_dh_auto_build:
+	cd tools && qmake6 && $(MAKE)
 	$(MAKE)
 
 override_dh_auto_install:
 	$(MAKE) install INSTALL_ROOT=$(CURDIR)/debian/tmp
+
+override_dh_auto_clean:
+	find . -name Makefile -delete
+	rm -rf bin .qmake.stash tools/qdbusxml2cpp/.qmake.stash

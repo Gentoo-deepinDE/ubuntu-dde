@@ -86,7 +86,8 @@ Description: dde-control-center (document)
 
 Package: dde-wirelesscasting-plugin
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends},
+Depends: ${shlibs:Depends},
+         libffmpegthumbnailer4v5, ${misc:Depends},
 Recommends: dde-tray-loader,
 Description: deepin desktop-environment - wireless casting plugin for dde-dock
  wireless casting plugin module

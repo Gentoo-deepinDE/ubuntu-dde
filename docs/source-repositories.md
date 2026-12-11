@@ -1,10 +1,16 @@
 # Source repositories and snapshots
 
-Patches are authored and reviewed in `dde-overlay`.  When a package needs a
+Patches are authored and reviewed in `dde-overlay`. When a package needs a
 merged patch series (or a Go `vendor/` tree), a standalone repository under
-https://github.com/Gentoo-deepinDE holds the build-ready tree.  The overlay
+https://github.com/Gentoo-deepinDE holds the build-ready tree. The overlay
 ebuild and the Ubuntu package pull the tagged tree directly; they do not
 apply the patch series at build time.
+
+The standalone repositories are **distribution-neutral source trees**. They
+must not contain Ubuntu `debian/` packaging; that stays in `ubuntu-dde` under
+`packages/<package>/debian/`. Gentoo ebuilds live in `dde-overlay`. A tree can
+therefore be consumed by both distributions without either one taking it
+over.
 
 ## Repositories
 

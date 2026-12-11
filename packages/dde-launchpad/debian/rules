@@ -9,3 +9,6 @@ override_dh_auto_configure:
 		-DPREFER_QT_5=OFF \
 		-DBUILD_TESTING=OFF \
 		-DCMAKE_SKIP_BUILD_RPATH=ON
+
+override_dh_shlibdeps:
+	dh_shlibdeps --dpkg-shlibdeps-params=--ignore-missing-info

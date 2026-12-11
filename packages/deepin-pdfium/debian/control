@@ -24,6 +24,7 @@ Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
 Package: libdeepin-pdfium
 Architecture: any
 Depends: ${shlibs:Depends},
+         libchardet1t64,
          ${misc:Depends}
 Description: PDF rendering library based on PDFium
  Deepin PDFium provides the PDF parsing and rendering library used by DDE
