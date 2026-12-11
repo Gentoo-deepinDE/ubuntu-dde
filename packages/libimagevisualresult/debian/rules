@@ -4,5 +4,6 @@
 	dh $@ --builddirectory=debian/build
 
 override_dh_auto_configure:
+	find . -name CMakeLists.txt -exec sed -i 's/^cmake_minimum_required(VERSION .*/cmake_minimum_required(VERSION 3.16)/' {} +
 	sed -i '/add_subdirectory(libimageviewer)/d' CMakeLists.txt
 	dh_auto_configure --builddirectory=debian/build -- -DDOTEST=OFF

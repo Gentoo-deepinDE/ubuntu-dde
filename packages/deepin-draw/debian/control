@@ -1,0 +1,27 @@
+Source: deepin-draw
+Section: graphics
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               qt6-base-dev,
+               qt6-svg-dev,
+               qt6-tools-dev,
+               libraw-dev,
+               libdtk6core-dev (>= 6.7.55),
+               libdtk6gui-dev (>= 6.7.55),
+               libdtk6widget-dev (>= 6.7.55),
+               libdtk6declarative-dev (>= 6.7.56)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-draw
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-draw
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Description: drawing application for the Deepin desktop
+ Deepin Draw is a lightweight drawing tool for the DDE desktop.
