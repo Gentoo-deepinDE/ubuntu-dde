@@ -1,0 +1,45 @@
+--- a/src/src/basepub/load_libs.c
++++ b/src/src/basepub/load_libs.c
+@@ -17,6 +17,20 @@
+         fprintf (stderr, "%s ", error);
+     }
+ }
++static int compat_avcodec_close(AVCodecContext *avctx)
++{
++    if (avctx)
++        avcodec_flush_buffers(avctx);
++    return 0;
++}
++
++static int compat_avcodec_get_context_defaults3(AVCodecContext *s, const AVCodec *codec)
++{
++    (void)s;
++    (void)codec;
++    return 0;
++}
++
+ static LoadLibNames g_ldnames;
+ static LoadLibs *pLibs = NULL;
+ static LoadLibs *newClass(void)
+@@ -52,7 +66,9 @@
+     pLibs->m_avcodec_free_context = (uos_avcodec_free_context)dlsym(handle,"avcodec_free_context");
+     PrintError();
+     pLibs->m_avcodec_get_context_defaults3 = (uos_avcodec_get_context_defaults3)dlsym(handle, "avcodec_get_context_defaults3");
+-    PrintError();
++    dlerror();
++    if (!pLibs->m_avcodec_get_context_defaults3)
++        pLibs->m_avcodec_get_context_defaults3 = compat_avcodec_get_context_defaults3;
+ #else
+     pLibs->m_avcodec_alloc_context = (uos_avcodec_alloc_context)dlsym(handle, "avcodec_alloc_context");
+     PrintError();
+@@ -106,7 +122,9 @@
+     pLibs->m_avcodec_flush_buffers = (uos_avcodec_flush_buffers)dlsym(handle, "avcodec_flush_buffers");
+     PrintError();
+     pLibs->m_avcodec_close = (uos_avcodec_close)dlsym(handle, "avcodec_close");
+-    PrintError();
++    dlerror();
++    if (!pLibs->m_avcodec_close)
++        pLibs->m_avcodec_close = compat_avcodec_close;
+     pLibs->m_avcodec_parameters_from_context = (uos_avcodec_parameters_from_context)dlsym(handle, "avcodec_parameters_from_context");
+     PrintError();
+     pLibs->m_avcodec_parameters_to_context = (uos_avcodec_parameters_to_context)dlsym(handle, "avcodec_parameters_to_context");

@@ -1,0 +1,3 @@
+01-fix-small-deflate.patch
+02-use-libzip-for-extraction.patch
+03-fix-plugin-library-path.patch

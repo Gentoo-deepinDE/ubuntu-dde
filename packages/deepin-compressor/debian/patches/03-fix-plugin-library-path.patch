@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mozixun <mozixun@fedoraproject.org>
+Date: Wed, 02 Dec 2026 00:00:00 +0800
+Subject: [PATCH] fix: locate plugins under the real library directory
+
+The plugin loader hard-codes /usr/lib, but Fedora installs private
+plugins in /usr/lib64/deepin-compressor/plugins.  Add Qt's LibrariesPath
+so KPluginLoader can find them on 64-bit Fedora.
+
+--- a/src/source/common/pluginmanager.cpp
++++ b/src/source/common/pluginmanager.cpp
+@@ -9,6 +9,7 @@
+ 
+ #include <QPluginLoader>
+ #include <QCoreApplication>
++#include <QLibraryInfo>
+ #include <QFileInfo>
+ #include <QMimeDatabase>
+ #include <QProcess>
+@@ -296,8 +297,11 @@
+ 
+ void PluginManager::loadPlugins()
+ {
+-    qCDebug(appLog) << "Loading plugins from /usr/lib/";
+-    QCoreApplication::addLibraryPath("/usr/lib/");
++    qCDebug(appLog) << "Loading plugins from" << QLibraryInfo::path(QLibraryInfo::LibrariesPath);
++    QCoreApplication::addLibraryPath(QStringLiteral("/usr/lib/"));
++    // Fedora installs the private plugin directory under /usr/lib64; the
++    // hard-coded /usr/lib path only works on Debian-style multiarch layouts.
++    QCoreApplication::addLibraryPath(QLibraryInfo::path(QLibraryInfo::LibrariesPath));
+     const QVector<KPluginMetaData> plugins = KPluginLoader::findPlugins(QStringLiteral("deepin-compressor/plugins"));
+     qCDebug(appLog) << "Found" << plugins.size() << "potential plugins";
+     

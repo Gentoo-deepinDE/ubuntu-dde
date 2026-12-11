@@ -1,0 +1,48 @@
+Source: deepin-camera
+Section: utils
+Priority: optional
+Maintainer: Deepin Packages Builder <packages@deepin.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               libavutil-dev,
+               libavformat-dev,
+               libavcodec-dev,
+               libavfilter-dev,
+               deepin-gettext-tools,
+               libv4l-dev,
+               libsdl2-dev,
+               portaudio19-dev,
+               libpng-dev,
+               libasound2-dev,
+               libpciaccess-dev,
+               libusb-1.0-0-dev,
+               zlib1g-dev,
+               libudev-dev,
+               libswscale-dev,
+               libswresample-dev,
+               libffmpegthumbnailer-dev,
+               libx11-dev,
+               libva-dev,
+               libimagevisualresult6-dev,
+               libgstreamer1.0-dev,
+               libgstreamer-plugins-base1.0-dev,
+               gstreamer1.0-plugins-good,
+               qt6-base-dev,
+               libdtk6gui-dev (>= 6.7.55),
+               libdtk6widget-dev (>= 6.7.55),
+               qt6-multimedia-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools,
+               qt6-svg-dev
+Standards-Version: 4.1.2
+Homepage: http://www.deepin.org
+
+Package: deepin-camera
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         libimagevisualresult6
+Recommends: uos-reporter, deepin-event-log
+Description:this package software for  UOS
+ deepin-camera is a tool to view camera, and also a smart take photo and video in life.

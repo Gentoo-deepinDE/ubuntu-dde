@@ -1,0 +1,30 @@
+Source: libimagevisualresult
+Section: libs
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               qt6-base-dev,
+               qt6-tools-dev,
+               pkg-config
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/image-editor
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: libimagevisualresult6
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Description: Deepin image visual result (LUT filter) library
+ This package contains the Qt 6 image visual result library used by
+ Deepin image applications for LUT-based filters.
+
+Package: libimagevisualresult6-dev
+Architecture: any
+Depends: ${misc:Depends},
+         libimagevisualresult6 (= ${binary:Version})
+Description: development files for libimagevisualresult6
+ This package contains the headers and pkg-config metadata for the
+ Deepin image visual result library.

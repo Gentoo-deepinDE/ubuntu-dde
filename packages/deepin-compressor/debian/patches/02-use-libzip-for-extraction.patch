@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mozixun <mozixun@fedoraproject.org>
+Date: Wed, 02 Dec 2026 00:00:00 +0800
+Subject: [PATCH] fix: use libzip for ZIP reading and extraction
+
+The clipzip plugin is write-only: upstream removed the unsafe punzip
+extractor and only installs pzip.  The existing skip logic depended on the
+MIME name being exactly application/zip; make it cover every read path and
+ZIP append, so libzip is always used for listing and extraction.
+
+--- a/src/source/common/uitools.cpp
++++ b/src/source/common/uitools.cpp
+@@ -303,11 +303,12 @@
+         }
+     }
+ 
+-    // pzip 插件只用于压缩，不用于读取/解压；ZIP 追加时也需要排除 pzip，回到旧版自动选择链路
+-    bool removePzipFlag = (mimeType.name() == QString("application/zip"))
+-                          && ((!bWrite) || eType == APT_AutoWithoutPzip);
++    // pzip 插件只用于创建新压缩包，不用于读取/解压；ZIP 追加时也排除 pzip，
++    // 回到 libzip 的自动选择链路。不要依赖 MIME 名称的精确匹配：某些来源
++    // 会把 ZIP 识别成 application/zip 的子类型。
++    bool removePzipFlag = (!bWrite) || eType == APT_AutoWithoutPzip;
+     if (removePzipFlag) {
+-        qCDebug(appLog) << "Setting flag to remove pzip plugin for zip";
++        qCDebug(appLog) << "Setting flag to remove pzip plugin for read/append";
+     }
+ 
+     // 创建插件
