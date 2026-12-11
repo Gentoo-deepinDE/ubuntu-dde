@@ -33,7 +33,6 @@ Depends:
  ${shlibs:Depends},
  ${misc:Depends},
  dde-application-manager (>> 1.2.51),
- dde-application-wizard-daemon-compat,
  libdtk6gui(>= 6.0.19),
  libdtk6declarative(>= 6.0.19),
  dde-shell(>> 2.0.61),
@@ -46,5 +45,6 @@ Depends:
  qml6-module-qt5compat-graphicaleffects
 Conflicts: dde-launcher
 Replaces: dde-launcher
+Recommends: dde-application-wizard-daemon-compat
 Description: The "launcher" or "start menu" component for DDE
  Display all installed applications and allow user to launch applications, which is convenient for users to operate quickly
