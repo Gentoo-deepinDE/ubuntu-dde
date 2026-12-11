@@ -106,14 +106,6 @@ Replaces: libwaylib, qwlroots
 Recommends: ddm (>= 0.5.0),
 Description: a Wayland compositor based on wlroots and QML, designed with an attractive and elegant appearance.
 
-Package: treeland-examples
-Section: dde
-Architecture: any
-Multi-Arch: same
-Depends: ${misc:Depends},
-         ${shlibs:Depends},
-Description: examples for treeland.
-
 Package: treeland-data
 Section: dde
 Architecture: all
