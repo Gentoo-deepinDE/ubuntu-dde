@@ -60,7 +60,8 @@ Publish a non-LTS series with its own suite and release tag:
 SUITE=26.10 repo-tools/publish.sh /path/to/debs
 ```
 
-The `Release` file records the matching `Suite`, and the packages are
+The `Release` file records the matching `Suite` and the Ubuntu series
+`Version` (for example `26.04`), and the packages are
 uploaded to a separate GitHub Release, so publishing 26.10 never overwrites
 26.04. Users select the suite with `Suites: ./` and the corresponding
 `releases/download/repo-<suite>` URL.
