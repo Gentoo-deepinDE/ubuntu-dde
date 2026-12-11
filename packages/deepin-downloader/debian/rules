@@ -1,4 +1,13 @@
 #!/usr/bin/make -f
 
+# Ubuntu enables LTO by default; the Qt 6.10 inline log category is not
+# LTO/PIC safe and the shared library link fails with R_X86_64_PC32.
+export DEB_BUILD_MAINT_OPTIONS = optimize=-lto
+
 %:
 	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_POLICY_VERSION_MINIMUM=3.5
