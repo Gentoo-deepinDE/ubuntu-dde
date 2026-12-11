@@ -43,39 +43,34 @@ delete that release; the URL above is the stable APT source.
 
 ## Upstreams
 
-This repository has two upstreams:
-
-1. **DDE source and patches** — maintained in
-   [`Gentoo-deepinDE/dde-overlay`](https://github.com/Gentoo-deepinDE/dde-overlay).
-   Package versions, upstream snapshots, downstream patches and build
-   decisions land there first. The overlay imports from Fedora DDE Remix and
-   Deepin official.
-2. **Ubuntu platform** — Qt 6, DTK dependencies and system libraries come
-   from the Ubuntu 26.04 archive. Qt is never built, bundled, vendored or
-   replaced here.
+`ubuntu-dde` has one direct upstream, `dde-overlay`. The overlay receives
+changes through two paths: directly from Deepin official, and through the
+Fedora DDE Remix port.
 
 ```text
-Deepin official upstream
+Deepin official
   https://github.com/linuxdeepin
         │
-        ▼  adopted and ported by
-Fedora DDE Remix
-  https://github.com/Fedora-Remix-DDE
-        │
-        ├── Gentoo: dde-overlay
-        │     versions, patches, build decisions
-        │     https://github.com/Gentoo-deepinDE/dde-overlay
-        │
-        └── Ubuntu: ubuntu-dde (this repository)
-              Debian packaging + Ubuntu archive Qt 6
-              https://github.com/Gentoo-deepinDE/ubuntu-dde
+        ├──────────────────────────────┐
+        │ original source              │ original source
+        ▼                              │
+Fedora DDE Remix                       │
+  https://github.com/Fedora-Remix-DDE  │
+        │ Qt 6 port, Fedora fixes      │
+        ▼                              ▼
+Gentoo-deepinDE/dde-overlay  (direct upstream)
+  https://github.com/Gentoo-deepinDE/dde-overlay
+        │ versions, snapshots, patches and build decisions
+        ▼
+Gentoo-deepinDE/ubuntu-dde  (this repository)
+        Debian/Ubuntu packaging + Ubuntu archive Qt 6
 ```
 
-Both distribution trees are maintained together. DDE functional changes and
-patches go to `dde-overlay` first; this repository adapts them to Debian
-packaging. Ubuntu-only packaging fixes stay here. The Ubuntu archive supplies
-Qt 6 and the base system, so the Qt 6 minor version follows the Ubuntu
-release.
+DDE functional changes and patches go to `dde-overlay` first; this repository
+adapts them to Debian packaging. Ubuntu-only packaging fixes stay here. The
+Ubuntu archive supplies Qt 6 and the base system, so the Qt 6 minor version
+follows the Ubuntu release. See [`docs/upstream.md`](docs/upstream.md) for the
+full synchronization rules and package mapping.
 
 ## Layout
 
