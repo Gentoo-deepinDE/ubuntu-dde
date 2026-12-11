@@ -5,7 +5,7 @@ Ubuntu packaging for the Deepin Wayland protocol XML files, used by the
 
 - Upstream: https://github.com/linuxdeepin/deepin-wayland-protocols
 - Version: 1.10.0.33
-- PPA: `ppa:up-inhalchu/ubuntu-dde`
+- PPA: `https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo`
 
 This package is data-only: it installs the protocol XML files and the
 CMake package files.  `Build-Depends` therefore only needs `cmake`,
@@ -24,7 +24,7 @@ cp -a debian "deepin-wayland-protocols-${ver}/"
 cd "deepin-wayland-protocols-${ver}"
 debuild -S -sa -us -uc -d
 debsign ../deepin-wayland-protocols_${ver}-0ubuntu1_source.changes
-dput ppa:up-inhalchu/ubuntu-dde ../deepin-wayland-protocols_${ver}-0ubuntu1_source.changes
+dput https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo ../deepin-wayland-protocols_${ver}-0ubuntu1_source.changes
 ```
 
 The upstream tarball is not committed to this repository; the `debian/`

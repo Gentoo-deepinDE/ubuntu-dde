@@ -23,7 +23,7 @@ cp -a debian "dtkcommon-${ver}/"
 cd "dtkcommon-${ver}"
 debuild -S -sa -us -uc -d
 debsign ../dtkcommon_${ver}-0ubuntu1_source.changes
-dput ppa:up-inhalchu/ubuntu-deepinde ../dtkcommon_${ver}-0ubuntu1_source.changes
+dput https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo ../dtkcommon_${ver}-0ubuntu1_source.changes
 ```
 
 The upstream tarball is not committed to this repository; the `debian/`

@@ -1,6 +1,6 @@
 # dtkgui
 
-Ubuntu packaging for the DTK GUI library, used by the `ubuntu-dde` PPA on
+Ubuntu packaging for the DTK GUI library, used by the the `ubuntu-dde` APT repository on
 Ubuntu 26.04 (resolute).
 
 - Upstream: https://github.com/linuxdeepin/dtkgui

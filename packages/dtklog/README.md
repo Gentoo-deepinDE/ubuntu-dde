@@ -23,7 +23,7 @@ cp -a debian "dtklog-${ver}/"
 cd "dtklog-${ver}"
 debuild -S -sa -us -uc -d
 debsign ../dtklog_${ver}-0ubuntu1_source.changes
-dput ppa:up-inhalchu/ubuntu-deepinde ../dtklog_${ver}-0ubuntu1_source.changes
+dput https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo ../dtklog_${ver}-0ubuntu1_source.changes
 ```
 
 The upstream tarball is not committed to this repository; the `debian/`

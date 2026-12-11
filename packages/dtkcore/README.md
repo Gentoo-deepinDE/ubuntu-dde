@@ -1,6 +1,6 @@
 # dtkcore
 
-Ubuntu packaging for the DTK core library, used by the `ubuntu-dde` PPA on
+Ubuntu packaging for the DTK core library, used by the the `ubuntu-dde` APT repository on
 Ubuntu 26.04 (resolute).
 
 - Upstream: https://github.com/linuxdeepin/dtkcore
@@ -34,7 +34,7 @@ cp -a debian "dtkcore-${ver}/"
 cd "dtkcore-${ver}"
 debuild -S -sa -us -uc -d
 debsign ../dtkcore_${ver}-0ubuntu1_source.changes
-dput ppa:up-inhalchu/ubuntu-deepinde ../dtkcore_${ver}-0ubuntu1_source.changes
+dput https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo ../dtkcore_${ver}-0ubuntu1_source.changes
 ```
 
 The upstream tarball is not committed to this repository; the `debian/`
