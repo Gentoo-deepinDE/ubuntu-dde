@@ -49,22 +49,13 @@ glibc, the Go/Rust toolchains and library sonames differ.
 
 | Ubuntu series | Suite | Release tag | Status |
 | --- | --- | --- | --- |
-| 26.04 LTS | `resolute` | `repo` | primary, fully tested |
-| 26.10 | `26.10` | `repo-26.10` | best effort |
-| 27.04 | `27.04` | `repo-27.04` | development |
-| 28.04 LTS | `28.04` | `repo-28.04` | next LTS target |
+| 26.04 LTS | `resolute` | `repo` | supported |
 
-Publish a non-LTS series with its own suite and release tag:
+Only Ubuntu 26.04 LTS (`resolute`) is supported at this time. The publishing
+tooling can create per-series suites later, but 26.10, 27.04 and 28.04 are
+not supported yet.
 
-```bash
-SUITE=26.10 repo-tools/publish.sh /path/to/debs
-```
-
-The `Release` file records the matching `Suite` and the Ubuntu series
-`Version` (for example `26.04`), and the packages are
-uploaded to a separate GitHub Release, so publishing 26.10 never overwrites
-26.04. Users select the suite with `Suites: ./` and the corresponding
-`releases/download/repo-<suite>` URL.
+The `Release` file records `Suite: resolute` and `Version: 26.04`.
 
 Support policy:
 
@@ -76,9 +67,8 @@ Support policy:
 - Deleting a tag is destructive for anyone still using it. Announce the
   deletion in the repository before removing assets.
 
-- 26.04 LTS is the primary target and is fully tested.
-- 26.10 and 27.04 are best-effort; their failures do not block 26.04.
-- 28.04 LTS becomes the next primary target; porting starts at alpha.
+- Only 26.04 LTS is supported for now. Other series are not built or
+  published.
 - Qt 6 always comes from the target series' archive. Do not pin a Qt minor;
   treeland's Vulkan renderer feature-detects Qt >= 6.11.
 - DTK is rebuilt for each series.
