@@ -1,10 +1,14 @@
-# PPA roadmap
+# Repository roadmap
 
-Target: Ubuntu 26.04 (resolute), `ppa:up-inhalchu/ubuntu-deepinde`.
+Target: Ubuntu 26.04 (resolute), distributed as a signed flat APT repository
+from the GitHub Release `repo` tag of `Gentoo-deepinDE/ubuntu-dde`.
 
-Build order follows the dependency chain.  A package is only uploaded when
-every Build-Depends is available in the Ubuntu 26.04 archive or has been
-published earlier in this PPA, and its version constraint is satisfied.
+Build order follows the dependency chain. A package is only published when
+every Build-Depends is available in the Ubuntu 26.04 archive or has already
+been published in this repository, and its version constraint is satisfied.
+Launchpad's PPA is no longer used because its build queue is too slow for
+this chain; builds are done locally and the resulting `.deb` files are
+published with `repo-tools/publish.sh`.
 
 ## Qt policy
 
@@ -14,33 +18,33 @@ version to package or PPA text.
 
 Ubuntu archive packages may be replaced only when the replacement keeps the
 DDE session buildable and the impact is limited to users who explicitly add
-this PPA.  Qt packages and the Qt 5 `libdframeworkdbus2` are not replaced;
+this repository. Qt packages and the Qt 5 `libdframeworkdbus2` are not replaced;
 DDE 6.3 does not use them.
 
 ## DTK base
 
-1. `dtkcommon` (data / CMake helpers) - uploaded
-2. `dtklog` (Qt 6 logging library) - uploaded
-3. `dtkcore` (Qt 6 core library) - uploaded
-4. `treeland-protocols` (Wayland protocols) - uploaded
-5. `dtkgui` (Qt 6 GUI library, Treeland support enabled) - uploaded
-6. `dtkdeclarative` (Qt Quick / QML library) - uploaded
-7. `dtkwidget` (Qt Widgets library) - uploaded
+1. `dtkcommon` (data / CMake helpers) - packaged
+2. `dtklog` (Qt 6 logging library) - packaged
+3. `dtkcore` (Qt 6 core library) - packaged
+4. `treeland-protocols` (Wayland protocols) - packaged
+5. `dtkgui` (Qt 6 GUI library, Treeland support enabled) - packaged
+6. `dtkdeclarative` (Qt Quick / QML library) - packaged
+7. `dtkwidget` (Qt Widgets library) - packaged
 
 Only the Qt 6 build is packaged (`-DDTK5=OFF`).
 
 ## DDE base
 
-8. `dde-api` (Go, vendored snapshot) - uploaded
-9. `dde-daemon` (Go, vendored snapshot with dde-api 6.3.0) - uploaded
-10. `dde-application-manager` - uploaded
-11. `dde-tray-loader` - uploaded
-12. `deepin-pw-check` - uploaded
-13. `wlr-protocols` - uploaded
-14. `dde-launchpad` - uploaded
-15. `dde-control-center` - uploaded
-16. `dde-appearance` - uploaded (merged snapshot revision pending)
-17. `dde-shell` (three-island dock patches) - uploaded (merged snapshot revision pending)
+8. `dde-api` (Go, vendored snapshot) - packaged
+9. `dde-daemon` (Go, vendored snapshot with dde-api 6.3.0) - packaged
+10. `dde-application-manager` - packaged
+11. `dde-tray-loader` - packaged
+12. `deepin-pw-check` - packaged
+13. `wlr-protocols` - packaged
+14. `dde-launchpad` - packaged
+15. `dde-control-center` - packaged
+16. `dde-appearance` - packaged (merged snapshot revision pending)
+17. `dde-shell` (three-island dock patches) - packaged (merged snapshot revision pending)
 18. `dde-session-shell` (needed by dde-network-core and the greeter)
 19. `dde-network-core` (needs dde-session-shell-dev; includes the NM flags fix)
 20. `dde-file-manager` and its DTK/Qt 6 dependencies

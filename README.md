@@ -1,15 +1,45 @@
 # ubuntu-dde
 
 Debian/Ubuntu packaging for the **Deepin Desktop Environment (DDE) 6.3.x**
-stack, used by the
-[`ubuntu-deepinde` PPA](https://launchpad.net/~up-inhalchu/+archive/ubuntu/ubuntu-deepinde).
+stack on Ubuntu 26.04 LTS (`resolute`).
+
+Packages are distributed from a signed APT repository hosted on this
+repository's GitHub Release assets. The old Launchpad PPA is no longer used;
+Launchpad's build queue was too slow for this dependency chain. The source
+packages are still ordinary Debian source packages under `packages/`.
 
 This repository does not contain the desktop source code. It contains the
 `debian/` packaging, Ubuntu-specific adjustments and the scripts needed to
-build source packages for the PPA.  When a package needs vendored Go modules
+build and publish binary packages. When a package needs vendored Go modules
 or a source tree with patches already merged, the build-ready snapshot lives
 in a standalone per-package repository under
 https://github.com/Gentoo-deepinDE (for example `dde-api`).
+
+## Install
+
+```sh
+sudo install -d -m 0755 /usr/share/keyrings
+curl -fsSL https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/download/repo/ubuntu-deepinde.gpg \
+  | sudo tee /usr/share/keyrings/ubuntu-deepinde.gpg >/dev/null
+
+sudo tee /etc/apt/sources.list.d/ubuntu-deepinde.sources >/dev/null <<'EOF'
+Types: deb
+URIs: https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/download/repo
+Suites: ./
+Components:
+Signed-By: /usr/share/keyrings/ubuntu-deepinde.gpg
+EOF
+
+sudo apt update
+sudo apt install deepin-desktop-full
+```
+
+The repository is flat (`Suites: ./`) and is signed by the dedicated key
+`11E38F41438658CA4937BA2D9E946C31AAF00906`. The public key is committed as
+`repo-tools/ubuntu-deepinde.gpg`; the private key is not in this repository.
+
+Every publish replaces the assets in the rolling `repo` release. Do not
+delete that release; the URL above is the stable APT source.
 
 ## Upstream chain
 
@@ -30,8 +60,8 @@ Gentoo-deepinDE/dde-overlay
         v  Debian/Ubuntu packaging in
 Gentoo-deepinDE/ubuntu-dde (this repository)
         |
-        v
-ppa:up-inhalchu/ubuntu-deepinde
+        v  locally built and published as
+GitHub Release APT repository (`repo` tag)
 ```
 
 **All packaged software updates in this repository follow
@@ -44,15 +74,15 @@ The Gentoo overlay is the source of truth for:
   windows);
 - dependency and build configuration decisions.
 
-Changes must be made in `dde-overlay` first.  This repository then adapts them
-to Debian/Ubuntu packaging.  Ubuntu-only packaging fixes (for example, a
+Changes must be made in `dde-overlay` first. This repository then adapts them
+to Debian/Ubuntu packaging. Ubuntu-only packaging fixes (for example, a
 `debian/control` dependency rename) are welcome here, but functional source
-changes belong in the overlay first.  If a patch is needed on Ubuntu, it is
+changes belong in the overlay first. If a patch is needed on Ubuntu, it is
 kept in the overlay as well; the per-package source snapshot is generated
 from that patch set.
 
 The overlay in turn follows the Fedora DDE Remix port and the Deepin official
-sources.  Their fixes are imported through the overlay, not independently in
+sources. Their fixes are imported through the overlay, not independently in
 this repository.
 
 ## Layout
@@ -61,44 +91,55 @@ this repository.
 packages/
   <source-package>/
     debian/
-scripts/
-  build-ppa.sh
+repo-tools/
+  make-index.py       # build Packages/Release and sign InRelease
+  publish.sh          # upload a directory of .deb files to GitHub Release
+  ubuntu-deepinde.gpg # public signing key
 ```
 
 Each directory under `packages/` is one Debian source package. Its `debian/`
 directory follows standard Debian packaging and can be built with
-`debuild`/`gbp`.
+`dpkg-buildpackage` or `debuild`.
 
-## Building and uploading
+## Building and publishing
 
-On Ubuntu 26.04 LTS:
+Build binary packages on Ubuntu 26.04:
 
 ```bash
-sudo apt install devscripts debhelper dput
-cd packages/<source-package>
 sudo apt build-dep .
-debuild -S -sa
-debsign ../<package>_<version>_source.changes
-dput ppa:up-inhalchu/ubuntu-deepinde ../<package>_<version>_source.changes
+cd packages/<source-package>
+dpkg-buildpackage -b -us -uc
 ```
+
+Collect all resulting `.deb` files in one directory and publish them:
+
+```bash
+GPG_KEY=11E38F41438658CA4937BA2D9E946C31AAF00906 \
+  repo-tools/publish.sh /path/to/debs
+```
+
+`publish.sh` runs `make-index.py`, which writes `Packages`, `Packages.gz`,
+`Release`, `InRelease`, `Release.gpg` and the exported public key, then
+uploads them to the `repo` release with `gh release upload --clobber`.
 
 Build order follows the DDE dependency chain: DTK, dde-shell, control center,
 launcher, file manager, window manager and treeland, then the desktop
-metapackage.  A package is only uploaded when every build dependency is
-already available in Ubuntu 26.04 or has been published earlier in this PPA.
+metapackage. A package should only be added to the repository once every
+runtime and build dependency is available in Ubuntu 26.04 or is already in
+the same repository.
 
 ## Status
 
-Early development. Ubuntu 26.04 LTS is the initial target; later releases will
-be enabled when their Qt 6 and desktop dependencies are compatible. Qt 6 is
-taken from the Ubuntu archive, so the Qt 6 minor version follows the Ubuntu
-release.
+Ubuntu 26.04 LTS is the initial target; later releases will be enabled when
+their Qt 6 and desktop dependencies are compatible. Qt 6 is taken from the
+Ubuntu archive, so the Qt 6 minor version follows the Ubuntu release.
 
 - X11 via LightDM: default, supported session.
 - Wayland/treeland: experimental, built from the same packaging chain.
-- Launchpad project: https://launchpad.net/ubuntu-deepinde
-- PPA: https://launchpad.net/~up-inhalchu/+archive/ubuntu/ubuntu-deepinde
+- APT source: https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo
 - Gentoo overlay: https://github.com/Gentoo-deepinDE/dde-overlay
+- Historical PPA (no longer updated):
+  https://launchpad.net/~up-inhalchu/+archive/ubuntu/ubuntu-deepinde
 
 ## Acknowledgements
 
@@ -109,7 +150,7 @@ release.
 - **Gentoo DDE contributors** for the overlay, patched sources and build
   decisions: https://github.com/Gentoo-deepinDE/dde-overlay
 - The Debian and Ubuntu maintainers of Qt 6, DTK dependencies and the
-  archive packages this PPA builds against.
+  archive packages this repository builds against.
 
 ## Contributing
 
@@ -123,7 +164,14 @@ GPL-3.0-or-later. Vendored upstream components keep their own licenses.
 
 ## 中文说明
 
-本仓库是 DDE 6.3.x 的 Debian/Ubuntu 打包仓库，供 `ubuntu-deepinde` PPA 使用。
+本仓库是 DDE 6.3.x 的 Debian/Ubuntu 打包仓库，目标系统为 Ubuntu 26.04
+（resolute）。二进制包通过本仓库 GitHub Release 的签名 APT 源发布；旧的
+Launchpad PPA 已停止使用，因为其构建队列对这条依赖链来说太慢。
+
+安装方式见上方英文的 `Install` 一节。APT 源固定指向 `repo` release，签名密钥
+指纹为 `11E38F41438658CA4937BA2D9E946C31AAF00906`，公钥在
+`repo-tools/ubuntu-deepinde.gpg`，私钥不进入仓库。
+
 需要 vendor Go 模块或已合并补丁的源码快照，放在
 `https://github.com/Gentoo-deepinDE/<包名>` 的独立仓库中。
 
@@ -142,8 +190,8 @@ Fedora DDE Remix  https://github.com/Fedora-Remix-DDE
 Gentoo-deepinDE/dde-overlay  https://github.com/Gentoo-deepinDE/dde-overlay
       ↓ Debian/Ubuntu 打包
 Gentoo-deepinDE/ubuntu-dde（本仓库）
-      ↓
-ppa:up-inhalchu/ubuntu-deepinde
+      ↓ 本地构建后发布
+GitHub Release APT 源（repo tag）
 ```
 
 上游修复先进入 overlay，再同步到本仓库；Ubuntu 只做打包适配。补丁原件保存
