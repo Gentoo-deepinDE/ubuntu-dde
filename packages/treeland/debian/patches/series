@@ -1,0 +1,5 @@
+03-fix-logo-resource-url.patch
+04-guard-vulkan-header.patch
+05-fix-gettimeofday.patch
+07-lockscreen-empty-password.patch
+08-disable-vulkan-on-qt610.patch

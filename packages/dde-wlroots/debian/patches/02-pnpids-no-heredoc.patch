@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mozixun <mozixun@fedoraproject.org>
+Date: Mon, 30 Nov 2026 00:00:00 +0800
+Subject: [PATCH] Avoid a here-document around the generated PNP ID cases
+
+The command substitution inside the here-document shares stdin with the
+here-document in the RPM build shell, so gen_pnps consumes the here-doc
+text and cat fails with "No such file or directory".  Emit the same C
+source with printf so the script works under the build shell.
+
+diff --git a/backend/drm/gen_pnpids.sh b/backend/drm/gen_pnpids.sh
+--- a/backend/drm/gen_pnpids.sh
++++ b/backend/drm/gen_pnpids.sh
+@@ -12,15 +12,12 @@ gen_pnps()
+ 	done
+ }
+ 
+-cat << EOF
+-#include "backend/drm/util.h"
+-
+-#define PNP_ID(a, b, c) ((a & 0x1f) << 10) | ((b & 0x1f) << 5) | (c & 0x1f)
+-const char *get_pnp_manufacturer(const char code[static 3]) {
+-	switch (PNP_ID(code[0], code[1], code[2])) {
+-$(gen_pnps)
+-	}
+-	return NULL;
+-}
+-#undef PNP_ID
+-EOF
++printf "%s\n" '#include "backend/drm/util.h"' ""
++printf "%s\n" '#define PNP_ID(a, b, c) ((a & 0x1f) << 10) | ((b & 0x1f) << 5) | (c & 0x1f)'
++printf "%s\n" 'const char *get_pnp_manufacturer(const char code[static 3]) {'
++printf "%s\n" '	switch (PNP_ID(code[0], code[1], code[2])) {'
++gen_pnps
++printf "%s\n" '	}'
++printf "%s\n" '	return NULL;'
++printf "%s\n" '}'
++printf "%s\n" '#undef PNP_ID'

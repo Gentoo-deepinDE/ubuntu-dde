@@ -1,0 +1,127 @@
+diff --git a/include/seat.h b/include/seat.h
+index b16e241..1d17dbb 100644
+--- a/include/seat.h
++++ b/include/seat.h
+@@ -44,6 +44,7 @@ struct seat_group_vt {
+ 	struct linked_list link; // seat::group_vts
+ 	struct client *owner;
+ 	int vt;
++	int tty_fd;
+ 	char *user;
+ 	char *session;
+ };
+diff --git a/seatd/seat.c b/seatd/seat.c
+index 96ab089..0659a2a 100644
+--- a/seatd/seat.c
++++ b/seatd/seat.c
+@@ -55,6 +55,19 @@ struct seat *seat_create(const char *seat_name, bool vt_bound) {
+ 	return seat;
+ }
+ 
++/* Reset a seatd-owned VT tty and close it. */
++static void vt_close_fd(int ttyfd, int vt) {
++	if (ttyfd < 0) {
++		return;
++	}
++
++	log_debugf("Closing VT %d", vt);
++	terminal_set_process_switching(ttyfd, false);
++	terminal_set_keyboard(ttyfd, true);
++	terminal_set_graphics(ttyfd, false);
++	close(ttyfd);
++}
++
+ void seat_destroy(struct seat *seat) {
+ 	assert(seat);
+ 	while (!linked_list_empty(&seat->clients)) {
+@@ -65,6 +78,9 @@ void seat_destroy(struct seat *seat) {
+ 	while (!linked_list_empty(&seat->group_vts)) {
+ 		struct seat_group_vt *group_vt = (struct seat_group_vt *)seat->group_vts.next;
+ 		linked_list_remove(&group_vt->link);
++		if (seat->vt_bound) {
++			vt_close_fd(group_vt->tty_fd, group_vt->vt);
++		}
+ 		free(group_vt->user);
+ 		free(group_vt->session);
+ 		free(group_vt);
+@@ -93,7 +109,8 @@ static int seat_update_vt(struct seat *seat) {
+ 	return 0;
+ }
+ 
+-static int vt_open(int vt) {
++/* Configure a VT and return its tty fd; the caller owns the fd. */
++static int vt_setup(int vt) {
+ 	int ttyfd = terminal_open(vt);
+ 	if (ttyfd == -1) {
+ 		log_errorf("Could not open terminal for VT %d: %s", vt, strerror(errno));
+@@ -103,6 +120,15 @@ static int vt_open(int vt) {
+ 	terminal_set_process_switching(ttyfd, true);
+ 	terminal_set_keyboard(ttyfd, false);
+ 	terminal_set_graphics(ttyfd, true);
++	return ttyfd;
++}
++
++static int vt_open(int vt) {
++	int ttyfd = vt_setup(vt);
++	if (ttyfd == -1) {
++		return -1;
++	}
++
+ 	close(ttyfd);
+ 	return 0;
+ }
+@@ -113,10 +139,7 @@ static int vt_close(int vt) {
+ 		log_errorf("Could not open terminal to clean up VT %d: %s", vt, strerror(errno));
+ 		return -1;
+ 	}
+-	terminal_set_process_switching(ttyfd, false);
+-	terminal_set_keyboard(ttyfd, true);
+-	terminal_set_graphics(ttyfd, false);
+-	close(ttyfd);
++	vt_close_fd(ttyfd, vt);
+ 	return 0;
+ }
+ 
+@@ -383,7 +406,7 @@ void seat_remove_client(struct client *client) {
+ 		if (group_vt->owner == client) {
+ 			linked_list_remove(&group_vt->link);
+ 			if (seat->vt_bound) {
+-				vt_close(group_vt->vt);
++				vt_close_fd(group_vt->tty_fd, group_vt->vt);
+ 			}
+ 			free(group_vt->user);
+ 			free(group_vt->session);
+@@ -1054,6 +1077,7 @@ int seat_create_group_vt(struct seat *seat, struct client *owner, int requested_
+ 	if (group_vt == NULL) {
+ 		return -1;
+ 	}
++	group_vt->tty_fd = -1;
+ 	group_vt->user = user != NULL ? strdup(user) : strdup("");
+ 	group_vt->session = session != NULL ? strdup(session) : strdup("");
+ 	if (group_vt->user == NULL || group_vt->session == NULL) {
+@@ -1063,7 +1087,15 @@ int seat_create_group_vt(struct seat *seat, struct client *owner, int requested_
+ 		return -1;
+ 	}
+ 
+-	if (vt_open(vt) == -1) {
++	/*
++	 * Keep the VT open for the lifetime of the grouped VT.  logind uses
++	 * VT_GETSTATE's tty open count to decide whether a VT is busy; without
++	 * this fd it starts autovt@ttyN (kmsconvt) on the compositor VT, whose
++	 * TTYReset sets KDSKBMODE back to K_UNICODE and re-enables kernel VT
++	 * switching such as Alt+F4 -> tty4.
++	 */
++	group_vt->tty_fd = vt_setup(vt);
++	if (group_vt->tty_fd == -1) {
+ 		free(group_vt->user);
+ 		free(group_vt->session);
+ 		free(group_vt);
+@@ -1086,7 +1118,7 @@ int seat_destroy_group_vt(struct seat *seat, int vt) {
+ 	}
+ 	linked_list_remove(&group_vt->link);
+ 	if (seat->vt_bound) {
+-		vt_close(group_vt->vt);
++		vt_close_fd(group_vt->tty_fd, group_vt->vt);
+ 	}
+ 	free(group_vt->user);
+ 	free(group_vt->session);

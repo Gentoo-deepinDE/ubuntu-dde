@@ -1,0 +1,5 @@
+dtksystemsettings (6.6.22-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 17:25:00 +0800

@@ -1,0 +1,113 @@
+diff --git a/src/daemon/Display.cpp b/src/daemon/Display.cpp
+index 53c8aca..3d3adb0 100644
+--- a/src/daemon/Display.cpp
++++ b/src/daemon/Display.cpp
+@@ -183,11 +183,15 @@ namespace DDM {
+             qCritical() << "Failed to switch to greeter VT" << terminalId;
+             return false;
+         }
+-        if (!m_treeland->start())
+-            return false;
+ 
+-        // start socket server
+-        m_socketServer->start("treeland");
++        // Start the DDM socket server before Treeland.  Treeland connects to
++        // this socket during startup; starting it first creates a race where
++        // the greeter can miss the socket and fall back to a standalone lock
++        // screen without ever receiving ShowGreeter.
++        if (!m_socketServer->start("treeland")) {
++            qCritical() << "Failed to start DDM socket server for Treeland";
++            return false;
++        }
+ 
+         // Update dbus info
+         DaemonApp::instance()->displayManager()->setAuthInfo(m_socketServer->socketAddress());
+@@ -197,6 +201,11 @@ namespace DDM {
+         if (pw && chown(qPrintable(m_socketServer->socketAddress()), pw->pw_uid, pw->pw_gid) == -1)
+             qWarning() << "Failed to change owner of the socket";
+ 
++        if (!m_treeland->start()) {
++            m_socketServer->stop();
++            return false;
++        }
++
+         // set flags
+         m_started = true;
+ 
+@@ -546,25 +555,30 @@ namespace DDM {
+             return;
+         }
+ 
+-        DaemonApp::instance()->displayManager()->setLastActivatedUser(user);
+-        recordLastLogin(user);
+-
+         // Find the auth that started the session, which contains full informations
+-        for (auto *auth : std::as_const(auths)) {
+-            if (auth->user == user && !auth->xdgSessionId.isEmpty()) {
++        for (auto *activeAuth : std::as_const(auths)) {
++            if (activeAuth->user == user && !activeAuth->xdgSessionId.isEmpty()) {
++                DaemonApp::instance()->displayManager()->setLastActivatedUser(user);
++                recordLastLogin(user);
++
+                 OrgFreedesktopLogin1ManagerInterface manager(Logind::serviceName(),
+                                                              Logind::managerPath(),
+                                                              QDBusConnection::systemBus());
+-                manager.UnlockSession(auth->xdgSessionId);
+-                if (auth->type == Treeland)
+-                    activateSession(user, auth->xdgSessionId);
+-                else if (!daemonApp->seatdControl()->requestSwitchVt(auth->tty))
+-                    qWarning() << "Failed to switch to session VT" << auth->tty << "for user" << user;
++                manager.UnlockSession(activeAuth->xdgSessionId);
++                if (activeAuth->type == Treeland)
++                    activateSession(user, activeAuth->xdgSessionId);
++                else if (!daemonApp->seatdControl()->requestSwitchVt(activeAuth->tty))
++                    qWarning() << "Failed to switch to session VT" << activeAuth->tty << "for user" << user;
+                 qInfo() << "Successfully identified user" << user;
+                 return;
+             }
+         }
+-        qWarning() << "No active session found for user" << user;
+-        Q_EMIT loginFailed(socket, user);
++
++        // PAM authentication succeeded.  The missing session is not a wrong
++        // password; reporting loginFailed here makes the greeter show
++        // "Password is incorrect" for a correct password after a session is
++        // torn down or a stale UserLoggedIn arrives.  Keep the distinction.
++        qWarning() << "No active session found for user" << user
++                   << "after successful authentication";
+     }
+ }
+diff --git a/src/daemon/DisplayManager.cpp b/src/daemon/DisplayManager.cpp
+index 5f7c82b..7a83c75 100644
+--- a/src/daemon/DisplayManager.cpp
++++ b/src/daemon/DisplayManager.cpp
+@@ -213,7 +213,11 @@ namespace DDM {
+     }
+ 
+     const QString DisplayManager::findUserByVt(int vtnr) {
+-        QString greeterUser = QStringLiteral("dde");
++        // Do not default to "dde": an unknown VT is not a greeter VT.  The
++        // earlier unconditional greeter fallback made findTreelandUserByVt()
++        // classify every Treeland VT as the greeter and send switchToGreeter
++        // to the old compositor during login/logout VT changes.
++        QString greeterUser;
+ 
+         for (const auto& session : m_sessions) {
+             if (!session) {
+@@ -221,13 +225,13 @@ namespace DDM {
+             }
+ 
+             if (vtnr == session->VTNr()) {
+-                if (session->User() != greeterUser) {
++                if (session->User() != QStringLiteral("dde")) {
+                     qDebug() << "[DisplayManager] findUserByVt selected user session vtnr="
+                              << vtnr << " user=" << session->User();
+                     return session->User();
+-                } else {
+-                    greeterUser = session->User();
+                 }
++
++                greeterUser = session->User();
+             }
+         }
+ 

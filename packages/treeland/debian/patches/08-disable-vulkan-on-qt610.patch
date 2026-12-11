@@ -1,0 +1,23 @@
+--- a/waylib/src/server/CMakeLists.txt
++++ b/waylib/src/server/CMakeLists.txt
+@@ -67,13 +67,16 @@
+ # <wlr_all.h> through <wlr/render/vulkan.h>, so the loader must be linkable
+ # whenever the renderer is compiled in.
+ if(WLR_HAVE_VULKAN_RENDERER)
+-    find_package(Vulkan REQUIRED)
+     # The RenderBufferBlitter's direct backdrop path relies on
+     # QSGTexture::normalizedTextureSubRect() and the Qt 6.11 Vulkan offscreen
+-    # render-pass self-dependency handling. Keep the requirement local to the
+-    # Vulkan renderer: GLES2 and pixman builds keep their existing Qt minimum.
++    # render-pass self-dependency handling.  Distributions such as Ubuntu
++    # 26.04 still ship Qt 6.10, so fall back to the GLES2/pixman paths
++    # automatically instead of failing the configure step.
+     if(Qt6_VERSION VERSION_LESS 6.11)
+-        message(FATAL_ERROR "The Vulkan renderer requires Qt >= 6.11")
++        message(STATUS "Disabling the Vulkan renderer: Qt ${Qt6_VERSION} < 6.11")
++        set(WLR_HAVE_VULKAN_RENDERER 0)
++    else()
++        find_package(Vulkan REQUIRED)
+     endif()
+ endif()
+ 

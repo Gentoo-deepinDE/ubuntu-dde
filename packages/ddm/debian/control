@@ -1,0 +1,49 @@
+Source: ddm
+Priority: optional
+Maintainer: justforlxz <zhangdingyuan@deepin.org>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               extra-cmake-modules,
+               libdtk6core-bin (>= 6.7.55),
+               libdtk6core-dev (>= 6.7.55),
+               libpam0g-dev,
+               libsystemd-dev,
+               libwayland-dev,
+               libxau-dev,
+               login.defs,
+               pkg-config,
+               qt6-base-dev,
+               systemd,
+               treeland-protocols (>= 0.9.0)
+Standards-Version: 4.6.0
+Section: libs
+Homepage: https://github.com/linuxdeepin/ddm.git
+Rules-Requires-Root: no
+
+Package: ddm
+Section: libdevel
+Provides: x-display-manager
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         dde-seatd,
+         dde-dconfig-daemon,
+         treeland,
+         libpam-systemd,
+Recommends: deepin-keyring-whitebox,
+Description: a modern display manager for Wayland sessions aiming to be fast, simple and beautiful.
+
+Package: libddm
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Multi-Arch: same
+Description: DDM library
+  provide PAM libraries
+
+Package: libddm-dev
+Architecture: any
+Depends: ${misc:Depends},
+         libddm( =${binary:Version}),
+         qt6-base-dev
+Description: DDM devel library
+  provide PAM headers

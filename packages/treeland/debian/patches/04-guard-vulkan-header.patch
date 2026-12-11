@@ -1,0 +1,12 @@
+--- a/waylib/src/server/platformplugin/qwlrootsintegration.h
++++ b/waylib/src/server/platformplugin/qwlrootsintegration.h
+@@ -7,7 +7,9 @@
+ 
+ #include <QPointer>
+ #include <qpa/qplatformintegration.h>
++#if QT_CONFIG(vulkan)
+ #include <qpa/qplatformvulkaninstance.h>
++#endif
+ #include <qpa/qplatformnativeinterface.h>
+ 
+ QT_BEGIN_NAMESPACE

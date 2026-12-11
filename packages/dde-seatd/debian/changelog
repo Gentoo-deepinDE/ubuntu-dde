@@ -1,0 +1,18 @@
+dde-seatd (0.9.3-3) unstable; urgency=medium
+
+  * fix(control): fix grouped VT leak on destroy request
+  * chore: raise dde-seatd service priority
+
+ -- rewine <luhongxu@deepin.org>  Fri, 17 Jul 2026 14:25:53 +0800
+
+dde-seatd (0.9.3-2) unstable; urgency=medium
+
+  * fix: add no-stop-on-upgrade to systemd install
+
+ -- rewine <luhongxu@deepin.org>  Thu, 04 Jun 2026 16:28:09 +0800
+
+dde-seatd (0.9.3-1) unstable; urgency=medium
+
+  * Initial DDE seatd package.
+
+ -- zhangjide <zhangjide@uniontech.com>  Sat, 30 May 2026 15:45:43 +0800

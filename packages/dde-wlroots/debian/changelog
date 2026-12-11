@@ -1,0 +1,6 @@
+dde-wlroots (0.20.2-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Fedora DDE enhanced snapshot 9df3c9c.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 17:10:00 +0800

@@ -1,0 +1,31 @@
+Source: dtksystemsettings
+Section: libdevel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               qt6-base-dev,
+               qt6-tools-dev,
+               libdtk6core-dev (>= 6.7.55),
+               libdtkcommon-dev (>= 6.7.56)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dtksystemsettings
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: libdtk6systemsettings
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Multi-Arch: same
+Description: DTK system settings library for Qt 6 applications
+ This package contains the DTK system settings shared library.
+
+Package: libdtk6systemsettings-dev
+Architecture: any
+Depends: ${misc:Depends},
+         libdtk6systemsettings (= ${binary:Version})
+Description: DTK system settings development files
+ This package contains the headers, pkg-config metadata and CMake package
+ files for the DTK system settings library.
