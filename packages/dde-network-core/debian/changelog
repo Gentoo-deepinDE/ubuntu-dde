@@ -1,0 +1,6 @@
+dde-network-core (6.2.2-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Include the NetworkManager flags fix and the dock Wayland private-header fix.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 08:50:00 +0800

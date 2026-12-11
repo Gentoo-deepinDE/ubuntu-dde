@@ -1,0 +1,7 @@
+--- a/dock-network-plugin/CMakeLists.txt
++++ b/dock-network-plugin/CMakeLists.txt
+@@ -1,3 +1,4 @@
++find_package(Qt6 COMPONENTS WaylandClientPrivate REQUIRED)
+ # SPDX-FileCopyrightText: 2025 - 2026 UnionTech Software Technology Co., Ltd.
+ #
+ # SPDX-License-Identifier: CC0-1.0

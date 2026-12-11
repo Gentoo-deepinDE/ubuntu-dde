@@ -1,0 +1,46 @@
+--- a/src/impl/networkmanager/devicemanagerrealize.cpp
++++ b/src/impl/networkmanager/devicemanagerrealize.cpp
+@@ -834,7 +834,6 @@
+         }
+         QVariantMap options;
+         options.insert("persist", "memory");
+-        options.insert("flags", MANUAL);
+         QDBusPendingCallWatcher *watcher = new QDBusPendingCallWatcher(NetworkManager::addAndActivateConnection2(settings->toMap(), m_device->uni(), accessPoint->path(), options));
+         connect(watcher, &QDBusPendingCallWatcher::finished, watcher, &QDBusPendingCallWatcher::deleteLater);
+         connect(watcher, &QDBusPendingCallWatcher::finished, this, [watcher, accessPoint, this](QDBusPendingCallWatcher *wSelf) {
+--- a/net-view/operation/private/netwirelessconnect.cpp
++++ b/net-view/operation/private/netwirelessconnect.cpp
+@@ -421,7 +421,6 @@
+         qCInfo(DNC) << "add and activate connection2 , device path: " << m_device->path() << "access point path: " << accessPointPath;
+         QVariantMap options;
+         options.insert("persist", "memory");
+-        options.insert("flags", MANUAL);
+         addAndActivateConnection2(m_connectionSettings->toMap(), m_device->path(), accessPointPath, options).waitForFinished();
+         return;
+     }
+@@ -446,7 +445,6 @@
+     } else {
+         QVariantMap options;
+         options.insert("persist", "memory");
+-        options.insert("flags", MANUAL);
+         NetworkManager::activateConnection2(conn->path(), m_device->path(), accessPointPath, options);
+     }
+ }
+--- a/net-view/operation/private/netmanagerthreadprivate.cpp
++++ b/net-view/operation/private/netmanagerthreadprivate.cpp
+@@ -1056,7 +1056,6 @@
+                 settings->setUuid(uuid);
+                 QVariantMap options;
+                 options.insert("persist", "memory");
+-                options.insert("flags", MANULCONNECTION);
+                 applyDadTimeout(settings);
+                 QDBusPendingReply<QDBusObjectPath, QDBusObjectPath> reply = NetworkManager::addAndActivateConnection2(settings->toMap(), devPath, ap->path(), options);
+                 if (reply.isError()) {
+@@ -1695,7 +1694,6 @@
+             QVariantMap options;
+             if (settings->connectionType() == ConnectionSettings::Wireless) {
+                 options.insert("persist", "memory");
+-                options.insert("flags", MANULCONNECTION);
+             }
+             reply = NetworkManager::addAndActivateConnection2(addSettings, devPath, QString(), options);
+         }
