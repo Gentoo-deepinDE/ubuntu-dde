@@ -1,0 +1,34 @@
+Source: deepin-diskmanager
+Section: admin
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               qt6-base-dev,
+               qt6-base-private-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools,
+               libx11-dev,
+               libparted-dev,
+               libpolkit-qt6-1-dev,
+               libdtk6widget-dev (>= 6.7.55),
+               libdtk6gui-dev (>= 6.7.55),
+               libdtk6core-dev (>= 6.7.55),
+               deepin-gettext-tools
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-diskmanager
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-diskmanager
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         smartmontools,
+         pkexec
+Recommends: uos-reporter, deepin-event-log
+Description: disk management tool for the Deepin desktop
+ Deepin Disk Utility creates, reorganizes and formats partitions and
+ manages disks, including LVM and encryption.

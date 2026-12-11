@@ -1,0 +1,49 @@
+Source: deepin-music
+Section: sound
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               libavutil-dev,
+               libavcodec-dev,
+               libavformat-dev,
+               libdtk6core-bin (>= 6.7.55),
+               libdtk6gui-dev (>= 6.7.55),
+               libdtk6declarative-dev (>= 6.7.56),
+               libicu-dev,
+               libmpris-qt6-dev (>= 1.0.0.1),
+               libtag1-dev,
+               qt6-svg-dev,
+               libqt6sql6-sqlite,
+               libxtst-dev,
+               libvlc-dev,
+               libvlccore-dev,
+               qt6-multimedia-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools,
+               qt6-declarative-dev,
+               qt6-5compat-dev,
+               libsdl2-dev,
+               libuchardet-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-music
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-music
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         libdtk6declarative,
+         qml6-module-qt-labs-platform,
+         qml6-module-qtquick-dialogs,
+         gstreamer1.0-libav,
+         gstreamer1.0-plugins-base,
+         gstreamer1.0-plugins-good,
+         gstreamer1.0-plugins-bad,
+         gstreamer1.0-plugins-ugly,
+         libqt6sql6-sqlite
+Description: music player for the Deepin desktop
+ Deepin Music is a local music player with a simple interface.

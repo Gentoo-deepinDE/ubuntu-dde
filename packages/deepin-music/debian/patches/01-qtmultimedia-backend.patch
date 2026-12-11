@@ -1,0 +1,62 @@
+diff -ruN mu_orig/src/libdmusic/CMakeLists.txt mu_patch/src/libdmusic/CMakeLists.txt
+--- mu_orig/src/libdmusic/CMakeLists.txt	2026-11-30 09:25:41.000000000 +0800
++++ mu_patch/src/libdmusic/CMakeLists.txt	2026-12-04 12:46:26.823026457 +0800
+@@ -36,13 +36,11 @@
+ include_directories(./util)
+ include_directories(./core)
+ include_directories(./player)
+-include_directories(./player/vlc)
+ 
+ aux_source_directory(. ALL_SOURCES)
+ aux_source_directory(./util ALL_SOURCES)
+ aux_source_directory(./core ALL_SOURCES)
+ aux_source_directory(./player ALL_SOURCES)
+-aux_source_directory(./player/vlc ALL_SOURCES)
+ 
+ #使用第三方库需要用到的一个包
+ find_package(PkgConfig REQUIRED)
+@@ -52,6 +50,7 @@
+ 
+ qt_add_resources(QRC_FILES ${QRC_SOURCE_FILES})
+ 
++list(FILTER ALL_SOURCES EXCLUDE REGEX "vlcplayer[.]cpp")
+ add_library(${CMD_NAME} SHARED ${ALL_SOURCES} ${QRC_FILES})
+ 
+ # On MinGW, export all symbols since VLC wrapper classes lack export macros
+diff -ruN mu_orig/src/libdmusic/global.cpp mu_patch/src/libdmusic/global.cpp
+--- mu_orig/src/libdmusic/global.cpp	2026-11-30 09:25:41.000000000 +0800
++++ mu_patch/src/libdmusic/global.cpp	2026-12-04 12:46:26.823703757 +0800
+@@ -245,7 +245,7 @@
+     engineType = 0;
+     // 触发 DynamicLibraries 单例初始化，它会加载 VLC 库并设置 engineType
+     // 这样避免了重复加载库的开销
+-    DynamicLibraries::instance();
++    // DynamicLibraries::instance(); // QtMultimedia backend only
+     qCInfo(dmMusic) << "Playback engine type initialized to:" << engineType;
+ }
+ 
+diff -ruN mu_orig/src/libdmusic/player/playerengine.cpp mu_patch/src/libdmusic/player/playerengine.cpp
+--- mu_orig/src/libdmusic/player/playerengine.cpp	2026-11-30 09:25:41.000000000 +0800
++++ mu_patch/src/libdmusic/player/playerengine.cpp	2026-12-04 12:46:26.823628001 +0800
+@@ -23,7 +23,6 @@
+ #endif
+ 
+ #include "qtplayer.h"
+-#include "vlcplayer.h"
+ #include "util/log.h"
+ 
+ static const int sFadeInOutAnimationDuration = 900; //ms
+@@ -96,12 +95,9 @@
+     if (injectedPlayer) {
+         m_player = injectedPlayer;
+         qCDebug(dmMusic) << "Using injected player (test)";
+-    } else if (DmGlobal::playbackEngineType() != 1) {
++    } else {
+         m_player = new QtPlayer(m_playerEngine);
+         qCDebug(dmMusic) << "Initializing QtPlayer engine";
+-    } else {
+-        m_player = new VlcPlayer(m_playerEngine);
+-        qCDebug(dmMusic) << "Initializing VlcPlayer engine";
+     }
+ 
+     m_changePictureTimer = new QTimer(m_playerEngine);
