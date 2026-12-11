@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Publish a directory of .deb files as a signed APT repository in a rolling
+# GitHub Release named "repo".
+#
+# Usage:
+#   scripts/publish.sh /path/to/debs
+#
+# Requires: gh (authenticated), gpg secret key, python3, dpkg-deb.
+set -euo pipefail
+
+REPO="${REPO:-Gentoo-deepinDE/ubuntu-dde}"
+TAG="${TAG:-repo}"
+KEY="${KEY:-826EAE7AE08107D78BB3BCF83C8ECB0500F2DCC5}"
+DEB_DIR="${1:?usage: publish.sh DEB_DIR}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="$ROOT/repo"
+
+rm -rf "$OUT"
+mkdir -p "$OUT"
+python3 "$ROOT/scripts/make-index.py" "$DEB_DIR" "$OUT" --key "$KEY"
+
+if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+	gh release create "$TAG" --repo "$REPO" \
+		--title "APT repository" \
+		--notes "Rolling signed APT repository for ubuntu-deepinde."
+fi
+
+# Upload the index first, then packages, and the top-level Release last so
+# clients never see an index that references a missing package.
+find "$OUT" -maxdepth 1 -type f \( -name '*.deb' -o -name 'Packages' -o -name 'Packages.gz' -o -name 'Release' -o -name 'InRelease' -o -name 'Release.gpg' -o -name 'ubuntu-deepinde.gpg' -o -name 'ubuntu-deepinde.asc' \) -print0 |
+	xargs -0 gh release upload "$TAG" --repo "$REPO" --clobber
+
+echo "published $(find "$OUT" -maxdepth 1 -name '*.deb' | wc -l) packages"
