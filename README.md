@@ -43,37 +43,23 @@ delete that release; the URL above is the stable APT source.
 
 ## Ubuntu release support
 
-Packaging targets one Ubuntu series per repository suite. The source tree is
-shared, but each series is built and published separately because Qt 6,
-glibc, the Go/Rust toolchains and library sonames differ.
+Supported: **Ubuntu 26.04 LTS (`resolute`) only**.
 
-| Ubuntu series | Suite | Release tag | Status |
-| --- | --- | --- | --- |
-| 26.04 LTS | `resolute` | `repo` | supported |
-
-Only Ubuntu 26.04 LTS (`resolute`) is supported at this time. The publishing
-tooling can create per-series suites later, but 26.10, 27.04 and 28.04 are
-not supported yet.
-
-The `Release` file records `Suite: resolute` and `Version: 26.04`.
+The APT source is the `repo` release. Its `Release` file records
+`Suite: resolute` and `Version: 26.04`. Other Ubuntu series are not supported
+yet and are not built or published.
 
 Support policy:
 
-- Each suite is supported while its Ubuntu series is supported by Ubuntu
-  (until the Ubuntu archive reaches EOL).
-- At EOL this repository stops publishing that suite. The release notes are
-  marked archived, and the release tag may be deleted after a short grace
-  period so existing users can still upgrade or pin.
-- Deleting a tag is destructive for anyone still using it. Announce the
-  deletion in the repository before removing assets.
-
-- Only 26.04 LTS is supported for now. Other series are not built or
-  published.
-- Qt 6 always comes from the target series' archive. Do not pin a Qt minor;
+- The repository is supported while Ubuntu 26.04 is supported (until the
+  Ubuntu archive reaches EOL).
+- At EOL publishing stops, the release notes are marked archived, and the
+  `repo` tag may be deleted after a short grace period so existing users can
+  still upgrade or pin.
+- Deleting the tag is destructive for anyone still using it. Announce the
+  deletion before removing the assets.
+- Qt 6 always comes from the Ubuntu 26.04 archive. Do not pin a Qt minor;
   treeland's Vulkan renderer feature-detects Qt >= 6.11.
-- DTK is rebuilt for each series.
-- Use one `main` branch with suite conditionals until patches diverge, then
-  branch per series.
 
 ## Upstreams
 
