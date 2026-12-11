@@ -9,7 +9,12 @@
 set -euo pipefail
 
 REPO="${REPO:-Gentoo-deepinDE/ubuntu-dde}"
-TAG="${TAG:-repo}"
+SUITE="${SUITE:-resolute}"
+if [ "$SUITE" = "resolute" ] && [ -z "${TAG:-}" ]; then
+	TAG="repo"
+else
+	TAG="${TAG:-repo-$SUITE}"
+fi
 KEY="${KEY:-11E38F41438658CA4937BA2D9E946C31AAF00906}"
 DEB_DIR="${1:?usage: publish.sh DEB_DIR}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -17,7 +22,7 @@ OUT="$ROOT/repo"
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
-python3 "$ROOT/scripts/make-index.py" "$DEB_DIR" "$OUT" --key "$KEY"
+python3 "$ROOT/repo-tools/make-index.py" "$DEB_DIR" "$OUT" --key "$KEY" --suite "$SUITE"
 
 if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
 	gh release create "$TAG" --repo "$REPO" \

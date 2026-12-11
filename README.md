@@ -41,6 +41,41 @@ The repository is flat (`Suites: ./`) and is signed by the dedicated key
 Every publish replaces the assets in the rolling `repo` release. Do not
 delete that release; the URL above is the stable APT source.
 
+## Ubuntu release support
+
+Packaging targets one Ubuntu series per repository suite. The source tree is
+shared, but each series is built and published separately because Qt 6,
+glibc, the Go/Rust toolchains and library sonames differ.
+
+| Ubuntu series | Suite | Release tag | Status |
+| --- | --- | --- | --- |
+| 26.04 LTS | `resolute` | `repo` | primary, fully tested |
+| 26.10 | `26.10` | `repo-26.10` | best effort |
+| 27.04 | `27.04` | `repo-27.04` | development |
+| 28.04 LTS | `28.04` | `repo-28.04` | next LTS target |
+
+Publish a non-LTS series with its own suite and release tag:
+
+```bash
+SUITE=26.10 repo-tools/publish.sh /path/to/debs
+```
+
+The `Release` file records the matching `Suite`, and the packages are
+uploaded to a separate GitHub Release, so publishing 26.10 never overwrites
+26.04. Users select the suite with `Suites: ./` and the corresponding
+`releases/download/repo-<suite>` URL.
+
+Support policy:
+
+- 26.04 LTS is the primary target and is fully tested.
+- 26.10 and 27.04 are best-effort; their failures do not block 26.04.
+- 28.04 LTS becomes the next primary target; porting starts at alpha.
+- Qt 6 always comes from the target series' archive. Do not pin a Qt minor;
+  treeland's Vulkan renderer feature-detects Qt >= 6.11.
+- DTK is rebuilt for each series.
+- Use one `main` branch with suite conditionals until patches diverge, then
+  branch per series.
+
 ## Upstreams
 
 `ubuntu-dde` has one direct upstream, `dde-overlay`. The overlay receives

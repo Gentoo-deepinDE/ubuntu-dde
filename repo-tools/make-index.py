@@ -56,6 +56,12 @@ def main():
     key = None
     if "--key" in sys.argv:
         key = sys.argv[sys.argv.index("--key") + 1]
+    suite = "resolute"
+    if "--suite" in sys.argv:
+        suite = sys.argv[sys.argv.index("--suite") + 1]
+    architectures = "amd64 arm64"
+    if "--architectures" in sys.argv:
+        architectures = sys.argv[sys.argv.index("--architectures") + 1]
 
     os.makedirs(repo_dir, exist_ok=True)
     debs = sorted(
@@ -97,12 +103,12 @@ def main():
     lines = [
         "Origin: Ubuntu Deepin",
         "Label: Ubuntu Deepin",
-        "Suite: resolute",
-        "Codename: resolute",
+        f"Suite: {suite}",
+        f"Codename: {suite}",
         "Date: " + datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S UTC"),
-        "Architectures: amd64 arm64",
+        f"Architectures: {architectures}",
         "Components: main",
-        "Description: Ubuntu Deepin packages",
+        f"Description: Ubuntu Deepin packages for {suite}",
     ]
     for algo, field in (("md5", "MD5Sum"), ("sha1", "SHA1"), ("sha256", "SHA256")):
         lines.append(f"{field}:")
