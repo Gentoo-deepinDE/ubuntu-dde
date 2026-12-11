@@ -1,0 +1,38 @@
+Source: dde-qt-dbus-factory
+Section: devel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               pkg-config,
+               python3,
+               qt6-base-dev,
+               qt6-base-private-dev,
+               qt6-tools-dev-tools,
+               libdtkcommon-dev (>= 6.7.56)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dde-qt-dbus-factory
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: libdframeworkdbus2
+Architecture: any
+Section: libs
+Depends: ${misc:Depends},
+         ${shlibs:Depends}
+Multi-Arch: same
+Description: Qt 6 DBus interface library for Deepin software
+ Libdframeworkdbus provides the Qt 6 DBus interfaces used by Deepin
+ software, generated from handwritten XML DBus interface descriptions.
+ .
+ This package is part of DDE.
+
+Package: libdframeworkdbus-dev
+Architecture: any
+Section: libdevel
+Depends: libdframeworkdbus2 (= ${binary:Version}),
+         ${misc:Depends}
+Conflicts: libdframeworkdbus
+Description: development files for the Qt 6 DBus interface library
+ This package contains the headers, pkg-config metadata and CMake package
+ files for libdframeworkdbus.

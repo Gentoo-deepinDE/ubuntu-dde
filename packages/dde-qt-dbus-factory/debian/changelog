@@ -1,0 +1,5 @@
+dde-qt-dbus-factory (6.0.1-1ubuntu1) resolute; urgency=medium
+
+  * Qt 6 build for the DDE 6.3 stack, superseding Ubuntu's Qt 5 build.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 15:20:00 +0800

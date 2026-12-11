@@ -1,4 +1,4 @@
-deepin-desktop-config (1.0) resolute; urgency=medium
+deepin-desktop-config (1.1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
 

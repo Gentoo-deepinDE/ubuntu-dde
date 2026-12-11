@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	sed -i 's/int count { currentClass->subWidgets().size() }/int count { static_cast<int>(currentClass->subWidgets().size()) }/' \
+		src/plugins/desktop/ddplugin-organizer/options/organizationgroup.cpp
+	sed -i 's/int windowCount { FMWindowsIns.windowIdList().size() }/int windowCount { static_cast<int>(FMWindowsIns.windowIdList().size()) }/' \
+		src/plugins/filemanager/dfmplugin-core/utils/corehelper.cpp
+	sed -i 's/int lazyCount { DPF_NAMESPACE::LifeCycle::lazyLoadList().size() }/int lazyCount { static_cast<int>(DPF_NAMESPACE::LifeCycle::lazyLoadList().size()) }/' \
+		src/plugins/filemanager/dfmplugin-core/utils/corehelper.cpp
+	sed -i 's/int size { urlList.size() }/int size { static_cast<int>(urlList.size()) }/' \
+		src/plugins/daemon/tag/tagdbhandler.cpp
+	sed -i 's/ch.unicode(), 2, 16/static_cast<uint>(ch.unicode()), 2, 16/' \
+		src/plugins/filemanager/dfmplugin-disk-encrypt-entry/utils/encryptutils.cpp
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DOPT_ENABLE_BUILD_UT=OFF \
+		-DOPT_ENABLE_BUILD_TESTS=OFF \
+		-DBUILD_TESTING=OFF

@@ -1,0 +1,31 @@
+diff --git a/dde-qt-dbus-factory.pro b/dde-qt-dbus-factory.pro
+index 970892e..7b2fc0d 100644
+--- a/dde-qt-dbus-factory.pro
++++ b/dde-qt-dbus-factory.pro
+@@ -1,5 +1,3 @@
+ TEMPLATE = subdirs
+-SUBDIRS += tools \
+-           libdframeworkdbus
++SUBDIRS += libdframeworkdbus
+ 
+-libdframeworkdbus.depends = tools
+diff --git a/libdframeworkdbus/libdframeworkdbus.pro b/libdframeworkdbus/libdframeworkdbus.pro
+index 66d7cff..12dd4f1 100644
+--- a/libdframeworkdbus/libdframeworkdbus.pro
++++ b/libdframeworkdbus/libdframeworkdbus.pro
+@@ -1,14 +1,13 @@
+ TEMPLATE = lib
+ TARGET = dframeworkdbus
+ VERSION = 2.0
+-CONFIG += c++11 create_pc create_prl no_install_prl
++CONFIG += c++17 create_pc create_prl no_install_prl
+ CONFIG += no_keywords
+ 
+ # 增加安全编译参数
+ QMAKE_CFLAGS += -fstack-protector-strong -D_FORTITY_SOURCE=1 -z noexecstack -pie -fPIC -z lazy
+ QMAKE_CXXFLAGS += -fstack-protector-strong -D_FORTITY_SOURCE=1 -z noexecstack -pie -fPIC -z lazy
+ 
+-load(dtk_qmake)
+ include(qtdbusextended/qtdbusextended.pri)
+ 
+ HEADERS += \

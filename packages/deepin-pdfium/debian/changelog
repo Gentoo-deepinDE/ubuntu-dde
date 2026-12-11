@@ -1,0 +1,5 @@
+deepin-pdfium (1.5.8-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 14:40:00 +0800

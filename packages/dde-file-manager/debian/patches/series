@@ -1,0 +1,3 @@
+01-fedora-disable-appimage-qt611.patch
+02-pc-remove-libappimage.patch
+03-qt612-mutable-mutex.patch

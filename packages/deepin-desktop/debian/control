@@ -1,0 +1,57 @@
+Source: deepin-desktop
+Section: metapackages
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-desktop
+Architecture: all
+Depends: ${misc:Depends},
+         dde-api,
+         dde-daemon,
+         dde-session,
+         dde-session-shell,
+         dde-session-ui,
+         dde-shell,
+         dde-tray-loader,
+         dde-appearance,
+         dde-launchpad,
+         dde-control-center,
+         dde-file-manager,
+         dde-desktop,
+         dde-disk-mount-plugin,
+         dde-file-manager-dock-plugin,
+         dde-clipboard,
+         dde-network-core,
+         dcc-network-plugin,
+         dock-network-plugin,
+         dss-network-plugin,
+         deepin-service-plugin-network,
+         dde-polkit-agent,
+         deepin-service-manager,
+         dde-services,
+         dde-application-manager,
+         deepin-desktop-schemas,
+         dde-default-settings,
+         deepin-desktop-config,
+         deepin-theme-bloom,
+         deepin-theme-bloom-dark,
+         deepin-gtk-theme,
+         deepin-icon-theme,
+         deepin-sound-theme,
+         deepin-wallpapers,
+         xdg-desktop-portal-dde,
+         libdframeworkdbus2,
+         liblightdm-qt6-3-0
+Recommends: kwin-x11, lightdm, deepin-kwin
+Description: Deepin Desktop Environment for Ubuntu
+ This metapackage installs the DDE 6.3 desktop session, shell, control
+ center, file manager, network plugins, themes and portal backend.
+ .
+ The X11 session uses LightDM and KWin X11.  The experimental Wayland
+ session is provided by the treeland packages.

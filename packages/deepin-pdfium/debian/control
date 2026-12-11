@@ -1,0 +1,39 @@
+Source: deepin-pdfium
+Section: libdevel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               qt6-base-dev,
+               qt6-tools-dev-tools,
+               pkg-config,
+               libjpeg-dev,
+               libicu-dev,
+               libpng-dev,
+               zlib1g-dev,
+               liblcms2-dev,
+               libopenjp2-7-dev,
+               libfreetype-dev,
+               libchardet-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-pdfium
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: libdeepin-pdfium
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Description: PDF rendering library based on PDFium
+ Deepin PDFium provides the PDF parsing and rendering library used by DDE
+ applications.
+
+Package: libdeepin-pdfium-dev
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         libdeepin-pdfium (= ${binary:Version})
+Description: development files for deepin-pdfium
+ This package contains the headers, pkg-config metadata and CMake package
+ files for deepin-pdfium.

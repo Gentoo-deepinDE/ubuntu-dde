@@ -1,0 +1,427 @@
+diff --git a/libdframeworkdbus/qtdbusextended/dbusextendedabstractinterface.cpp b/libdframeworkdbus/qtdbusextended/dbusextendedabstractinterface.cpp
+index 54d46f3..243a982 100644
+--- a/libdframeworkdbus/qtdbusextended/dbusextendedabstractinterface.cpp
++++ b/libdframeworkdbus/qtdbusextended/dbusextendedabstractinterface.cpp
+@@ -177,7 +177,7 @@ QVariant DBusExtendedAbstractInterface::internalPropGet(const char *propname, vo
+     if (m_useCache) {
+         int propertyIndex = metaObject()->indexOfProperty(propname);
+         QMetaProperty metaProperty = metaObject()->property(propertyIndex);
+-        return QVariant(metaProperty.userType(), propertyPtr);
++        return QVariant(QMetaType(metaProperty.userType()), propertyPtr);
+     }
+ 
+     if (m_sync) {
+@@ -217,7 +217,7 @@ QVariant DBusExtendedAbstractInterface::internalPropGet(const char *propname, vo
+         // is this metatype registered?
+         const char *expectedSignature = "";
+         if (int(metaProperty.type()) != QMetaType::QVariant) {
+-            expectedSignature = QDBusMetaType::typeToSignature(metaProperty.userType());
++            expectedSignature = QDBusMetaType::typeToSignature(QMetaType(metaProperty.userType()));
+             if (0 == expectedSignature) {
+                 QString errorMessage =
+                     QStringLiteral("Type %1 must be registered with Qt D-Bus "
+@@ -233,7 +233,7 @@ QVariant DBusExtendedAbstractInterface::internalPropGet(const char *propname, vo
+         }
+ 
+         asyncProperty(propname);
+-        return QVariant(metaProperty.userType(), propertyPtr);
++        return QVariant(QMetaType(metaProperty.userType()), propertyPtr);
+     }
+ }
+ 
+@@ -271,7 +271,7 @@ void DBusExtendedAbstractInterface::internalPropSet(const char *propname, const
+             return;
+         }
+ 
+-        QVariant variant = QVariant(metaProperty.type(), propertyPtr);
++        QVariant variant = QVariant(QMetaType(metaProperty.type()), propertyPtr);
+         variant = value;
+ 
+         asyncSetProperty(propname, variant);
+@@ -471,16 +471,16 @@ QVariant DBusExtendedAbstractInterface::demarshall(const QString &interface, con
+         return value;
+     }
+ 
+-    QVariant result = QVariant(metaProperty.userType(), (void*)0);
++    QVariant result = QVariant(QMetaType(metaProperty.userType()), (void*)0);
+     QString errorMessage;
+-    const char *expectedSignature = QDBusMetaType::typeToSignature(metaProperty.userType());
++    const char *expectedSignature = QDBusMetaType::typeToSignature(QMetaType(metaProperty.userType()));
+ 
+     if (value.userType() == qMetaTypeId<QDBusArgument>()) {
+         // demarshalling a DBus argument ...
+         QDBusArgument dbusArg = value.value<QDBusArgument>();
+ 
+         if (expectedSignature == dbusArg.currentSignature().toLatin1()) {
+-            QDBusMetaType::demarshall(dbusArg, metaProperty.userType(), result.data());
++            QDBusMetaType::demarshall(dbusArg, QMetaType(metaProperty.userType()), result.data());
+             if (!result.isValid()) {
+                 errorMessage = QStringLiteral("Unexpected failure demarshalling "
+                                               "upon PropertiesChanged signal arrival "
+@@ -501,7 +501,7 @@ QVariant DBusExtendedAbstractInterface::demarshall(const QString &interface, con
+                          QString::fromLatin1(expectedSignature));
+         }
+     } else {
+-        const char *actualSignature = QDBusMetaType::typeToSignature(value.userType());
++        const char *actualSignature = QDBusMetaType::typeToSignature(QMetaType(value.userType()));
+ 
+         errorMessage = QStringLiteral("Unexpected `%1' (%2) "
+                                       "upon PropertiesChanged signal arrival "
+diff --git a/libdframeworkdbus/types/defenderappflow.cpp b/libdframeworkdbus/types/defenderappflow.cpp
+index 3be82ec..24c7fed 100644
+--- a/libdframeworkdbus/types/defenderappflow.cpp
++++ b/libdframeworkdbus/types/defenderappflow.cpp
+@@ -31,7 +31,7 @@ void registerDefenderAppFlowMetaType()
+     qDBusRegisterMetaType<DefenderAppFlowList>();
+ }
+ 
+-bool DefenderAppFlow::operator!=(const DefenderAppFlow &appFlow)
++bool DefenderAppFlow::operator!=(const DefenderAppFlow &appFlow) const
+ {
+     return appFlow.id != this->id;
+ }
+diff --git a/libdframeworkdbus/types/defenderappflow.h b/libdframeworkdbus/types/defenderappflow.h
+index 976cc13..9b41161 100644
+--- a/libdframeworkdbus/types/defenderappflow.h
++++ b/libdframeworkdbus/types/defenderappflow.h
+@@ -19,7 +19,7 @@ struct DefenderAppFlow {
+     double uploaded = 0;
+     double apptotal = 0;//单个APP总流量
+ 
+-    bool operator!=(const DefenderAppFlow &appFlow);
++    bool operator!=(const DefenderAppFlow &appFlow) const;
+ };
+ 
+ Q_DECLARE_METATYPE(DefenderAppFlow);
+diff --git a/libdframeworkdbus/types/defenderdisplay.cpp b/libdframeworkdbus/types/defenderdisplay.cpp
+index b70ced8..02c9201 100644
+--- a/libdframeworkdbus/types/defenderdisplay.cpp
++++ b/libdframeworkdbus/types/defenderdisplay.cpp
+@@ -4,7 +4,7 @@
+ 
+ #include "defenderdisplay.h"
+ 
+-bool DefenderDisplay::operator!=(const DefenderDisplay &display)
++bool DefenderDisplay::operator!=(const DefenderDisplay &display) const
+ {
+     return display.pid != pid || display.icon != icon || display.path != path || display.download != download ||
+             display.name != name || display.update != update || display.total != total || display.pidname != pidname
+diff --git a/libdframeworkdbus/types/defenderdisplay.h b/libdframeworkdbus/types/defenderdisplay.h
+index 022c3af..c9ad10f 100644
+--- a/libdframeworkdbus/types/defenderdisplay.h
++++ b/libdframeworkdbus/types/defenderdisplay.h
+@@ -23,7 +23,7 @@ struct DefenderDisplay {
+     double totalflow;
+     int pid;
+     bool status;
+-    bool operator!=(const DefenderDisplay &display);
++    bool operator!=(const DefenderDisplay &display) const;
+ };
+ Q_DECLARE_METATYPE(DefenderDisplay);
+ 
+diff --git a/libdframeworkdbus/types/defenderprocessinfo.cpp b/libdframeworkdbus/types/defenderprocessinfo.cpp
+index 945cf45..0e5d0af 100644
+--- a/libdframeworkdbus/types/defenderprocessinfo.cpp
++++ b/libdframeworkdbus/types/defenderprocessinfo.cpp
+@@ -4,7 +4,7 @@
+ 
+ #include "defenderprocessinfo.h"
+ 
+-bool DefenderProcessInfo::operator!=(const DefenderProcessInfo &procInfo)
++bool DefenderProcessInfo::operator!=(const DefenderProcessInfo &procInfo) const
+ {
+     return procInfo.proc != proc || procInfo.title != title || procInfo.desktop != desktop;
+ }
+diff --git a/libdframeworkdbus/types/defenderprocessinfo.h b/libdframeworkdbus/types/defenderprocessinfo.h
+index bbce446..a323cc6 100644
+--- a/libdframeworkdbus/types/defenderprocessinfo.h
++++ b/libdframeworkdbus/types/defenderprocessinfo.h
+@@ -17,7 +17,7 @@ struct DefenderProcessInfo
+     QString title;
+     QString desktop;
+ 
+-    bool operator!=(const DefenderProcessInfo &procInfo);
++    bool operator!=(const DefenderProcessInfo &procInfo) const;
+ };
+ QDBusArgument &operator<<(QDBusArgument &argument, const DefenderProcessInfo &procInfo);
+ const QDBusArgument &operator>>(const QDBusArgument &argument, DefenderProcessInfo &procInfo);
+diff --git a/libdframeworkdbus/types/dockrect.cpp b/libdframeworkdbus/types/dockrect.cpp
+index f511b79..636246a 100644
+--- a/libdframeworkdbus/types/dockrect.cpp
++++ b/libdframeworkdbus/types/dockrect.cpp
+@@ -29,6 +29,16 @@ DockRect::operator QRect() const
+     return QRect(x, y, w, h);
+ }
+ 
++bool DockRect::operator==(const DockRect &other) const
++{
++    return x == other.x && y == other.y && w == other.w && h == other.h;
++}
++
++bool DockRect::operator!=(const DockRect &other) const
++{
++    return !(*this == other);
++}
++
+ QDBusArgument &operator<<(QDBusArgument &arg, const DockRect &rect)
+ {
+     arg.beginStructure();
+diff --git a/libdframeworkdbus/types/dockrect.h b/libdframeworkdbus/types/dockrect.h
+index 28ae71a..0893f60 100644
+--- a/libdframeworkdbus/types/dockrect.h
++++ b/libdframeworkdbus/types/dockrect.h
+@@ -14,6 +14,9 @@ public:
+     DockRect();
+     operator QRect() const;
+ 
++    bool operator==(const DockRect &other) const;
++    bool operator!=(const DockRect &other) const;
++
+     friend QDebug operator<<(QDebug debug, const DockRect &rect);
+     friend const QDBusArgument &operator>>(const QDBusArgument &arg, DockRect &rect);
+     friend QDBusArgument &operator<<(QDBusArgument &arg, const DockRect &rect);
+diff --git a/libdframeworkdbus/types/inputdevicelist.cpp b/libdframeworkdbus/types/inputdevicelist.cpp
+index 2cdc0f6..3b13be3 100644
+--- a/libdframeworkdbus/types/inputdevicelist.cpp
++++ b/libdframeworkdbus/types/inputdevicelist.cpp
+@@ -4,7 +4,7 @@
+ 
+ #include "inputdevicelist.h"
+ 
+-bool InputDevice::operator ==(const InputDevice &device)
++bool InputDevice::operator ==(const InputDevice &device) const
+ {
+     return this->deviceType == device.deviceType && this->interface == device.interface;
+ }
+diff --git a/libdframeworkdbus/types/inputdevicelist.h b/libdframeworkdbus/types/inputdevicelist.h
+index a5d94d5..01f8e37 100644
+--- a/libdframeworkdbus/types/inputdevicelist.h
++++ b/libdframeworkdbus/types/inputdevicelist.h
+@@ -15,7 +15,7 @@ struct InputDevice {
+     QString interface;
+     QString deviceType;
+ 
+-    bool operator ==(const InputDevice& device);
++    bool operator ==(const InputDevice& device) const;
+ };
+ 
+ typedef QList<InputDevice> InputDeviceList;
+diff --git a/libdframeworkdbus/types/intstring.cpp b/libdframeworkdbus/types/intstring.cpp
+index e4ea6e9..d4193fb 100644
+--- a/libdframeworkdbus/types/intstring.cpp
++++ b/libdframeworkdbus/types/intstring.cpp
+@@ -4,7 +4,7 @@
+ 
+ #include "intstring.h"
+ 
+-bool IntString::operator!=(const IntString &intString) {
++bool IntString::operator!=(const IntString &intString) const {
+     return intString.state != state || intString.description != description;
+ }
+ 
+diff --git a/libdframeworkdbus/types/intstring.h b/libdframeworkdbus/types/intstring.h
+index daa593a..e5e3c3e 100644
+--- a/libdframeworkdbus/types/intstring.h
++++ b/libdframeworkdbus/types/intstring.h
+@@ -14,7 +14,7 @@ struct IntString
+     qint32 state;
+     QString description;
+ 
+-    bool operator!=(const IntString &intString);
++    bool operator!=(const IntString &intString) const;
+ };
+ 
+ Q_DECLARE_METATYPE(IntString)
+diff --git a/libdframeworkdbus/types/linkinfolist.cpp b/libdframeworkdbus/types/linkinfolist.cpp
+index 3064970..df3f194 100644
+--- a/libdframeworkdbus/types/linkinfolist.cpp
++++ b/libdframeworkdbus/types/linkinfolist.cpp
+@@ -41,12 +41,12 @@ const QDBusArgument &operator>>(const QDBusArgument &arg, LinkInfo &info)
+ 
+ QDebug operator<<(QDebug arg, const LinkInfo &info)
+ {
+-    arg << "name = " << info.m_name << endl;
+-    arg << "friendlyName = " << info.m_friendlyName << endl;
+-    arg << "macAddr = " << info.m_macAddr << endl;
+-    arg << "managed = " << info.m_managed << endl;
+-    arg << "scanning = " << info.m_p2pScanning << endl;
+-    arg << "path = " << info.m_dbusPath.path() << endl;
++    arg << "name = " << info.m_name << Qt::endl;
++    arg << "friendlyName = " << info.m_friendlyName << Qt::endl;
++    arg << "macAddr = " << info.m_macAddr << Qt::endl;
++    arg << "managed = " << info.m_managed << Qt::endl;
++    arg << "scanning = " << info.m_p2pScanning << Qt::endl;
++    arg << "path = " << info.m_dbusPath.path() << Qt::endl;
+ 
+     return arg;
+ }
+diff --git a/libdframeworkdbus/types/qvariantmap.h b/libdframeworkdbus/types/qvariantmap.h
+index d7d9581..3c47d76 100644
+--- a/libdframeworkdbus/types/qvariantmap.h
++++ b/libdframeworkdbus/types/qvariantmap.h
+@@ -2,8 +2,8 @@
+ //
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ 
+-#ifndef QVARIANTMAP_H
+-#define QVARIANTMAP_H
++#ifndef DDE_DFRAMEWORKDBUS_QVARIANTMAP_H
++#define DDE_DFRAMEWORKDBUS_QVARIANTMAP_H
+ 
+ #include <QList>
+ #include <QVariant>
+@@ -13,4 +13,4 @@ typedef QMap<QString, QVariant> QVariantMap;
+ 
+ void registerQVariantMapMetaType();
+ 
+-#endif // QVARIANTMAP_H
++#endif // DDE_DFRAMEWORKDBUS_QVARIANTMAP_H
+diff --git a/libdframeworkdbus/types/screenrect.cpp b/libdframeworkdbus/types/screenrect.cpp
+index 279ebd3..ba90592 100644
+--- a/libdframeworkdbus/types/screenrect.cpp
++++ b/libdframeworkdbus/types/screenrect.cpp
+@@ -28,6 +28,16 @@ ScreenRect::operator QRect() const
+     return QRect(x, y, w, h);
+ }
+ 
++bool ScreenRect::operator==(const ScreenRect &other) const
++{
++    return x == other.x && y == other.y && w == other.w && h == other.h;
++}
++
++bool ScreenRect::operator!=(const ScreenRect &other) const
++{
++    return !(*this == other);
++}
++
+ QDBusArgument &operator<<(QDBusArgument &arg, const ScreenRect &rect)
+ {
+     arg.beginStructure();
+diff --git a/libdframeworkdbus/types/screenrect.h b/libdframeworkdbus/types/screenrect.h
+index 3032b0f..a550825 100644
+--- a/libdframeworkdbus/types/screenrect.h
++++ b/libdframeworkdbus/types/screenrect.h
+@@ -16,6 +16,9 @@ public:
+     ScreenRect();
+     operator QRect() const;
+ 
++    bool operator==(const ScreenRect &other) const;
++    bool operator!=(const ScreenRect &other) const;
++
+     friend QDebug operator<<(QDebug debug, const ScreenRect &rect);
+     friend const QDBusArgument &operator>>(const QDBusArgument &arg, ScreenRect &rect);
+     friend QDBusArgument &operator<<(QDBusArgument &arg, const ScreenRect &rect);
+diff --git a/libdframeworkdbus/types/sinkinfolist.cpp b/libdframeworkdbus/types/sinkinfolist.cpp
+index d776c5f..c8f2888 100644
+--- a/libdframeworkdbus/types/sinkinfolist.cpp
++++ b/libdframeworkdbus/types/sinkinfolist.cpp
+@@ -41,12 +41,12 @@ const QDBusArgument &operator>>(const QDBusArgument &arg, SinkInfo &info)
+ 
+ QDebug operator<<(QDebug arg, const SinkInfo &info)
+ {
+-    arg << "name = " << info.m_name << endl;
+-    arg << "p2pMac = " << info.m_p2pMac << endl;
+-    arg << "interface = " << info.m_interface << endl;
+-    arg << "connected = " << info.m_connected << endl;
+-    arg << "peerPath = " << info.m_sinkPath.path() << endl;
+-    arg << "linkPath = " << info.m_linkPath.path() << endl;
++    arg << "name = " << info.m_name << Qt::endl;
++    arg << "p2pMac = " << info.m_p2pMac << Qt::endl;
++    arg << "interface = " << info.m_interface << Qt::endl;
++    arg << "connected = " << info.m_connected << Qt::endl;
++    arg << "peerPath = " << info.m_sinkPath.path() << Qt::endl;
++    arg << "linkPath = " << info.m_linkPath.path() << Qt::endl;
+ 
+     return arg;
+ }
+diff --git a/libdframeworkdbus/types/touchscreeninfolist.cpp b/libdframeworkdbus/types/touchscreeninfolist.cpp
+index 82e7ff8..f44627f 100644
+--- a/libdframeworkdbus/types/touchscreeninfolist.cpp
++++ b/libdframeworkdbus/types/touchscreeninfolist.cpp
+@@ -22,7 +22,7 @@ const QDBusArgument &operator>>(const QDBusArgument &arg, TouchscreenInfo &info)
+     return arg;
+ }
+ 
+-bool TouchscreenInfo::operator==(const TouchscreenInfo &info)
++bool TouchscreenInfo::operator==(const TouchscreenInfo &info) const
+ {
+     return id == info.id && name == info.name && deviceNode == info.deviceNode && serialNumber == info.serialNumber;
+ }
+diff --git a/libdframeworkdbus/types/touchscreeninfolist.h b/libdframeworkdbus/types/touchscreeninfolist.h
+index 7e73747..d1cdf65 100644
+--- a/libdframeworkdbus/types/touchscreeninfolist.h
++++ b/libdframeworkdbus/types/touchscreeninfolist.h
+@@ -15,7 +15,7 @@ struct TouchscreenInfo {
+     QString deviceNode;
+     QString serialNumber;
+ 
+-    bool operator ==(const TouchscreenInfo& info);
++    bool operator ==(const TouchscreenInfo& info) const;
+ };
+ 
+ typedef QList<TouchscreenInfo> TouchscreenInfoList;
+diff --git a/libdframeworkdbus/types/touchscreeninfolist_v2.cpp b/libdframeworkdbus/types/touchscreeninfolist_v2.cpp
+index cf9695c..bd968f9 100644
+--- a/libdframeworkdbus/types/touchscreeninfolist_v2.cpp
++++ b/libdframeworkdbus/types/touchscreeninfolist_v2.cpp
+@@ -39,7 +39,7 @@ const QDBusArgument &operator>>(const QDBusArgument &arg, TouchscreenInfo_V2 &in
+     return arg;
+ }
+ 
+-bool TouchscreenInfo_V2::operator==(const TouchscreenInfo_V2 &info)
++bool TouchscreenInfo_V2::operator==(const TouchscreenInfo_V2 &info) const
+ {
+     return id == info.id && name == info.name && deviceNode == info.deviceNode && serialNumber == info.serialNumber && UUID == info.UUID;
+ }
+diff --git a/libdframeworkdbus/types/touchscreeninfolist_v2.h b/libdframeworkdbus/types/touchscreeninfolist_v2.h
+index 862319d..fd7a685 100644
+--- a/libdframeworkdbus/types/touchscreeninfolist_v2.h
++++ b/libdframeworkdbus/types/touchscreeninfolist_v2.h
+@@ -33,7 +33,7 @@ struct TouchscreenInfo_V2 {
+     QString serialNumber;
+     QString UUID;
+ 
+-    bool operator ==(const TouchscreenInfo_V2& info);
++    bool operator ==(const TouchscreenInfo_V2& info) const;
+ };
+ 
+ typedef QList<TouchscreenInfo_V2> TouchscreenInfoList_V2;
+diff --git a/libdframeworkdbus/types/wacomdevicelist.cpp b/libdframeworkdbus/types/wacomdevicelist.cpp
+index f06db4e..8a60182 100644
+--- a/libdframeworkdbus/types/wacomdevicelist.cpp
++++ b/libdframeworkdbus/types/wacomdevicelist.cpp
+@@ -4,7 +4,7 @@
+ 
+ #include "wacomdevicelist.h"
+ 
+-bool WacomDevice::operator ==(const WacomDevice &device)
++bool WacomDevice::operator ==(const WacomDevice &device) const
+ {
+     return this->deviceType == device.deviceType && this->interface == device.interface;
+ }
+diff --git a/libdframeworkdbus/types/wacomdevicelist.h b/libdframeworkdbus/types/wacomdevicelist.h
+index 670128c..75c2414 100644
+--- a/libdframeworkdbus/types/wacomdevicelist.h
++++ b/libdframeworkdbus/types/wacomdevicelist.h
+@@ -15,7 +15,7 @@ struct WacomDevice {
+     QString interface;
+     QString deviceType;
+ 
+-    bool operator ==(const WacomDevice& device);
++    bool operator ==(const WacomDevice& device) const;
+ };
+ 
+ typedef QList<WacomDevice> WacomDeviceList;
+diff --git a/libdframeworkdbus/types/zoneinfo.cpp b/libdframeworkdbus/types/zoneinfo.cpp
+index a60e289..6a6d2d5 100644
+--- a/libdframeworkdbus/types/zoneinfo.cpp
++++ b/libdframeworkdbus/types/zoneinfo.cpp
+@@ -19,7 +19,7 @@ bool ZoneInfo::operator ==(const ZoneInfo &what) const
+ QDebug operator<<(QDebug argument, const ZoneInfo & info)
+ {
+     argument << info.m_zoneName << ',' << info.m_zoneCity << ',' << info.m_utcOffset << ',';
+-    argument << info.i2 << ',' << info.i3 << ',' << info.i4 << endl;
++    argument << info.i2 << ',' << info.i3 << ',' << info.i4 << Qt::endl;
+ 
+     return argument;
+ }

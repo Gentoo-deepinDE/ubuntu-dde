@@ -1,0 +1,11 @@
+--- a/include/dfm-base/utils/threadcontainer.h
++++ b/include/dfm-base/utils/threadcontainer.h
+@@ -193,7 +193,7 @@
+ 
+ private:
+     QList<T> *myList;   // 当前的QList
+-    QMutex mutex;   // 当前的锁
++    QMutex mutable mutex;   // 当前的锁
+ };
+ /*!
+  * \class DThreadMap 线程安全的Map

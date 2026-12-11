@@ -1,3 +1,9 @@
+deepin-pw-check (6.0.13-0ubuntu5) resolute; urgency=medium
+
+  * Skip dh_dwz on the Go service binary, matching dde-api/dde-daemon.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 16:55:00 +0800
+
 deepin-pw-check (6.0.13-0ubuntu4) resolute; urgency=medium
 
   * Disable the GTest-based test suite during the Launchpad build.

@@ -1,0 +1,56 @@
+Source: dde-services
+Section: admin
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               pkg-config,
+               cmake,
+               qt6-base-dev,
+               qt6-base-private-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools,
+               qt6-wayland-dev,
+               qt6-wayland-private-dev,
+               libsystemd-dev,
+               libudev-dev,
+               libpcap-dev,
+               libnet-dev,
+               libglib2.0-dev,
+               libdtk6gui-dev (>= 6.7.55),
+               libdtk6core-dev (>= 6.7.55),
+               libpolkit-qt6-1-dev,
+               libdframeworkdbus-dev,
+               libx11-dev,
+               libxext-dev,
+               libxss-dev,
+               libxcb-randr0-dev,
+               libxcb1-dev,
+               libxcb-xinput-dev,
+               libx11-xcb-dev,
+               libxcb-keysyms1-dev,
+               libxcb-xtest0-dev,
+               libxtst-dev,
+               libxkbcommon-dev,
+               libwayland-dev,
+               wlr-protocols,
+               wayland-protocols,
+               treeland-protocols (>= 0.7.0)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dde-services
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: dde-services
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         deepin-service-manager (>> 1.0.21),
+         dbus,
+         dde-daemon (>> 6.1.104)
+Recommends: iio-sensor-proxy
+Breaks: dde-daemon (<< 6.1.104.1)
+Replaces: dde-daemon (<< 6.1.104.1)
+Description: DDE service plugins
+ This package provides the DDE service plugins for global shortcuts,
+ theme management, wallpaper slideshow and XSettings.

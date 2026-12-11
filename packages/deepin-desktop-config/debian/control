@@ -13,7 +13,8 @@ Package: deepin-desktop-config
 Architecture: all
 Depends: ${misc:Depends},
          dde-session,
-         deepin-desktop-theme,
+         deepin-theme-bloom,
+         deepin-theme-bloom-dark,
          deepin-gtk-theme,
          xdg-desktop-portal-dde,
          xdg-desktop-portal

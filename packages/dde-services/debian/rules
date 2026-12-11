@@ -1,0 +1,10 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DVERSION=$(DEB_VERSION_UPSTREAM) \
+		-DBUILD_TESTING=OFF \
+		-DENABLE_COVERAGE=OFF
