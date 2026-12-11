@@ -1,5 +1,5 @@
-deepin-desktop-full (6.3.2) resolute; urgency=medium
+deepin-desktop-full (6.3.3) resolute; urgency=medium
 
-  * Initial full desktop metapackage for the ubuntu-deepinde PPA.
+  * Add editor, music, reader, draw and disk utility.
 
  -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 18:55:00 +0800
