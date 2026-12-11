@@ -1,0 +1,44 @@
+Source: deepin-boot-maker
+Section: misc
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               python3,
+               qmake6,
+               qt6-base-dev,
+               qt6-base-private-dev,
+               qt6-svg-dev,
+               qt6-tools-dev-tools,
+               qt6-l10n-tools,
+               pkg-config,
+               libx11-dev,
+               libxcb-util0-dev,
+               libmtdev-dev,
+               libxrender-dev,
+               libglib2.0-dev,
+               libfontconfig-dev,
+               libegl-dev,
+               libstartup-notification0-dev,
+               libdtk6widget-dev (>= 6.7.55),
+               libdtk6gui-dev (>= 6.7.55),
+               libdtk6core-dev (>= 6.7.55),
+               libpolkit-qt6-1-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-boot-maker
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-boot-maker
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         7zip,
+         mtools,
+         udisks2,
+         genisoimage,
+         dde-qt6integration
+Recommends: syslinux, syslinux-common
+Description: bootable USB creator for the Deepin desktop
+ Deepin Boot Maker writes Deepin, Debian and Ubuntu ISO images to USB
+ sticks.

@@ -1,0 +1,11 @@
+--- a/styleplugins/chameleon/chameleonstyle.cpp
++++ b/styleplugins/chameleon/chameleonstyle.cpp
+@@ -1898,7 +1898,7 @@
+ 
+                 // 只显示文字且为PopupDelay模式且有菜单则文字和箭头整体居中显示（日历中的选择月份和年份的toolButton也遵循这个规则）
+                 if ((toolbutton->features & QStyleOptionToolButton::HasMenu && toolbutton->features & QStyleOptionToolButton::PopupDelay && toolbutton->toolButtonStyle == Qt::ToolButtonTextOnly) 
+-                    || w->property("_d_calendarToolBtn").toBool()) {
++                    || (w && w->property("_d_calendarToolBtn").toBool())) {
+                     QFontMetrics metrics(toolbutton->font);
+                     int fontWidth = metrics.horizontalAdvance(toolbutton->text);
+                     int indicatorWidth = proxy()->pixelMetric(PM_MenuButtonIndicator, toolbutton, w);

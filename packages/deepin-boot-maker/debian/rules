@@ -1,0 +1,18 @@
+#!/usr/bin/make -f
+
+export QT_SELECT = qt6
+
+%:
+	dh $@ --buildsystem=qmake
+
+override_dh_auto_configure:
+	qmake6 \
+		VERSION=$(DEB_VERSION_UPSTREAM) \
+		PREFIX=/usr \
+		LIB_INSTALL_DIR=/usr/lib/$(DEB_HOST_MULTIARCH) \
+		VERSION_UPSTREAM=$(DEB_VERSION_UPSTREAM) \
+		DEFINES+="VERSION=$(DEB_VERSION_UPSTREAM)"
+
+override_dh_auto_test:
+
+override_dh_installsystemd:

@@ -1,0 +1,10 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DTK5=OFF \
+		-DBUILD_TESTING=OFF \
+		-DENABLE_QT_XDG_ICON_LOADER=OFF
