@@ -5,7 +5,7 @@ Ubuntu packaging for the Deepin Wayland protocol XML files, used by the
 
 - Upstream: https://github.com/linuxdeepin/deepin-wayland-protocols
 - Version: 1.10.0.33
-- PPA: `https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo`
+- APT: `https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo`
 
 This package is data-only: it installs the protocol XML files and the
 CMake package files.  `Build-Depends` therefore only needs `cmake`,

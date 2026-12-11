@@ -41,49 +41,41 @@ The repository is flat (`Suites: ./`) and is signed by the dedicated key
 Every publish replaces the assets in the rolling `repo` release. Do not
 delete that release; the URL above is the stable APT source.
 
-## Upstream chain
+## Upstreams
 
-Updates and fixes flow in one direction:
+This repository has two upstreams:
+
+1. **DDE source and patches** — maintained in
+   [`Gentoo-deepinDE/dde-overlay`](https://github.com/Gentoo-deepinDE/dde-overlay).
+   Package versions, upstream snapshots, downstream patches and build
+   decisions land there first. The overlay imports from Fedora DDE Remix and
+   Deepin official.
+2. **Ubuntu platform** — Qt 6, DTK dependencies and system libraries come
+   from the Ubuntu 26.04 archive. Qt is never built, bundled, vendored or
+   replaced here.
 
 ```text
 Deepin official upstream
   https://github.com/linuxdeepin
-        |
-        v  adopted and ported by
+        │
+        ▼  adopted and ported by
 Fedora DDE Remix
   https://github.com/Fedora-Remix-DDE
-        |
-        v  packaged and maintained by
-Gentoo-deepinDE/dde-overlay
-  https://github.com/Gentoo-deepinDE/dde-overlay
-        |
-        v  Debian/Ubuntu packaging in
-Gentoo-deepinDE/ubuntu-dde (this repository)
-        |
-        v  locally built and published as
-GitHub Release APT repository (`repo` tag)
+        │
+        ├── Gentoo: dde-overlay
+        │     versions, patches, build decisions
+        │     https://github.com/Gentoo-deepinDE/dde-overlay
+        │
+        └── Ubuntu: ubuntu-dde (this repository)
+              Debian packaging + Ubuntu archive Qt 6
+              https://github.com/Gentoo-deepinDE/ubuntu-dde
 ```
 
-**All packaged software updates in this repository follow
-[`Gentoo-deepinDE/dde-overlay`](https://github.com/Gentoo-deepinDE/dde-overlay).**
-
-The Gentoo overlay is the source of truth for:
-
-- package versions and upstream snapshots;
-- downstream patches and fixes (including the three-island dock and Wobbly
-  windows);
-- dependency and build configuration decisions.
-
-Changes must be made in `dde-overlay` first. This repository then adapts them
-to Debian/Ubuntu packaging. Ubuntu-only packaging fixes (for example, a
-`debian/control` dependency rename) are welcome here, but functional source
-changes belong in the overlay first. If a patch is needed on Ubuntu, it is
-kept in the overlay as well; the per-package source snapshot is generated
-from that patch set.
-
-The overlay in turn follows the Fedora DDE Remix port and the Deepin official
-sources. Their fixes are imported through the overlay, not independently in
-this repository.
+Both distribution trees are maintained together. DDE functional changes and
+patches go to `dde-overlay` first; this repository adapts them to Debian
+packaging. Ubuntu-only packaging fixes stay here. The Ubuntu archive supplies
+Qt 6 and the base system, so the Qt 6 minor version follows the Ubuntu
+release.
 
 ## Layout
 
@@ -161,42 +153,3 @@ source patches should be proposed in `dde-overlay` first.
 ## License
 
 GPL-3.0-or-later. Vendored upstream components keep their own licenses.
-
-## 中文说明
-
-本仓库是 DDE 6.3.x 的 Debian/Ubuntu 打包仓库，目标系统为 Ubuntu 26.04
-（resolute）。二进制包通过本仓库 GitHub Release 的签名 APT 源发布；旧的
-Launchpad PPA 已停止使用，因为其构建队列对这条依赖链来说太慢。
-
-安装方式见上方英文的 `Install` 一节。APT 源固定指向 `repo` release，签名密钥
-指纹为 `11E38F41438658CA4937BA2D9E946C31AAF00906`，公钥在
-`repo-tools/ubuntu-deepinde.gpg`，私钥不进入仓库。
-
-需要 vendor Go 模块或已合并补丁的源码快照，放在
-`https://github.com/Gentoo-deepinDE/<包名>` 的独立仓库中。
-
-**本仓库的所有软件更新完全跟随
-[`Gentoo-deepinDE/dde-overlay`](https://github.com/Gentoo-deepinDE/dde-overlay)。**
-版本、上游快照、下游补丁和构建决策都以 overlay 为准；请先在 overlay 中修改，
-再同步到这里。这里只保留 Debian/Ubuntu 打包层和 Ubuntu 专用适配。
-
-上游关系：
-
-```text
-Deepin 官方  https://github.com/linuxdeepin
-      ↓ 由 Fedora DDE Remix 移植
-Fedora DDE Remix  https://github.com/Fedora-Remix-DDE
-      ↓ 由 dde-overlay 维护
-Gentoo-deepinDE/dde-overlay  https://github.com/Gentoo-deepinDE/dde-overlay
-      ↓ Debian/Ubuntu 打包
-Gentoo-deepinDE/ubuntu-dde（本仓库）
-      ↓ 本地构建后发布
-GitHub Release APT 源（repo tag）
-```
-
-上游修复先进入 overlay，再同步到本仓库；Ubuntu 只做打包适配。补丁原件保存
-在 overlay 中，源码快照仓库只保存合并后的可构建源码。
-
-鸣谢：感谢 Deepin / 统信提供 DDE、DTK 与各应用源码，感谢 Fedora DDE Remix
-提供移植、treeland/ddm/dde-seatd/portal 修复和打包参考，感谢 Gentoo DDE
-贡献者维护 overlay 与补丁。
