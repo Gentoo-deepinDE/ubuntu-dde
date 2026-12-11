@@ -10,7 +10,7 @@ set -euo pipefail
 
 REPO="${REPO:-Gentoo-deepinDE/ubuntu-dde}"
 TAG="${TAG:-repo}"
-KEY="${KEY:-826EAE7AE08107D78BB3BCF83C8ECB0500F2DCC5}"
+KEY="${KEY:-11E38F41438658CA4937BA2D9E946C31AAF00906}"
 DEB_DIR="${1:?usage: publish.sh DEB_DIR}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/repo"

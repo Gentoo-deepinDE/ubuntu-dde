@@ -116,13 +116,13 @@ def main():
     if key:
         env = dict(os.environ)
         subprocess.run(
-            ["gpg", "--batch", "--yes", "--default-key", key,
+            ["gpg", "--batch", "--yes", "--pinentry-mode", "loopback", "--passphrase", "", "--default-key", key,
              "--clearsign", "-o", os.path.join(repo_dir, "InRelease"),
              os.path.join(repo_dir, "Release")],
             check=True, env=env,
         )
         subprocess.run(
-            ["gpg", "--batch", "--yes", "--default-key", key,
+            ["gpg", "--batch", "--yes", "--pinentry-mode", "loopback", "--passphrase", "", "--default-key", key,
              "-abs", "-o", os.path.join(repo_dir, "Release.gpg"),
              os.path.join(repo_dir, "Release")],
             check=True, env=env,

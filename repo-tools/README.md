@@ -48,6 +48,6 @@ uploads them to the rolling `repo` release with `gh release upload --clobber`.
 
 - The repository is flat; the apt suite is `./`.
 - Signing key fingerprint:
-  `826EAE7AE08107D78BB3BCF83C8ECB0500F2DCC5`
+  `11E38F41438658CA4937BA2D9E946C31AAF00906`
 - Package sources live in
   [Gentoo-deepinDE/ubuntu-dde](https://github.com/Gentoo-deepinDE/ubuntu-dde).
