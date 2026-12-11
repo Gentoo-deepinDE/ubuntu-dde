@@ -27,7 +27,10 @@ Depends: ${misc:Depends},
          deepin-boot-maker,
          deepin-terminal,
          deepin-camera,
-         deepin-compressor
+         deepin-compressor,
+         deepin-font-manager,
+         deepin-system-monitor,
+         deepin-downloader
 Description: complete Deepin Desktop Environment for Ubuntu
  This metapackage extends deepin-desktop with the lock screen, power mode
  helper, the Wayland/Treeland session and the Deepin applications that are

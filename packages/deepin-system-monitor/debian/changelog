@@ -1,0 +1,5 @@
+deepin-system-monitor (6.5.51-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 20:25:00 +0800

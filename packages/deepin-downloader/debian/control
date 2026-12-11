@@ -1,0 +1,28 @@
+Source: deepin-downloader
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               qt6-base-dev,
+               qt6-svg-dev,
+               qt6-webchannel-dev,
+               qt6-websockets-dev,
+               qt6-tools-dev,
+               libdtk6core-dev (>= 6.7.55),
+               libdtk6gui-dev (>= 6.7.55),
+               libdtk6widget-dev (>= 6.7.55)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-downloader
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-downloader
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Description: download manager for the Deepin desktop
+ Deepin Downloader is a multi-protocol download manager integrated with the
+ DDE desktop.

@@ -1,0 +1,27 @@
+diff -ruN a/deepin-system-monitor-dde-shell-plugin/systemmonitorplugin.cpp b/deepin-system-monitor-dde-shell-plugin/systemmonitorplugin.cpp
+--- a/deepin-system-monitor-dde-shell-plugin/systemmonitorplugin.cpp
++++ b/deepin-system-monitor-dde-shell-plugin/systemmonitorplugin.cpp
+@@ -82,13 +82,19 @@
+         // id 已在 dock 的 hiddenSurfaceIds 中，不会实际显示。
+         auto label = new QLabel;
+         label->setObjectName(QStringLiteral("system-monitor-tray-carrier"));
+-        const QPixmap pix = QIcon::fromTheme(QStringLiteral("deepin-system-monitor"),
+-                                             QIcon::fromTheme(QStringLiteral("utilities-system-monitor")))
+-                                 .pixmap(24, 24);
++        const bool lightTheme = DGuiApplicationHelper::instance()->themeType() == DGuiApplicationHelper::LightType;
++        const QString iconName = lightTheme ? QStringLiteral("status-system-monitor-dark")
++                                            : QStringLiteral("status-system-monitor");
++        QIcon trayIcon = QIcon::fromTheme(iconName);
++        if (trayIcon.isNull()) {
++            trayIcon = QIcon::fromTheme(QStringLiteral("deepin-system-monitor"),
++                                        QIcon::fromTheme(QStringLiteral("utilities-system-monitor")));
++        }
++        const QPixmap pix = trayIcon.pixmap(16, 16);
+         if (!pix.isNull()) {
+             label->setPixmap(pix);
+         }
+-        label->setFixedSize(24, 24);
++        label->setFixedSize(16, 16);
+         label->setToolTip(pluginDisplayName());
+         m_trayCarrier.reset(label);
+     }
