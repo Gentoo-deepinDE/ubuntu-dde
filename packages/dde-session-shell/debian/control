@@ -1,0 +1,68 @@
+Source: dde-session-shell
+Section: devel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               pkg-config,
+               cmake,
+               qt6-base-dev,
+               qt6-base-private-dev,
+               qt6-svg-dev,
+               qt6-tools-dev,
+               liblightdm-qt6-3-dev,
+               libxcb-ewmh-dev,
+               libglib2.0-dev,
+               libdtk6widget-dev,
+               libdtk6core-bin,
+               libdtk6core-dev,
+               libpam0g-dev,
+               libsystemd-dev,
+               libsecret-1-dev,
+               deepin-gettext-tools,
+               libxtst-dev,
+               libxcursor-dev,
+               libxrandr-dev,
+               libx11-xcb-dev,
+               libx11-dev,
+               libxext-dev,
+               libxfixes-dev,
+               libxi-dev,
+               libxcb1-dev,
+               libssl-dev,
+               libdeepin-pw-check-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dde-session-shell-snipe
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: dde-session-shell
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         deepin-desktop-schemas (>= 5.9.14),
+         dde-daemon (>> 6.1.99),
+         liblightdm-qt6-3-0,
+         x11-xserver-utils,
+         libxcb-util1,
+         xsettingsd
+Provides: lightdm-greeter
+Conflicts: dde-workspace,
+           deepin-notifications,
+           dde-session-ui (<< 5.0.0),
+           dde-preload
+Replaces: deepin-notifications
+Breaks: dde-workspace
+Description: DDE session shell, lock screen and LightDM greeter
+ This package contains the DDE lock screen and the Deepin LightDM greeter.
+ The greeter falls back to PAM authentication when the optional
+ deepin-authenticate daemon is not present.
+
+Package: dde-session-shell-dev
+Architecture: any
+Depends: dde-session-shell (= ${binary:Version}),
+         ${shlibs:Depends},
+         ${misc:Depends}
+Description: development files for the DDE session shell
+ This package contains the headers and CMake package files used by DDE
+ session components such as the network plugins.

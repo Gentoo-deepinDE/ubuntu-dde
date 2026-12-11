@@ -1,0 +1,39 @@
+Source: dde-session
+Section: devel
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               libcap-ng-dev,
+               libdtk6core-dev,
+               libdtk6core-bin,
+               libglib2.0-dev,
+               libsecret-1-dev,
+               libsystemd-dev,
+               libx11-dev,
+               libxcursor-dev,
+               libxfixes-dev,
+               pkg-config,
+               qt6-base-dev,
+               libxcb1-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dde-session
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: dde-session
+Architecture: any
+Depends: jq,
+         sed (>= 4),
+         dde-daemon (>= 6.1.102),
+         dde-session-ui (>> 6.0.48),
+         libdtkdata (>= 5.7.18),
+         libdtk6core (>= 6.0.38),
+         systemd,
+         ${misc:Depends},
+         ${shlibs:Depends}
+Breaks: dde-shell (<< 2.0.55)
+Description: DDE session manager and systemd user session
+ dde-session launches the DDE components through the systemd user
+ session and wires up the desktop session targets.

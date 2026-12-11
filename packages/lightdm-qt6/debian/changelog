@@ -1,0 +1,6 @@
+lightdm-qt6 (1.33.0-0ubuntu1) resolute; urgency=medium
+
+  * Build the LightDM Qt 6 client library for DDE's greeter and lock screen.
+  * The LightDM daemon remains the Ubuntu package.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 06:20:00 +0800

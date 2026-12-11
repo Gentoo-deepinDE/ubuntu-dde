@@ -1,0 +1,6 @@
+dde-session-shell (6.2.2-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Source snapshot already contains the LightDM Qt 6 and PAM fallback fixes.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 06:50:00 +0800

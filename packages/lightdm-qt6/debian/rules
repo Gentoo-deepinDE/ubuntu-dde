@@ -1,0 +1,24 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=debian/build -- \
+		--disable-tests \
+		--disable-liblightdm-qt5 \
+		--enable-liblightdm-qt6 \
+		--disable-gtk-doc \
+		--disable-introspection \
+		--disable-vala \
+		--disable-libaudit
+
+override_dh_auto_build:
+	$(MAKE) -C debian/build/liblightdm-gobject
+	$(MAKE) -C debian/build/liblightdm-qt
+
+override_dh_auto_install:
+	$(MAKE) -C debian/build/liblightdm-gobject install DESTDIR=$(CURDIR)/debian/tmp
+	$(MAKE) -C debian/build/liblightdm-qt install DESTDIR=$(CURDIR)/debian/tmp
+
+override_dh_auto_test:

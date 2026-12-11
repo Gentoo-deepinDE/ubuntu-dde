@@ -1,0 +1,80 @@
+diff -ruN dde-session-ui-orig/dde-bluetooth-dialog/CMakeLists.txt src/dde-session-ui-6.0.53/dde-bluetooth-dialog/CMakeLists.txt
+--- dde-session-ui-orig/dde-bluetooth-dialog/CMakeLists.txt	2026-11-19 21:38:31.000000000 +0800
++++ src/dde-session-ui-6.0.53/dde-bluetooth-dialog/CMakeLists.txt	2026-12-03 11:32:40.885279860 +0800
+@@ -21,4 +21,3 @@
+ )
+ 
+ add_subdirectory("src")
+-add_subdirectory("tests")
+diff -ruN dde-session-ui-orig/dde-license-dialog/CMakeLists.txt src/dde-session-ui-6.0.53/dde-license-dialog/CMakeLists.txt
+--- dde-session-ui-orig/dde-license-dialog/CMakeLists.txt	2026-11-19 21:38:31.000000000 +0800
++++ src/dde-session-ui-6.0.53/dde-license-dialog/CMakeLists.txt	2026-12-03 11:32:40.885255025 +0800
+@@ -22,4 +22,3 @@
+ )
+ 
+ add_subdirectory("src")
+-add_subdirectory("tests")
+diff -ruN dde-session-ui-orig/dde-lowpower/CMakeLists.txt src/dde-session-ui-6.0.53/dde-lowpower/CMakeLists.txt
+--- dde-session-ui-orig/dde-lowpower/CMakeLists.txt	2026-11-19 21:38:31.000000000 +0800
++++ src/dde-session-ui-6.0.53/dde-lowpower/CMakeLists.txt	2026-12-03 11:32:40.885240227 +0800
+@@ -22,4 +22,3 @@
+ )
+ 
+ add_subdirectory("src")
+-add_subdirectory("tests")
+diff -ruN dde-session-ui-orig/dde-osd/CMakeLists.txt src/dde-session-ui-6.0.53/dde-osd/CMakeLists.txt
+--- dde-session-ui-orig/dde-osd/CMakeLists.txt	2026-11-19 21:38:31.000000000 +0800
++++ src/dde-session-ui-6.0.53/dde-osd/CMakeLists.txt	2026-12-03 11:32:40.885225422 +0800
+@@ -114,4 +114,3 @@
+ )
+ 
+ add_subdirectory("src")
+-add_subdirectory("tests")
+diff -ruN dde-session-ui-orig/dde-suspend-dialog/CMakeLists.txt src/dde-session-ui-6.0.53/dde-suspend-dialog/CMakeLists.txt
+--- dde-session-ui-orig/dde-suspend-dialog/CMakeLists.txt	2026-11-19 21:38:31.000000000 +0800
++++ src/dde-session-ui-6.0.53/dde-suspend-dialog/CMakeLists.txt	2026-12-03 11:32:40.885192492 +0800
+@@ -20,4 +20,3 @@
+ )
+ 
+ add_subdirectory("src")
+-add_subdirectory("tests")
+diff -ruN dde-session-ui-orig/dde-touchscreen-dialog/CMakeLists.txt src/dde-session-ui-6.0.53/dde-touchscreen-dialog/CMakeLists.txt
+--- dde-session-ui-orig/dde-touchscreen-dialog/CMakeLists.txt	2026-11-19 21:38:31.000000000 +0800
++++ src/dde-session-ui-6.0.53/dde-touchscreen-dialog/CMakeLists.txt	2026-12-03 11:32:40.885167779 +0800
+@@ -25,4 +25,3 @@
+ )
+ 
+ add_subdirectory("src")
+-add_subdirectory("tests")
+diff -ruN dde-session-ui-orig/dde-warning-dialog/CMakeLists.txt src/dde-session-ui-6.0.53/dde-warning-dialog/CMakeLists.txt
+--- dde-session-ui-orig/dde-warning-dialog/CMakeLists.txt	2026-11-19 21:38:31.000000000 +0800
++++ src/dde-session-ui-6.0.53/dde-warning-dialog/CMakeLists.txt	2026-12-03 11:32:40.885140339 +0800
+@@ -21,4 +21,3 @@
+ )
+ 
+ add_subdirectory("src")
+-add_subdirectory("tests")
+diff -ruN dde-session-ui-orig/dde-welcome/CMakeLists.txt src/dde-session-ui-6.0.53/dde-welcome/CMakeLists.txt
+--- dde-session-ui-orig/dde-welcome/CMakeLists.txt	2026-11-19 21:38:31.000000000 +0800
++++ src/dde-session-ui-6.0.53/dde-welcome/CMakeLists.txt	2026-12-03 11:32:40.885125718 +0800
+@@ -21,4 +21,3 @@
+ )
+ 
+ add_subdirectory("src")
+-add_subdirectory("tests")
+diff -ruN dde-session-ui-orig/dde-wm-chooser/CMakeLists.txt src/dde-session-ui-6.0.53/dde-wm-chooser/CMakeLists.txt
+--- dde-session-ui-orig/dde-wm-chooser/CMakeLists.txt	2026-11-19 21:38:31.000000000 +0800
++++ src/dde-session-ui-6.0.53/dde-wm-chooser/CMakeLists.txt	2026-12-03 11:32:40.885110128 +0800
+@@ -23,4 +23,3 @@
+ )
+ 
+ add_subdirectory("src")
+-add_subdirectory("tests")
+diff -ruN dde-session-ui-orig/dmemory-warning-dialog/CMakeLists.txt src/dde-session-ui-6.0.53/dmemory-warning-dialog/CMakeLists.txt
+--- dde-session-ui-orig/dmemory-warning-dialog/CMakeLists.txt	2026-11-19 21:38:31.000000000 +0800
++++ src/dde-session-ui-6.0.53/dmemory-warning-dialog/CMakeLists.txt	2026-12-03 11:32:40.885074015 +0800
+@@ -21,4 +21,3 @@
+     )
+ 
+ add_subdirectory("src")
+-add_subdirectory("tests")

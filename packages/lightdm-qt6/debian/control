@@ -1,0 +1,44 @@
+Source: lightdm-qt6
+Section: libs
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               autoconf,
+               automake,
+               libtool,
+               pkg-config,
+               intltool,
+               qt6-base-dev,
+               libglib2.0-dev,
+               libpam0g-dev,
+               libxcb1-dev,
+               libxdmcp-dev,
+               libxklavier-dev,
+               libgcrypt20-dev,
+               libaudit-dev,
+               libgtk-3-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/ubuntu/lightdm
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: liblightdm-qt6-3-0
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         liblightdm-gobject-1-0
+Multi-Arch: same
+Description: LightDM Qt 6 client library
+ This package contains the Qt 6 client library used by LightDM greeters
+ and lock screens, built from LightDM 1.33.  The LightDM daemon itself is
+ still the Ubuntu package; this package only supplies the Qt 6 binding
+ that Ubuntu 26.04 does not ship.
+
+Package: liblightdm-qt6-3-dev
+Architecture: any
+Depends: liblightdm-qt6-3-0 (= ${binary:Version}),
+         ${misc:Depends}
+Description: LightDM Qt 6 client library -- development files
+ This package contains the headers and pkg-config metadata for the Qt 6
+ LightDM client library.
