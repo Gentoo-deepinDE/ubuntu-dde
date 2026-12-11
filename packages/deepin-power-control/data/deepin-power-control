@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Multi-backend power mode control for the DDE power service.
+
+Stands in for the missing upstream /usr/sbin/deepin-power-control so that
+dde-services' org.deepin.dde.Power1 (plugin-power-system) can actually switch
+power modes instead of failing a QProcess start silently.
+
+Backend priority:
+
+1. org.freedesktop.UPower.PowerProfiles on the system bus. Implemented by
+   power-profiles-daemon, by TLP's tlp-pd daemon with its tlpctl control
+   program (TLP >= 1.9) and by tuned's tuned-ppd (tuned >= 2.23). Whoever
+   owns the name answers.
+2. /sys/firmware/acpi/platform_profile. Covers boreas (which masks
+   power-profiles-daemon and drives its Silent/Balanced/Turbo modes through
+   the platform profile) and any other platform_profile backend.
+
+Invoked by dde-services as:
+    deepin-power-control set <performance|balance|saving|lowbat> [--dev-idle]
+    deepin-power-control idle wifi on|off
+    deepin-power-control get
+"""
+
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+DBUS_NAME = "org.freedesktop.DBus"
+DBUS_NAME_PATH = "/org/freedesktop/DBus"
+PPD_DEST = "org.freedesktop.UPower.PowerProfiles"
+PPD_PATH = "/org/freedesktop/UPower/PowerProfiles"
+PPD_IFACE = "org.freedesktop.UPower.PowerProfiles"
+
+# logical mode (as produced by dde-services) -> ppd ActiveProfile value
+PPD_MODES = {
+    "performance": "performance",
+    "balance": "balanced",
+    "saving": "power-saver",
+    "lowbat": "power-saver",
+}
+
+PLATFORM_PROFILE = Path("/sys/firmware/acpi/platform_profile")
+PLATFORM_CHOICES = Path("/sys/firmware/acpi/platform_profile_choices")
+
+# low-power first; fall back to other saver-ish choices some firmware offers
+PLATFORM_SAVER = ("low-power", "quiet", "cool")
+PLATFORM_TO_MODE = {
+    "performance": "performance",
+    "balanced": "balance",
+    "low-power": "saving",
+    "quiet": "saving",
+    "cool": "saving",
+}
+
+
+def log(msg):
+    print(msg, file=sys.stderr)
+
+
+def gdbus(*args):
+    return subprocess.run(
+        ["gdbus", "call", "--system", *args],
+        capture_output=True, text=True,
+    )
+
+
+def ppd_has_owner():
+    r = gdbus("--dest", DBUS_NAME, "--object-path", DBUS_NAME_PATH,
+              "--method", DBUS_NAME + ".NameHasOwner", PPD_DEST)
+    return r.returncode == 0 and "true" in r.stdout.lower()
+
+
+def ppd_read():
+    r = gdbus("--dest", PPD_DEST, "--object-path", PPD_PATH,
+              "--method", "org.freedesktop.DBus.Properties.Get",
+              PPD_IFACE, "ActiveProfile")
+    if r.returncode != 0:
+        return None
+    m = re.search(r"'([^']+)'", r.stdout)
+    return m.group(1) if m else None
+
+
+def ppd_write(profile):
+    r = gdbus("--dest", PPD_DEST, "--object-path", PPD_PATH,
+              "--method", "org.freedesktop.DBus.Properties.Set",
+              PPD_IFACE, "ActiveProfile", "<'%s'>" % profile)
+    if r.returncode != 0:
+        log("ppd backend: %s" % (r.stderr.strip() or "Set failed"))
+        return False
+    return True
+
+
+def platform_choices():
+    try:
+        return PLATFORM_CHOICES.read_text().strip().split()
+    except OSError:
+        return []
+
+
+def platform_write(mode):
+    if not PLATFORM_PROFILE.exists():
+        return False
+    choices = platform_choices()
+    if mode == "performance":
+        target = "performance"
+    elif mode == "balance":
+        target = "balanced"
+    else:
+        target = next(
+            (c for c in PLATFORM_SAVER if c in choices),
+            "low-power" if not choices else None,
+        )
+    if target is None or (choices and target not in choices):
+        log("platform_profile: target %r not offered (choices: %s)"
+            % (target, " ".join(choices)))
+        return False
+    try:
+        PLATFORM_PROFILE.write_text(target)
+    except OSError as e:
+        log("platform_profile: write failed: %s" % e)
+        return False
+    return True
+
+
+def platform_read():
+    try:
+        return PLATFORM_PROFILE.read_text().strip()
+    except OSError:
+        return None
+
+
+def backend_name():
+    if ppd_has_owner():
+        return "ppd"
+    if PLATFORM_PROFILE.exists():
+        return "platform_profile"
+    return None
+
+
+def do_set(mode):
+    if mode not in PPD_MODES:
+        log("unknown mode %r" % mode)
+        return 1
+    backend = backend_name()
+    if backend == "ppd":
+        if ppd_write(PPD_MODES[mode]):
+            log("set %s via power-profiles API" % mode)
+            return 0
+        log("falling back to platform_profile")
+    if platform_write(mode):
+        log("set %s via platform_profile" % mode)
+        return 0
+    log("no usable power mode backend (install power-profiles-daemon, "
+        "tlp (tlp-pd + tlpctl), tuned (tuned-ppd), boreas, or enable "
+        "acpi platform_profile)")
+    return 1
+
+
+def do_get():
+    backend = backend_name()
+    if backend == "ppd":
+        ppd = ppd_read()
+        if ppd:
+            for logical, mapped in PPD_MODES.items():
+                if mapped == ppd:
+                    print(logical)
+                    return 0
+    plat = platform_read()
+    if plat and plat in PLATFORM_TO_MODE:
+        print(PLATFORM_TO_MODE[plat])
+        return 0
+    log("cannot determine active power mode")
+    return 1
+
+
+def do_idle_wifi(state):
+    iw = shutil.which("iw")
+    if not iw:
+        log("iw not installed, wifi power save untouched")
+        return 0
+    wanted = "on" if state else "off"
+    count = 0
+    for net in Path("/sys/class/net").iterdir():
+        if not net.name.startswith("wl"):
+            continue
+        r = subprocess.run([iw, "dev", net.name, "set", "power_save", wanted],
+                           capture_output=True, text=True)
+        if r.returncode == 0:
+            count += 1
+        else:
+            log("iw %s: %s" % (net.name, r.stderr.strip()))
+    if count:
+        log("wifi power_save %s on %d interface(s)" % (wanted, count))
+    return 0
+
+
+def main(argv):
+    args = list(argv)
+    if not args:
+        log("usage: deepin-power-control set <performance|balance|saving|lowbat> "
+            "[--dev-idle] | idle wifi on|off | get")
+        return 1
+
+    # tolerate flags the caller may append, e.g. --dev-idle
+    args = [a for a in args if not a.startswith("--")]
+
+    cmd = args[0]
+    if cmd == "set":
+        if len(args) < 2:
+            log("set needs a mode argument")
+            return 1
+        return do_set(args[1])
+    if cmd == "get":
+        return do_get()
+    if cmd == "idle" and len(args) >= 3 and args[1] == "wifi":
+        state = args[2].lower()
+        if state not in ("on", "off"):
+            log("idle wifi expects on|off")
+            return 1
+        return do_idle_wifi(state == "on")
+    log("unknown command %r" % cmd)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

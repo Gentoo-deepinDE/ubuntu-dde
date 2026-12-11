@@ -1,0 +1,10 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	sed -i 's/find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)/find_package(Qt6 REQUIRED COMPONENTS GuiPrivate WaylandClientPrivate)/' src/CMakeLists.txt
+	sed -i 's/platform->sendRecursiveExposeEvent();/window->requestUpdate();/' src/sessionlock.cpp
+	sed -i 's#set(QT_LRELEASE "/lib/qt${QT_VERSION_MAJOR}/bin/lrelease")#set(QT_LRELEASE Qt6::lrelease)#' cmake/translation-generate.cmake
+	dh_auto_configure --builddirectory=debian/build -- -DBUILD_TESTING=OFF
