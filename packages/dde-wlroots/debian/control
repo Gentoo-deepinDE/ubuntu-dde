@@ -7,7 +7,7 @@ Build-Depends: cmake (>= 3.25.0),
                ninja-build,
                pkg-config,
                wayland-protocols,
-               libwayland-dev (>= 1.26.0),
+               libwayland-dev (>= 1.24.0),
                libwayland-bin,
                libdrm-dev (>= 2.4.134),
                libxkbcommon-dev,
@@ -47,7 +47,7 @@ Package: dde-wlroots-dev
 Section: libdevel
 Architecture: any
 Multi-Arch: same
-Depends: libwayland-dev (>= 1.26.0),
+Depends: libwayland-dev (>= 1.24.0),
          libdrm-dev (>= 2.4.134),
          libxkbcommon-dev,
          libpixman-1-dev (>= 0.46.4),
