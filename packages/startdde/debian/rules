@@ -1,0 +1,41 @@
+#!/usr/bin/make -f
+
+export GOFLAGS = -mod=vendor
+export CGO_CFLAGS = -std=gnu17
+export GOCACHE = $(CURDIR)/debian/gocache
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	go build -trimpath -buildmode=pie -o startdde .
+	go build -trimpath -buildmode=pie -o fix-xauthority-perm ./cmd/fix-xauthority-perm
+
+override_dh_auto_test:
+
+override_dh_auto_install:
+	install -Dm755 startdde debian/startdde/usr/bin/startdde
+	install -Dm755 fix-xauthority-perm debian/startdde/usr/sbin/deepin-fix-xauthority-perm
+	install -d debian/startdde/usr/lib/deepin-daemon
+	ln -s ../../bin/startdde debian/startdde/usr/lib/deepin-daemon/greeter-display-daemon
+	install -Dm644 misc/lightdm.conf debian/startdde/usr/share/lightdm/lightdm.conf.d/60-deepin.conf
+	install -Dm644 misc/filter.conf debian/startdde/usr/share/startdde/filter.conf
+	install -Dm644 misc/schemas/com.deepin.dde.display.gschema.xml \
+		debian/startdde/usr/share/glib-2.0/schemas/com.deepin.dde.display.gschema.xml
+	install -Dm644 misc/dsettings/org.deepin.Display.json \
+		debian/startdde/usr/share/dsg/configs/org.deepin.startdde/org.deepin.Display.json
+	install -Dm644 misc/dsettings/org.deepin.XSettings.json \
+		debian/startdde/usr/share/dsg/configs/org.deepin.startdde/org.deepin.XSettings.json
+	install -Dm644 misc/systemd_task/dde-display-task-refresh-brightness.service \
+		debian/startdde/usr/lib/systemd/user/dde-display-task-refresh-brightness.service
+	install -d debian/startdde/usr/lib/systemd/user/dde-session-initialized.target.wants
+	ln -s ../dde-display-task-refresh-brightness.service \
+		debian/startdde/usr/lib/systemd/user/dde-session-initialized.target.wants/dde-display-task-refresh-brightness.service
+	for po in misc/po/*.po; do \
+		lang=$$(basename $$po .po); \
+		install -d debian/startdde/usr/share/locale/$$lang/LC_MESSAGES; \
+		msgfmt -o debian/startdde/usr/share/locale/$$lang/LC_MESSAGES/startdde.mo $$po; \
+	done
+
+override_dh_auto_clean:
+	rm -rf debian/gocache startdde fix-xauthority-perm

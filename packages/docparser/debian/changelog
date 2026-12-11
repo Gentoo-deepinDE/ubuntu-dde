@@ -1,0 +1,5 @@
+docparser (1.0.27-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 00:15:00 +0800

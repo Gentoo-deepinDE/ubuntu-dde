@@ -12,9 +12,9 @@ published with `repo-tools/publish.sh`.
 
 ## Qt policy
 
-Qt 6 comes from the Ubuntu 26.04 archive (currently 6.10).  This PPA does
-not build, bundle, vendor or replace Qt itself.  Do not add a Qt minor
-version to package or PPA text.
+Qt 6 comes from the Ubuntu 26.04 archive (currently 6.10). This repository
+does not build, bundle, vendor or replace Qt itself. Do not add a Qt minor
+version to package text.
 
 Ubuntu archive packages may be replaced only when the replacement keeps the
 DDE session buildable and the impact is limited to users who explicitly add
@@ -62,11 +62,10 @@ with `-DWAYLIB_VULKAN_RENDERER=OFF`.
 
 ## Metapackage (last)
 
-`deepin-desktop-full` is a source-only metapackage.  Its `Depends` must
+`deepin-desktop-full` is a source-only metapackage. Its `Depends` must
 mirror the runtime packages of the overlay meta
 (`dde-base/deepin-desktop-full`) using the Ubuntu binary package names
-produced by this PPA.  Do not upload it until all of its dependencies have
-published.
+produced here. Do not publish it until all of its dependencies are available.
 
 ## Source snapshots
 

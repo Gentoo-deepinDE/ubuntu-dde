@@ -1,0 +1,33 @@
+Source: dde-shell-weather-plugin
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               qt6-base-dev,
+               qt6-declarative-dev,
+               qt6-svg-dev,
+               qt6-positioning-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools,
+               libdtk6core-dev (>= 6.7.55),
+               libdtk6gui-dev (>= 6.7.55),
+               libdtk6widget-dev (>= 6.7.55),
+               libdde-shell-dev (>= 6.3.0)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/hualet/dde-shell-weather-plugin
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: dde-shell-weather-plugin
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         dde-shell,
+         libqt6positioning6-plugins,
+         geoclue-2-demo
+Description: weather applet for DDE Shell
+ Weather applet plugin for the DDE taskbar showing current conditions,
+ temperature ranges and animated weather icons powered by Open-Meteo.

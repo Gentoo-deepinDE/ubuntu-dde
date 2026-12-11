@@ -1,7 +1,7 @@
 # deepin-wayland-protocols
 
 Ubuntu packaging for the Deepin Wayland protocol XML files, used by the
-`ubuntu-dde` PPA on Ubuntu 26.04 (resolute).
+`ubuntu-dde` GitHub APT repository on Ubuntu 26.04 (resolute).
 
 - Upstream: https://github.com/linuxdeepin/deepin-wayland-protocols
 - Version: 1.10.0.33

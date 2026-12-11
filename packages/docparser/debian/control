@@ -1,0 +1,39 @@
+Source: docparser
+Section: libs
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               libpoppler-cpp-dev,
+               libzip-dev,
+               libpugixml-dev,
+               libfreetype-dev,
+               libxml2-dev,
+               uuid-dev,
+               libtinyxml2-dev,
+               libmagic-dev,
+               libexpat1-dev,
+               libminizip-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/docparser
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: libdocparser
+Architecture: any
+Multi-Arch: same
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Description: document parser library
+ This package contains the shared library used by DDE to extract text
+ from common document formats.
+
+Package: libdocparser-dev
+Architecture: any
+Multi-Arch: same
+Depends: libdocparser (= ${binary:Version}),
+         ${misc:Depends}
+Description: development files for the document parser library
+ This package contains the public headers and pkg-config file.

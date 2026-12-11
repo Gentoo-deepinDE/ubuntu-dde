@@ -5,7 +5,7 @@ Ubuntu 26.04 (resolute).
 
 - Upstream: https://github.com/linuxdeepin/dtkcore
 - Version: 6.7.55
-- PPA: `ppa:up-inhalchu/ubuntu-deepinde`
+- APT: https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo
 
 Only the Qt 6 build is packaged (`-DDTK5=OFF`).  Tests, examples and API
 documentation are disabled so the package does not need GTest, Qt Test or
@@ -14,7 +14,7 @@ Doxygen at build time.  The systemd journal appender is enabled
 
 ## Build dependencies
 
-The package builds against the other DTK packages from this PPA:
+The package builds against the other DTK packages from this repository:
 
 - `libdtkcommon-dev` (dtkcommon)
 - `libdtk6log-dev` (dtklog)

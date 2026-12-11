@@ -1,0 +1,19 @@
+Source: dde-account-faces
+Section: misc
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/dde-account-faces
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: dde-account-faces
+Architecture: all
+Depends: ${misc:Depends},
+         accountsservice
+Conflicts: deepin-system-settings-module-account
+Description: account avatar collection for the Deepin desktop
+ This package provides the avatar images offered to users when choosing
+ an account picture in DDE.

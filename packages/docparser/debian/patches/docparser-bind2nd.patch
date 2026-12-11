@@ -1,0 +1,14 @@
+--- a/3rdparty/libs/fileext/rtf/table.cpp
++++ b/3rdparty/libs/fileext/rtf/table.cpp
+@@ -67,10 +67,7 @@
+ 					auto cellDef2 = std::find_if(
+ 									(*spanRow)->m_cellDefList->begin(),
+ 									(*spanRow)->m_cellDefList->end(),
+-									std::bind2nd(
+-										std::mem_fun(&TableCellDef::rightEquals),
+-										(*cellDef)->m_right
+-									)
++									[&](TableCellDef *d) { return d->rightEquals((*cellDef)->m_right); }
+ 								 );
+ 					if (cellDef2 == (*spanRow)->m_cellDefList->end())
+ 						break;

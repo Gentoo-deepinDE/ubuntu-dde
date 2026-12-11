@@ -1,0 +1,10 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DTK5=OFF \
+		-DBUILD_TESTING=OFF \
+		-DQT_XCB_PRIVATE_HEADERS=$(CURDIR)/xcb/libqt6xcbqpa-dev/6.8.0

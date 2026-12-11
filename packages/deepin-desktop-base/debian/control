@@ -1,0 +1,23 @@
+Source: deepin-desktop-base
+Section: misc
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-desktop-base
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-desktop-base
+Architecture: any
+Provides: deepin-appstore-config
+Conflicts: deepin-desktop-server
+Depends: ${misc:Depends},
+         distro-info-data,
+         eject,
+         fonts-noto,
+         fonts-symbola
+Description: base data files for the Deepin desktop
+ This package provides the Deepin desktop version description, os-version
+ and related base data used by DDE components.

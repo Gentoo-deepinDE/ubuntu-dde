@@ -1,0 +1,16 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --buildsystem=cmake --builddirectory=debian/build
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DNCNN_VULKAN=OFF \
+		-DNCNN_SHARED_LIB=ON \
+		-DNCNN_BUILD_TOOLS=OFF \
+		-DNCNN_BUILD_EXAMPLES=OFF \
+		-DNCNN_BUILD_BENCHMARK=OFF \
+		-DNCNN_BUILD_TESTS=OFF \
+		-DNCNN_VERSION=20250503
+
+override_dh_auto_test:

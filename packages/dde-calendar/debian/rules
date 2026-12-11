@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/architecture.mk
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DSERVICE_INSTALL_DIR=/usr/lib/deepin-daemon \
+		-DAPP_VERSION=$(DEB_VERSION_UPSTREAM) \
+		-DVERSION=$(DEB_VERSION_UPSTREAM) \
+		-DLIB_INSTALL_DIR=/usr/lib/$(DEB_HOST_MULTIARCH) \
+		-DBUILD_TESTING=OFF

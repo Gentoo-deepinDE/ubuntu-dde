@@ -5,7 +5,7 @@ on Ubuntu 26.04 (resolute).
 
 - Upstream: https://github.com/linuxdeepin/dtkwidget
 - Version: 6.7.55
-- PPA: `ppa:up-inhalchu/ubuntu-deepinde`
+- APT: https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo
 
 Only the Qt 6 build is packaged (`-DDTK5=OFF`).  Translations are compiled
 into the library and also installed under

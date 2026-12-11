@@ -1,0 +1,49 @@
+Source: dde-qtplatform-plugins
+Section: libs
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               qt6-base-dev,
+               qt6-base-private-dev,
+               libdtkcommon-dev (>= 6.7.55),
+               libxcb-cursor-dev,
+               libxcb-xkb-dev,
+               libxcb-render-util0-dev,
+               libxcb-image0-dev,
+               libxcb-icccm4-dev,
+               libxcb-keysyms1-dev,
+               libegl-dev,
+               libmtdev-dev,
+               libxkbcommon-x11-dev,
+               libdbus-1-dev,
+               libudev-dev,
+               libxrender-dev,
+               libxi-dev,
+               libsm-dev,
+               libxcb-xinerama0-dev,
+               libfontconfig1-dev,
+               libglib2.0-dev,
+               libxcb-damage0-dev,
+               libxcb-composite0-dev,
+               libcairo2-dev,
+               libwayland-dev,
+               libxcb-xinput-dev,
+               libxcb-util0-dev,
+               libx11-xcb-dev,
+               libxcb-sync-dev,
+               libxcb-randr0-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/qt5platform-plugins
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: dde-qt6xcb-plugin
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Description: Qt 6 xcb platform plugin for the Deepin desktop
+ This package provides the dxcb Qt 6 platform plugin used by DDE for
+ client-side window decorations and Deepin-specific X11 integration.

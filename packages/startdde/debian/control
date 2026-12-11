@@ -1,0 +1,40 @@
+Source: startdde
+Section: x11
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               golang-go,
+               pkg-config,
+               jq,
+               gettext,
+               libglib2.0-dev,
+               libgtk-3-dev,
+               libgudev-1.0-dev,
+               libsecret-1-dev,
+               libx11-dev,
+               libxcursor-dev,
+               libxfixes-dev,
+               libxi-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/startdde
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: startdde
+Architecture: any
+Provides: x-session-manager
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         dde-api,
+         dde-daemon,
+         deepin-desktop-schemas,
+         dde-appearance,
+         gnome-keyring,
+         libpam-gnome-keyring,
+         procps,
+         xinput,
+         redshift
+Description: X11 session starter for the Deepin desktop
+ startdde starts the Deepin Desktop Environment X11 session and launches
+ the session daemons, settings and autostart applications.

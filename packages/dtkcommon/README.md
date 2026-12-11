@@ -1,11 +1,11 @@
 # dtkcommon
 
 Ubuntu packaging for the DTK common build helper data, used by the
-`ubuntu-dde` PPA on Ubuntu 26.04 (resolute).
+`ubuntu-dde` GitHub APT repository on Ubuntu 26.04 (resolute).
 
 - Upstream: https://github.com/linuxdeepin/dtkcommon
 - Version: 6.7.56
-- PPA: `ppa:up-inhalchu/ubuntu-deepinde`
+- APT: https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo
 
 This package is data-only: it installs the DTK preference JSON and the
 CMake package files (`Dtk`, `Dtk6`, `DtkBuildHelper`) used by the rest of

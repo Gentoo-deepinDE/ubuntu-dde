@@ -1,0 +1,70 @@
+Source: deepin-log-viewer
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               qt6-5compat-dev,
+               qt6-base-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools,
+               qt6-svg-dev,
+               libdtk6widget-dev (>= 6.7.55),
+               libdtk6gui-dev (>= 6.7.55),
+               libdtk6core-dev (>= 6.7.55),
+               libdtk6declarative-dev (>= 6.7.56),
+               libkf6codecs-dev,
+               libpolkit-qt6-1-dev,
+               libsystemd-dev,
+               libicu-dev,
+               libzip-dev,
+               libxerces-c-dev,
+               libboost-dev,
+               libminizip-dev,
+               rapidjson-dev,
+               libltdl-dev,
+               libgio-qt-dev (>= 0.0.16)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-log-viewer
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-log-viewer
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         coreutils,
+         util-linux,
+         procps,
+         apt,
+         dpkg,
+         systemd,
+         pciutils,
+         lshw,
+         dmidecode,
+         udisks2,
+         hwinfo
+Recommends: uos-reporter, deepin-event-log
+Description: system log viewer for the Deepin desktop
+ Deepin Log Viewer collects and displays system and application logs to
+ help troubleshoot problems.
+
+Package: liblogviewerplugin
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends}
+Conflicts: liblog-viewer-plugin
+Replaces: liblog-viewer-plugin
+Description: log viewer plugin library for the Deepin desktop
+ This package contains the shared plugin library used by Deepin Log Viewer.
+
+Package: liblogviewerplugin-dev
+Architecture: any
+Depends: liblogviewerplugin (= ${binary:Version}),
+         ${misc:Depends}
+Conflicts: liblog-viewer-plugin-dev
+Replaces: liblog-viewer-plugin-dev
+Description: development files for the Deepin log viewer plugin
+ This package contains the public headers and pkg-config file.

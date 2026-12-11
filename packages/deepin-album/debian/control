@@ -1,0 +1,52 @@
+Source: deepin-album
+Section: graphics
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               qt6-base-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools,
+               qt6-svg-dev,
+               qt6-declarative-dev,
+               libdtk6core-dev (>= 6.7.55),
+               libdtk6gui-dev (>= 6.7.55),
+               libdtk6widget-dev (>= 6.7.55),
+               libdtk6declarative-dev (>= 6.7.56),
+               libexif-dev,
+               libraw-dev,
+               libtiff-dev (>= 4.5),
+               libheif-dev,
+               zlib1g-dev,
+               libstartup-notification0-dev,
+               libudev-dev,
+               libfontconfig1-dev,
+               libglib2.0-dev,
+               libxrender-dev,
+               libdfm6-mount-dev (>= 6.6.13),
+               libavformat-dev,
+               libffmpegthumbnailer-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-album
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-album
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         qml6-module-qt-labs-settings,
+         qml6-module-qt-labs-folderlistmodel,
+         qml6-module-qtquick-dialogs,
+         qml6-module-qtquick-layouts,
+         qml6-module-qtquick-effects,
+         qml6-module-qtquick-window,
+         qml6-module-qt5compat-graphicaleffects,
+         libqt6sql6-sqlite,
+         qt6-image-formats-plugins
+Recommends: qt6-gtk-platformtheme, deepin-ocr, kimageformat6-plugins
+Description: photo album for the Deepin desktop
+ Deepin Album is a photo manager for browsing, organizing and editing
+ images on the DDE desktop.

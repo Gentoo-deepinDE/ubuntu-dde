@@ -1,0 +1,24 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/architecture.mk
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	make build VERSION=25 RELEASE= ARCH_BUILD=$(DEB_HOST_GNU_CPU)
+
+override_dh_auto_install:
+	install -Dm644 files/i18n_dependent.json debian/deepin-desktop-base/usr/share/i18n/i18n_dependent.json
+	install -Dm644 files/language_info.json debian/deepin-desktop-base/usr/share/i18n/language_info.json
+	install -Dm644 files/desktop-version debian/deepin-desktop-base/usr/lib/deepin/desktop-version
+	install -Dm644 files/os-version debian/deepin-desktop-base/etc/os-version
+	install -Dm644 files/appstore.json debian/deepin-desktop-base/etc/appstore.json
+	install -Dm644 files/deepin-logo.png debian/deepin-desktop-base/usr/share/plymouth/deepin-logo.png
+	install -Dm644 files/systemd.conf debian/deepin-desktop-base/etc/systemd/system.conf.d/deepin-base.conf
+	install -Dm644 files/logind.conf debian/deepin-desktop-base/etc/systemd/logind.conf.d/deepin-base.conf
+	install -Dm644 files/Deepin.info debian/deepin-desktop-base/usr/share/python-apt/templates/Deepin.info
+	install -Dm644 files/Deepin.mirrors debian/deepin-desktop-base/usr/share/python-apt/templates/Deepin.mirrors
+
+override_dh_auto_clean:
+	make clean
