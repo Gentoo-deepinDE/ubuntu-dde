@@ -2,6 +2,10 @@
 
 include /usr/share/dpkg/architecture.mk
 
+# Ubuntu enables LTO by default; Qt 6.10 inline meta-type symbols are not
+# LTO/PIC safe here, so build this library without LTO.
+export DEB_BUILD_MAINT_OPTIONS = optimize=-lto
+
 %:
 	dh $@ --builddirectory=debian/build
 
@@ -14,4 +18,4 @@ override_dh_auto_configure:
 		-DQT_VERSION=6
 
 override_dh_install:
-	dh_install --builddirectory=debian/build --exclude=usr/lib/uos-ai-assistant/functions
+	dh_install --exclude=usr/lib/uos-ai-assistant/functions
