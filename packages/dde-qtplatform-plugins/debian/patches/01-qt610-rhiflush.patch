@@ -1,0 +1,12 @@
+--- a/xcb/libqt6xcbqpa-dev/6.8.0/qxcbbackingstore.h
++++ b/xcb/libqt6xcbqpa-dev/6.8.0/qxcbbackingstore.h
+@@ -28,7 +28,8 @@
+                          const QRegion &region,
+                          const QPoint &offset,
+                          QPlatformTextureList *textures,
+-                         bool translucentBackground) override;
++                         bool translucentBackground,
++                         qreal sourceTransformFactor = 0) override;
+     QImage toImage() const override;
+ 
+     QPlatformGraphicsBuffer *graphicsBuffer() const override;

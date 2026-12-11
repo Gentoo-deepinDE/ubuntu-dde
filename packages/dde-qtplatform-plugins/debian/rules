@@ -8,3 +8,6 @@ override_dh_auto_configure:
 		-DDTK5=OFF \
 		-DBUILD_TESTING=OFF \
 		-DQT_XCB_PRIVATE_HEADERS=$(CURDIR)/xcb/libqt6xcbqpa-dev/6.8.0
+
+override_dh_shlibdeps:
+	dh_shlibdeps --dpkg-shlibdeps-params=--ignore-missing-info
