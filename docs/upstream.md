@@ -93,7 +93,7 @@ For each package, in dependency order:
 3. **Refresh patches.** Rebase the Debian patch series against the new source
    or switch to the merged snapshot. Drop patches that are already upstream.
 4. **Update `debian/control`.** Keep DTK version floors
-   (`libdtk6*-dev (>= 6.7.55)`) so Ubuntu's DTK 6.0.50 is never selected.
+   (`libdtk6*-dev (>= 6.7.56)`) so Ubuntu's DTK 6.0.50 is never selected.
    Keep dependency names aligned with the Ubuntu archive and with packages
    already published in this repository.
 5. **Build binary packages locally** on Ubuntu 26.04:
@@ -195,7 +195,7 @@ Before publishing a package:
 
 - [ ] Version matches `dde-overlay`.
 - [ ] All Build-Depends are available in Ubuntu 26.04 or in this repository.
-- [ ] DTK version floors are present (`>= 6.7.55` for DTK 6 packages).
+- [ ] DTK version floors are present (`>= 6.7.56` for DTK 6 packages).
 - [ ] `dpkg-buildpackage -b -us -uc` succeeds on Ubuntu 26.04.
 - [ ] `dpkg -i`/`apt install` succeeds in a clean environment.
 - [ ] Desktop file, icon, D-Bus service and systemd unit paths are correct
