@@ -1,3 +1,9 @@
+dde-network-core (6.3.0-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.3.0 (Fedora DDE 6.3.0-1).
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 13 Dec 2026 03:00:00 +0800
+
 dde-network-core (6.2.2-0ubuntu3) resolute; urgency=medium
 
   * Build with libnm so the NetworkManager backend (and the Wi-Fi device

@@ -25,3 +25,5 @@ usr/share/dde-dock/icons/dcc-setting/dcc-notification.dci
 usr/share/dde-dock/icons/dcc-setting/dcc-onboard.dci
 usr/share/dde-dock/icons/dcc-setting/dcc-shutdown.dci
 etc/dde-dock/indicator/
+usr/share/dde-dock/translations
+usr/lib/dde-dock/plugins/libdeepin-mail.so
