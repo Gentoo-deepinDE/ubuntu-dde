@@ -47,8 +47,9 @@ Depends: ${misc:Depends},
          deepin-wallpapers,
          xdg-desktop-portal-dde,
          libdframeworkdbus2,
-         liblightdm-qt6-3-0
-Recommends: kwin-x11, lightdm, deepin-kwin
+         liblightdm-qt6-3-0,
+         deepin-kwin
+Recommends: lightdm
 Description: Deepin Desktop Environment for Ubuntu
  This metapackage installs the DDE 6.3 desktop session, shell, control
  center, file manager, network plugins, themes and portal backend.

@@ -1,3 +1,9 @@
+deepin-compressor (6.5.41-0ubuntu2) resolute; urgency=medium
+
+  * Drop the DTK5 deepin-shortcut-viewer dependency.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 14:10:00 +0800
+
 deepin-compressor (6.5.41-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for Ubuntu 26.04.

@@ -1,6 +1,13 @@
+dde-tray-loader (6.2.2-0ubuntu4) resolute; urgency=medium
+
+  * Bound the start limit so an early crash loop cannot disable the tray,
+    and show the clock on one line on horizontal docks.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 14:40:00 +0800
+
 dde-tray-loader (6.2.2-0ubuntu3) resolute; urgency=medium
 
-  * Require DTK 6.7.x instead of Ubuntu's older DTK 6.0.x.
+  * Require DTK 6.7.x from this PPA instead of Ubuntu's older DTK 6.0.x.
 
  -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 14:10:00 +0800
 
@@ -13,6 +20,6 @@ dde-tray-loader (6.2.2-0ubuntu2) resolute; urgency=medium
 
 dde-tray-loader (6.2.2-0ubuntu1) resolute; urgency=medium
 
-  * Initial Ubuntu packaging for Ubuntu 26.04.
+  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
 
  -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 03:35:00 +0800

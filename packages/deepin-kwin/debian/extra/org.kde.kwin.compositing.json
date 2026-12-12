@@ -1,0 +1,45 @@
+{
+    "magic": "dsg.config.meta",
+    "version": "1.0",
+    "contents": {
+        "user_type": {
+            "value": 1,
+            "serial": 0,
+            "flags": [],
+            "name": "Compositor effect type",
+            "name[zh_CN]": "合成器效果类型",
+            "description": "0=Auto, 1=OpenGL, 2=OpenGL no motion, 3=OpenGL no scissor, 4=XRender, 5=None.",
+            "description[zh_CN]": "0=自动，1=OpenGL，2=OpenGL 无动效，3=OpenGL 无裁剪，4=XRender，5=无合成。",
+            "permissions": "readwrite",
+            "visibility": "public"
+        },
+        "user_type_range": {
+            "value": [
+                1,
+                2,
+                3,
+                4,
+                5
+            ],
+            "serial": 0,
+            "flags": [],
+            "name": "Supported compositor types",
+            "name[zh_CN]": "支持的合成器类型",
+            "description": "List of effect type values accepted by this KWin build.",
+            "description[zh_CN]": "此 KWin 构建可接受的效果类型列表。",
+            "permissions": "read",
+            "visibility": "private"
+        },
+        "supportDmabufExt": {
+            "value": false,
+            "serial": 0,
+            "flags": [],
+            "name": "Support dma-buf extension",
+            "name[zh_CN]": "支持 dma-buf 扩展",
+            "description": "Whether the compositor advertises dma-buf support.",
+            "description[zh_CN]": "合成器是否声明支持 dma-buf。",
+            "permissions": "read",
+            "visibility": "private"
+        }
+    }
+}

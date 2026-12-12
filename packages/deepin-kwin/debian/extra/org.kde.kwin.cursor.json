@@ -1,0 +1,28 @@
+{
+    "magic": "dsg.config.meta",
+    "version": "1.0",
+    "contents": {
+        "perferredOutput": {
+            "value": "",
+            "serial": 0,
+            "flags": [],
+            "name": "Preferred cursor output",
+            "name[zh_CN]": "首选光标输出",
+            "description": "Output name used for the hardware cursor.",
+            "description[zh_CN]": "用于硬件光标输出的名称。",
+            "permissions": "readwrite",
+            "visibility": "public"
+        },
+        "edgeSoftCursor": {
+            "value": false,
+            "serial": 0,
+            "flags": [],
+            "name": "Soft cursor at screen edges",
+            "name[zh_CN]": "屏幕边缘软光标",
+            "description": "Use a software cursor near screen edges.",
+            "description[zh_CN]": "在屏幕边缘使用软件光标。",
+            "permissions": "readwrite",
+            "visibility": "public"
+        }
+    }
+}

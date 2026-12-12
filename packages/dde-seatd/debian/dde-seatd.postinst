@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+
+# dde-seatd runs as the dedicated greeter account used by ddm.
+if ! getent group dde >/dev/null; then
+    addgroup --system dde
+fi
+if ! getent passwd dde >/dev/null; then
+    adduser --system --ingroup dde --home /var/lib/ddm --no-create-home \
+        --shell /usr/sbin/nologin dde
+fi
+install -d -o dde -g dde -m 0755 /var/lib/ddm
+
+#DEBHELPER#
+
+exit 0

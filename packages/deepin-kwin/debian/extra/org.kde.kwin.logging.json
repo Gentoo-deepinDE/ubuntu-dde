@@ -1,0 +1,17 @@
+{
+    "magic": "dsg.config.meta",
+    "version": "1.0",
+    "contents": {
+        "log_rules": {
+            "value": "",
+            "serial": 0,
+            "flags": [],
+            "name": "Logging rules",
+            "name[zh_CN]": "日志规则",
+            "description": "Qt logging filter rules applied at runtime.",
+            "description[zh_CN]": "运行时应用的 Qt 日志过滤规则。",
+            "permissions": "readwrite",
+            "visibility": "private"
+        }
+    }
+}

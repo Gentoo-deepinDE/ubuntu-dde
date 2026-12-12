@@ -1,0 +1,28 @@
+{
+    "magic": "dsg.config.meta",
+    "version": "1.0",
+    "contents": {
+        "titlebarHeight": {
+            "value": 40,
+            "serial": 0,
+            "flags": [],
+            "name": "Titlebar height",
+            "name[zh_CN]": "标题栏高度",
+            "description": "Height of the Deepin Chameleon titlebar in pixels (24-50).",
+            "description[zh_CN]": "Deepin Chameleon 标题栏高度（24-50 像素）。",
+            "permissions": "readwrite",
+            "visibility": "public"
+        },
+        "defaultTitlebarHeight": {
+            "value": 40,
+            "serial": 0,
+            "flags": [],
+            "name": "Default titlebar height",
+            "name[zh_CN]": "默认标题栏高度",
+            "description": "Fallback titlebar height used when titlebarHeight is invalid.",
+            "description[zh_CN]": "标题栏高度无效时使用的默认高度。",
+            "permissions": "readwrite",
+            "visibility": "public"
+        }
+    }
+}

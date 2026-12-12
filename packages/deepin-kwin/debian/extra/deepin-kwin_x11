@@ -1,0 +1,14 @@
+#!/bin/sh
+# Deepin KWin 5.27 on this hybrid Intel/NVIDIA machine works with Mesa's
+# OpenGL (GLX). KWin only accepts "O2"/"O2ES" when asked to force OpenGL;
+# a bare "O" is treated as "OpenGL disabled" inside attemptOpenGLCompositing.
+compose=${DEEPIN_KWIN_COMPOSE:-O2}
+export KWIN_COMPOSE="$compose"
+
+if command -v kwriteconfig6 >/dev/null 2>&1; then
+    # Clear a stale OpenGL failure timestamp so KWin does not refuse to
+    # composite for a minute after a previous crash.
+    kwriteconfig6 --file kwinrc --group Compositing --key LastFailureTimestamp 0
+fi
+
+exec /usr/bin/kwin_x11 "$@"

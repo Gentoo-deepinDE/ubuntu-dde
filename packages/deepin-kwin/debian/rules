@@ -1,0 +1,26 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = optimize=-lto
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DKWIN_BUILD_XRENDER_COMPOSITING=ON \
+		-DKWIN_BUILD_KCMS=OFF \
+		-DBUILD_TESTING=OFF \
+		"-DCMAKE_CXX_FLAGS=-include cstdint"
+
+override_dh_auto_install:
+	dh_auto_install --builddirectory=debian/build
+	install -Dm755 debian/extra/deepin-kwin_x11 debian/deepin-kwin/usr/bin/deepin-kwin_x11
+	install -d debian/deepin-kwin/etc/xdg
+	install -m644 debian/extra/kwinrc debian/deepin-kwin/etc/xdg/kwinrc
+	install -d debian/deepin-kwin/usr/share/dsg/configs/org.kde.kwin
+	install -d debian/deepin-kwin/usr/share/dsg/configs/org.kde.kwin.decoration
+	install -m644 debian/extra/org.kde.kwin.compositing.json debian/deepin-kwin/usr/share/dsg/configs/org.kde.kwin/
+	install -m644 debian/extra/org.kde.kwin.cursor.json debian/deepin-kwin/usr/share/dsg/configs/org.kde.kwin/
+	install -m644 debian/extra/org.kde.kwin.logging.json debian/deepin-kwin/usr/share/dsg/configs/org.kde.kwin/
+	install -m644 debian/extra/org.kde.kwin.decoration.titlebar.json debian/deepin-kwin/usr/share/dsg/configs/org.kde.kwin.decoration/

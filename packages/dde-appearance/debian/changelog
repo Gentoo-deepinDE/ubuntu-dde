@@ -1,3 +1,9 @@
+dde-appearance (6.3.0-0ubuntu4) resolute; urgency=medium
+
+  * Do not ship the XSettings dconfig file twice; dde-services owns it.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 14:10:00 +0800
+
 dde-appearance (6.3.0-0ubuntu3) resolute; urgency=medium
 
   * Require DTK 6.7.x instead of Ubuntu's older DTK 6.0.x.

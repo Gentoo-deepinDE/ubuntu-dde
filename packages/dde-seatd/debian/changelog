@@ -1,3 +1,9 @@
+dde-seatd (0.9.3-4) resolute; urgency=medium
+
+  * Create the dde system account, required by the seat daemon and ddm.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 14:55:00 +0800
+
 dde-seatd (0.9.3-3) unstable; urgency=medium
 
   * fix(control): fix grouped VT leak on destroy request

@@ -1,0 +1,9 @@
+[Compositing]
+Backend=OpenGL
+
+[org.kde.kdecoration2]
+library=com.deepin.chameleon
+theme=__aurorae__svg__deepin
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+BorderSize=Normal
