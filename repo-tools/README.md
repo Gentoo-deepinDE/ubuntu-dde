@@ -20,7 +20,7 @@ Signed-By: /usr/share/keyrings/ubuntu-deepinde.gpg
 EOF
 
 sudo apt update
-sudo apt install deepin-desktop-full
+sudo apt install ubuntudde-desktop
 ```
 
 The source uses the GitHub Release `repo` tag. Every publish replaces the

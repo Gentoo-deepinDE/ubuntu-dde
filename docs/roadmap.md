@@ -62,10 +62,13 @@ with `-DWAYLIB_VULKAN_RENDERER=OFF`.
 
 ## Metapackage (last)
 
-`deepin-desktop-full` is a source-only metapackage. Its `Depends` must
-mirror the runtime packages of the overlay meta
-(`dde-base/deepin-desktop-full`) using the Ubuntu binary package names
-produced here. Do not publish it until all of its dependencies are available.
+The source-only metapackage builds the user-facing `ubuntudde-desktop`
+package, following the `ubuntu-desktop` / `kubuntu-desktop` naming
+convention. Its `Depends` must mirror the runtime packages of the overlay
+meta (`dde-base/deepin-desktop-full`) using the Ubuntu binary package names
+produced here. The old Ubuntu name `deepin-desktop-full` is gone; the
+package declares `Conflicts`/`Replaces` to remove it on upgrade. Do not
+publish it until all of its dependencies are available.
 
 ## Source snapshots
 

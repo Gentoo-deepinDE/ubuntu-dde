@@ -154,7 +154,7 @@ mappings are:
 | `deepin-pdfium` | `deepin-pdfium` | `libdeepin-pdfium`, dev package |
 | `mpris-qt6` | `qt6mpris` | `libmpris-qt6`, `libmpris-qt6-dev` |
 | `startdde` | `startdde` | X11 session starter |
-| `deepin-desktop-full` | `deepin-desktop-full` | metapackage |
+| `deepin-desktop-full` | `ubuntudde-desktop` | metapackage |
 
 Applications follow the same version as the overlay (`deepin-terminal`,
 `deepin-movie-reborn`, `deepin-album`, `deepin-image-viewer`,
@@ -200,7 +200,7 @@ Before publishing a package:
 - [ ] `dpkg -i`/`apt install` succeeds in a clean environment.
 - [ ] Desktop file, icon, D-Bus service and systemd unit paths are correct
       for Debian.
-- [ ] The package is added to `deepin-desktop-full` only after it is
+- [ ] The package is added to `ubuntudde-desktop` only after it is
       published.
 - [ ] Public signing key and `InRelease` verify with `gpg --verify`.
 

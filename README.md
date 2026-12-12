@@ -36,7 +36,7 @@ Signed-By: /usr/share/keyrings/ubuntu-deepinde.gpg
 EOF
 
 sudo apt update
-sudo apt install deepin-desktop-full
+sudo apt install ubuntudde-desktop
 ```
 
 The repository is flat (`Suites: ./`) and is signed by the dedicated key
