@@ -1,3 +1,26 @@
+dde-file-manager (6.6.13-0ubuntu3) resolute; urgency=medium
+
+  * dfm-framework: give EventConverter a single out-of-line convertFunc
+    definition.  The previous inline variable produced one copy per plugin
+    shared object, so slots and hooks registered by one plugin were
+    "invalid" for every other plugin.  The desktop canvas could not query
+    ddplugin-core for its screens and therefore created no surface: no
+    desktop icons and no desktop context menu.  This is the same fix the
+    Gentoo overlay carries as 0001-dpf-centralize-event-converter.patch.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 13 Dec 2026 00:40:00 +0800
+
+dde-file-manager (6.6.13-0ubuntu2) resolute; urgency=medium
+
+  * ddplugin-core: wait for valid screens and rebuild the desktop when a
+    screen becomes usable after the compositor/XRandR settles.  The desktop
+    plugin starts together with the window manager, so Qt can report an
+    empty screen list or screens with an empty name and 0x0 geometry.  The
+    old code cached that state and never created a canvas surface, leaving
+    the desktop without icons and without its context menu.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 23:30:00 +0800
+
 dde-file-manager (6.6.13-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for Ubuntu 26.04.
