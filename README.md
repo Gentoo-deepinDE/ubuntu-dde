@@ -8,6 +8,11 @@ repository's GitHub Release assets. The old Launchpad PPA is no longer used;
 Launchpad's build queue was too slow for this dependency chain. The source
 packages are still ordinary Debian source packages under `packages/`.
 
+This repository is one half of a two-target project: the same DDE 6.3
+sources are packaged for the author's Gentoo system through
+`dde-overlay`, and for Ubuntu 26.04 through this repository. It is not an
+attempt to mirror or replace the upstream Deepin project pages.
+
 This repository does not contain the desktop source code. It contains the
 `debian/` packaging, Ubuntu-specific adjustments and the scripts needed to
 build and publish binary packages. When a package needs vendored Go modules
