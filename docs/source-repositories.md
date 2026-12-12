@@ -22,11 +22,20 @@ over.
 | dde-appearance | https://github.com/Gentoo-deepinDE/dde-appearance | `6.3.0` | GTK/Wayland and DTK theme patches merged |
 | dde-shell | https://github.com/Gentoo-deepinDE/dde-shell | `6.3.0` | three-island dock, notification, tray and Qt 6.10 fixes merged |
 | dde-control-center | https://github.com/Gentoo-deepinDE/dde-control-center | `6.3.0` | Wobbly, fourth dock mode, Treeland and Qt 6.10 fixes merged |
+| dtkcore | https://github.com/Gentoo-deepinDE/dtkcore | `6.7.56` | DTK core, neutral snapshot |
+| dtkgui | https://github.com/Gentoo-deepinDE/dtkgui | `6.7.56` | DTK GUI, neutral snapshot |
+| dtkwidget | https://github.com/Gentoo-deepinDE/dtkwidget | `6.7.56` | DTK widget, neutral snapshot |
+| deepin-service-manager | https://github.com/Gentoo-deepinDE/deepin-service-manager | `6.3.0` | neutral snapshot |
+| dde-application-manager | https://github.com/Gentoo-deepinDE/dde-application-manager | `6.3.0` | neutral snapshot |
+| dde-session | https://github.com/Gentoo-deepinDE/dde-session | `6.3.0` | neutral snapshot |
+| dde-network-core | https://github.com/Gentoo-deepinDE/dde-network-core | `6.3.0` | neutral snapshot with the upstream stock-NM compat layer |
+| dde-tray-loader | https://github.com/Gentoo-deepinDE/dde-tray-loader | `6.3.0` | clock, start-limit, system-monitor and translucency patches merged |
+| dde-file-manager | https://github.com/Gentoo-deepinDE/dde-file-manager | `6.6.13` | event-converter, valid-screen retry and property-dialog fix merged |
 
-Packages without a downstream patch series (dtkcommon, dtklog, dtkcore,
-dtkgui, dtkdeclarative, dtkwidget, treeland-protocols, wlr-protocols,
-dde-launchpad) use the upstream release tarball directly and do not need a
-source mirror.
+Packages without a downstream patch series may use the upstream release
+tarball directly; the table lists the shared mirrors kept for the two-target
+build.  The DTK mirrors were added for the 2026-12-13 Fedora sync so both
+targets consume the same source.
 
 ## Updating a snapshot
 
