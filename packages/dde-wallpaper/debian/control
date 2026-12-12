@@ -1,0 +1,22 @@
+Source: dde-wallpaper
+Section: x11
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               gcc,
+               libx11-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: dde-wallpaper
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         feh,
+         x11-xserver-utils
+Description: minimal X11 wallpaper and desktop background for DDE
+ Sets the root wallpaper and keeps a DESKTOP-type window showing it, so the
+ wallpaper stays visible under KWin's compositor.

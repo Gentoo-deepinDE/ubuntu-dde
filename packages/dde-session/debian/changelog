@@ -1,3 +1,17 @@
+dde-session (6.2.2-0ubuntu6) resolute; urgency=medium
+
+  * Re-enable the DTK dxcb platform: the plugin was rebuilt against the
+    Qt 6.10 private headers and no longer crashes.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 18:45:00 +0800
+
+dde-session (6.2.2-0ubuntu5) resolute; urgency=medium
+
+  * Use the plain xcb Qt platform on X11: the DTK dxcb plugin crashes
+    dde-shell on Qt 6.10, leaving the desktop without a dock.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 17:20:00 +0800
+
 dde-session (6.2.2-0ubuntu4) resolute; urgency=medium
 
   * Require DTK 6.7.x instead of Ubuntu's older DTK 6.0.x.

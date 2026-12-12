@@ -1,3 +1,10 @@
+dde-qtplatform-plugins (6.7.55-0ubuntu4) resolute; urgency=medium
+
+  * Do not ship the DTK dxcb Qt platform plugin: it segfaults on Qt 6.10
+    and takes dde-shell and most DDE services with it.  Qt falls back to xcb.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 17:35:00 +0800
+
 dde-qtplatform-plugins (6.7.55-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for Ubuntu 26.04.

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Set the root wallpaper, then keep a DESKTOP window showing it.  KWin's
+# compositor draws black over the root window, so dde-desktop normally owns
+# this window; until dde-file-manager/dde-desktop is packaged this small
+# helper keeps the wallpaper visible.
+
+found=
+for img in \
+    /usr/share/wallpapers/deepin/deepin-theme-3.jpg \
+    /usr/share/wallpapers/deepin/*.jpg \
+    /usr/share/wallpapers/Next/contents/images/5120x2880.png \
+    /usr/share/wallpapers/Next/contents/images/2560x1600.png \
+    /usr/share/backgrounds/default.png \
+    /usr/share/backgrounds/default.jpg
+do
+    if [ -f "$img" ]; then
+        feh --bg-fill "$img" >/dev/null 2>&1 && found=1 && break
+    fi
+done
+
+if [ -z "$found" ]; then
+    xsetroot -solid '#1b1b1f' || true
+fi
+
+exec /usr/bin/dde-desktop-bg

@@ -1,0 +1,7 @@
+dde-wallpaper (1.0.0-0ubuntu1) resolute; urgency=medium
+
+  * Minimal X11 wallpaper and desktop background helper, matching the
+    Gentoo overlay: KWin's compositor draws black over the root window
+    until DDE's own desktop background owns a DESKTOP window.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 19:20:00 +0800

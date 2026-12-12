@@ -1,3 +1,10 @@
+dde-network-core (6.2.2-0ubuntu3) resolute; urgency=medium
+
+  * Build with libnm so the NetworkManager backend (and the Wi-Fi device
+    list) is available.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 19:40:00 +0800
+
 dde-network-core (6.2.2-0ubuntu2) resolute; urgency=medium
 
   * Require DTK 6.7.x instead of Ubuntu's older DTK 6.0.x.

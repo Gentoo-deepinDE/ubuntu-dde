@@ -1,0 +1,17 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o dde-desktop-bg data/dde-desktop-bg.c -lX11
+
+override_dh_auto_install:
+	install -Dm755 dde-desktop-bg debian/dde-wallpaper/usr/bin/dde-desktop-bg
+	install -Dm755 data/dde-wallpaper debian/dde-wallpaper/usr/bin/dde-wallpaper
+	install -Dm644 data/dde-wallpaper.service debian/dde-wallpaper/usr/lib/systemd/user/dde-wallpaper.service
+	install -d debian/dde-wallpaper/usr/lib/systemd/user/dde-session-initialized.target.wants
+	ln -sf ../dde-wallpaper.service debian/dde-wallpaper/usr/lib/systemd/user/dde-session-initialized.target.wants/dde-wallpaper.service
+
+override_dh_auto_configure:
+override_dh_auto_test:

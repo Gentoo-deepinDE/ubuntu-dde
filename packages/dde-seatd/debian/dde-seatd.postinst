@@ -10,6 +10,9 @@ if ! getent passwd dde >/dev/null; then
         --shell /usr/sbin/nologin dde
 fi
 install -d -o dde -g dde -m 0755 /var/lib/ddm
+# Treeland needs the render node for hardware EGL/Vulkan.
+adduser dde video >/dev/null 2>&1 || true
+adduser dde render >/dev/null 2>&1 || true
 
 #DEBHELPER#
 
