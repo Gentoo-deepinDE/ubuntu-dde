@@ -1,6 +1,6 @@
 startdde (6.1.6-0ubuntu1) resolute; urgency=medium
 
-  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Initial Ubuntu packaging for Ubuntu 26.04.
   * Vendored Go modules for offline builds.
 
  -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 23:30:00 +0800

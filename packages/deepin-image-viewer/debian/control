@@ -1,0 +1,38 @@
+Source: deepin-image-viewer
+Section: graphics
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               qt6-base-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools,
+               qt6-svg-dev,
+               qt6-declarative-dev,
+               libdtk6core-dev (>= 6.7.55),
+               libdtk6gui-dev (>= 6.7.55),
+               libdtk6widget-dev (>= 6.7.55),
+               libdtk6declarative-dev (>= 6.7.56),
+               libdeepin-ocr-plugin-manager-dev,
+               libraw-dev,
+               libexif-dev,
+               libtiff-dev,
+               libheif-dev,
+               zlib1g-dev,
+               libncnn-dev,
+               libopencv-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-image-viewer
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         libdeepin-ocr-plugin-manager
+Description: image viewer for the Deepin desktop
+ Deepin image viewer with LUT filters, RAW/HEIF support and OCR plugin
+ integration.

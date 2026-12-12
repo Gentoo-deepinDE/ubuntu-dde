@@ -1,0 +1,6 @@
+deepin-screen-recorder (6.7.4-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for the DDE 6.3 stack.  Uses the packaged
+    dde-tray-loader, DTK 6.7 from this repository and system OpenCV.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 03:40:00 +0800

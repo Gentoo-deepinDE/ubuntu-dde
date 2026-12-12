@@ -1,5 +1,5 @@
-ncnn (20250503-0ubuntu1) resolute; urgency=medium
+ncnn (20250503-0ubuntu2) resolute; urgency=medium
 
-  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Build the Vulkan backend, required by deepin-ocr-plugin-manager.
 
  -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 12 Dec 2026 01:35:00 +0800

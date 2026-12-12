@@ -1,6 +1,6 @@
 dde-services (6.2.2-0ubuntu1) resolute; urgency=medium
 
-  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Initial Ubuntu packaging for Ubuntu 26.04.
   * Use the Fedora DDE GlobalShortcuts fix branch.
 
  -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 15:40:00 +0800

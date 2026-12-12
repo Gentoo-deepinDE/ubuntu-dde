@@ -3,7 +3,9 @@ Section: libs
 Priority: optional
 Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
 Build-Depends: debhelper-compat (= 13),
-               cmake
+               cmake,
+               libvulkan-dev,
+               glslang-dev
 Standards-Version: 4.7.0
 Rules-Requires-Root: no
 Homepage: https://github.com/Tencent/ncnn

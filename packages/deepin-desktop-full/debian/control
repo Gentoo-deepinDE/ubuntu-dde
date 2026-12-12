@@ -20,6 +20,8 @@ Depends: ${misc:Depends},
          dde-seatd,
          deepin-movie,
          deepin-album,
+         deepin-image-viewer,
+         deepin-screen-recorder,
          deepin-calculator,
          deepin-log-viewer,
          deepin-boot-maker,
@@ -37,4 +39,4 @@ Depends: ${misc:Depends},
 Description: complete Deepin Desktop Environment for Ubuntu
  This metapackage extends deepin-desktop with the lock screen, power mode
  helper, the Wayland/Treeland session and the Deepin applications that are
- available as packages in this PPA or the Ubuntu archive.
+ available as packages in this repository or the Ubuntu archive.

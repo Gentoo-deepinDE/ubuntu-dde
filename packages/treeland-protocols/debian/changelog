@@ -1,5 +1,5 @@
 treeland-protocols (0.9.1-0ubuntu1) resolute; urgency=medium
 
-  * Initial Ubuntu packaging for the ubuntu-dde PPA.
+  * Initial Ubuntu packaging for Ubuntu 26.04.
 
  -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 01:40:00 +0800

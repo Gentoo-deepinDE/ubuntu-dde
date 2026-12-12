@@ -1,5 +1,5 @@
 deepin-compressor (6.5.41-0ubuntu1) resolute; urgency=medium
 
-  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Initial Ubuntu packaging for Ubuntu 26.04.
 
  -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 19:25:00 +0800

@@ -1,12 +1,12 @@
 dde-control-center (6.3.0-0ubuntu2) resolute; urgency=medium
 
-  * Require DTK 6.7.x from this PPA instead of Ubuntu's older DTK 6.0.x.
+  * Require DTK 6.7.x instead of Ubuntu's older DTK 6.0.x.
 
  -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 14:10:00 +0800
 
 dde-control-center (6.3.0-0ubuntu1) resolute; urgency=medium
 
-  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Initial Ubuntu packaging for Ubuntu 26.04.
   * Include Wobbly windows and the fourth (three-island) dock mode.
 
  -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 05:00:00 +0800

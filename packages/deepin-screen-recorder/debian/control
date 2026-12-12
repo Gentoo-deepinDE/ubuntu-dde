@@ -1,0 +1,60 @@
+Source: deepin-screen-recorder
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               qt6-base-dev,
+               qt6-base-dev-tools,
+               qt6-base-private-dev,
+               qt6-l10n-tools,
+               qt6-svg-dev,
+               qt6-tools-dev,
+               qt6-tools-dev-tools,
+               qt6-multimedia-dev,
+               qt6-wayland-dev,
+               qt6-wayland-private-dev,
+               libdtk6core-dev (>= 6.7.55),
+               libdtk6gui-dev (>= 6.7.55),
+               libdtk6widget-dev (>= 6.7.55),
+               dde-tray-loader-dev,
+               deepin-desktop-base,
+               libopencv-dev,
+               libgstreamer1.0-dev,
+               libgstreamer-plugins-base1.0-dev,
+               libavcodec-dev,
+               libavdevice-dev,
+               libavfilter-dev,
+               libavformat-dev,
+               libavutil-dev,
+               libswscale-dev,
+               libxcb-util0-dev,
+               libxtst-dev,
+               libxcursor-dev,
+               libxfixes-dev,
+               libxss-dev,
+               libgbm-dev,
+               libepoxy-dev,
+               libxrandr-dev,
+               libxinerama-dev,
+               libusb-1.0-0-dev,
+               libudev-dev,
+               libproc2-dev,
+               libv4l-dev,
+               libdrm-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-screen-recorder
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         dde-tray-loader,
+         gstreamer1.0-plugins-good
+Description: screen recorder for the Deepin desktop
+ Deepin screen recorder with screenshot, recording, pin-screenshots and
+ OCR-scroll support.

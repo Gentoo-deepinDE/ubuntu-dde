@@ -1,6 +1,6 @@
 librofd-ffi (0.4.0-0ubuntu1) resolute; urgency=medium
 
-  * Initial Ubuntu packaging for the ubuntu-deepinde PPA.
+  * Initial Ubuntu packaging for Ubuntu 26.04.
   * Vendored Rust crates for offline builds.
 
  -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 11 Dec 2026 21:30:00 +0800

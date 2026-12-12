@@ -55,5 +55,5 @@ Description: Go bindings and helpers for the DDE daemon -- development files
  Deepin desktop.
  .
  This package contains the C++ event logger header, the DDEAPI CMake
- package and the Go sources.  Go consumers in this PPA build with a
+ package and the Go sources.  Go consumers in this repository build with a
  vendored module tree, so no external golang-*-dev packages are required.
