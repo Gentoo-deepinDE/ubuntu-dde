@@ -1,3 +1,12 @@
+dde-default-settings (1.0.1) resolute; urgency=medium
+
+  * Register dde-file-manager.desktop as the x-scheme-handler/trash
+    handler.  xdg-utils does not recognise XDG_CURRENT_DESKTOP=DDE, so
+    the desktop trash icon's "xdg-open trash:///" call fell through to
+    the browser fallback and nothing opened.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 13 Dec 2026 08:25:00 +0800
+
 dde-default-settings (1.0.0) resolute; urgency=medium
 
   * Initial Ubuntu packaging for Ubuntu 26.04.

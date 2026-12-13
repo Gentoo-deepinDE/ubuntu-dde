@@ -73,6 +73,8 @@ Architecture: any
 Depends:
  ${shlibs:Depends},
  ${misc:Depends},
+ gvfs,
+ gvfs-fuse,
 Description: File manager front end
  File manager front-end of Deepin OS
 

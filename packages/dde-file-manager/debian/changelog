@@ -1,3 +1,12 @@
+dde-file-manager (6.6.13-0ubuntu5) resolute; urgency=medium
+
+  * Depend on gvfs and gvfs-fuse.  The trashcore plugin probes
+    "gio info trash:///" on startup; without the gvfs trash backend the
+    probe never succeeds and the trash view stays unavailable.
+    Fedora's 6.6.13 spec requires gvfs and gvfs-fuse as well.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 13 Dec 2026 05:58:00 +0800
+
 dde-file-manager (6.6.13-0ubuntu4) resolute; urgency=medium
 
   * Install dde-property-dialog as an executable (Fedora 6.6.13-3).

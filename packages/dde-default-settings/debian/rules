@@ -6,5 +6,7 @@
 override_dh_auto_install:
 	install -Dm644 data/90-deepin-defaults.gschema.override \
 		debian/dde-default-settings/usr/share/glib-2.0/schemas/90-deepin-defaults.gschema.override
+	install -Dm644 data/mimeapps.list \
+		debian/dde-default-settings/etc/xdg/mimeapps.list
 	install -d debian/dde-default-settings/usr/share/dsg/configs
 	cp -a data/overrides/. debian/dde-default-settings/usr/share/dsg/configs/

@@ -15,6 +15,7 @@ Conflicts: deepin-desktop-full
 Replaces: deepin-desktop-full
 Depends: ${misc:Depends},
          deepin-desktop,
+         gvfs,
          deepin-screensaver,
          deepin-power-control,
          ddm,
