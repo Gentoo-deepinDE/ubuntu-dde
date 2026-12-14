@@ -1,4 +1,14 @@
 #!/usr/bin/make -f
 
+DEST = debian/deepin-wallpapers-classic/usr/share/wallpapers/deepin
+
 %:
 	dh $@
+
+override_dh_auto_install:
+	install -d $(DEST)
+	for f in deepin15/*; do install -m644 "$$f" "$(DEST)/Deepin15-$${f##*/}"; done
+	for f in deepin20/*; do install -m644 "$$f" "$(DEST)/Deepin20-$${f##*/}"; done
+	for f in deepin23/*; do install -m644 "$$f" "$(DEST)/Deepin23-$${f##*/}"; done
+	for f in uos-home/*; do install -m644 "$$f" "$(DEST)/UOSHome-$${f##*/}"; done
+	for f in uos/*; do install -m644 "$$f" "$(DEST)/$${f##*/}"; done
