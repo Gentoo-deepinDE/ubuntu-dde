@@ -1,0 +1,11 @@
+--- a/dde-lowpower/src/CMakeLists.txt
++++ b/dde-lowpower/src/CMakeLists.txt
+@@ -4,7 +4,7 @@
+ 
+ set(Lowpower_Name dde-lowpower)
+ 
+-find_package(Qt6 REQUIRED COMPONENTS WaylandClient)
++find_package(Qt6 REQUIRED COMPONENTS WaylandClient GuiPrivate)
+ pkg_check_modules(WAYLAND_PROTOCOLS REQUIRED wayland-protocols>=1.43)
+ pkg_get_variable(WAYLAND_PROTOCOLS_DATADIR wayland-protocols pkgdatadir)
+ 
