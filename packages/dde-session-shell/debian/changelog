@@ -1,3 +1,11 @@
+dde-session-shell (6.3.0-0ubuntu1) resolute; urgency=medium
+
+  * New upstream 6.3.0.
+    Source snapshot includes the LightDM Qt 6 visibility and greeter PAM
+    fallback fixes.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Mon, 14 Dec 2026 12:30:00 +0800
+
 dde-session-shell (6.2.2-0ubuntu2) resolute; urgency=medium
 
   * Require DTK 6.7.x instead of Ubuntu's older DTK 6.0.x.

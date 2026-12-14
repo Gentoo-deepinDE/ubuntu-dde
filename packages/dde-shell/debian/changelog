@@ -1,3 +1,13 @@
+dde-shell (6.3.0-0ubuntu4) resolute; urgency=medium
+
+  * Rebuild from source snapshot 6.3.0-r4.
+    Anchor the taskbar app menu to the panel window so the native menu has a
+    valid transient parent under Treeland; restore menu/tooltip ownership
+    before delegate destruction; keep tray submenus on screen and guard the
+    tray drag image grab.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Mon, 14 Dec 2026 12:30:00 +0800
+
 dde-shell (6.3.0-0ubuntu3) resolute; urgency=medium
 
   * Require DTK 6.7.x instead of Ubuntu's older DTK 6.0.x.
