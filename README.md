@@ -166,8 +166,6 @@ Ubuntu archive, so the Qt 6 minor version follows the Ubuntu release.
 - Wayland/treeland: experimental, built from the same packaging chain.
 - APT source: https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo
 - Gentoo overlay: https://github.com/Gentoo-deepinDE/dde-overlay
-- Historical PPA (no longer updated):
-  https://launchpad.net/~up-inhalchu/+archive/ubuntu/ubuntu-deepinde
 
 ## Acknowledgements
 
