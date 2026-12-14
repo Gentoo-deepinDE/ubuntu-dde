@@ -20,6 +20,22 @@ or a source tree with patches already merged, the build-ready snapshot lives
 in a standalone per-package repository under
 https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
+## Latest update (2026-12-14)
+
+- Rebuilt the 2026-12-13 Fedora DDE Remix and official Deepin 6.3 drop for
+  Ubuntu 26.04: `dde-shell` 6.3.0-0ubuntu4, `dde-session-shell` 6.3.0,
+  `dde-session-ui` 6.1.0, `dde-services` 6.3.0, `dde-control-center`
+  6.3.0-0ubuntu3, `dde-file-manager` 6.6.13-0ubuntu6 (Wayland completer
+  fix), `dde-calendar` 6.6.13, `deepin-screensaver` 6.6.0,
+  `deepin-calculator` 6.6.1, `deepin-compressor` 6.5.43,
+  `deepin-pw-check` 6.1.0, `deepin-image-viewer` 6.1.7,
+  `deepin-icon-theme` 2026.12.10 and `deepin-desktop-theme` 1.2.0.
+- New `deepin-wallpapers-classic` 1.0 ships the historical Deepin 15/20/23
+  wallpapers and the UOS Home extras alongside the current set.
+- `deepin-reader` gains OFD support through the new `librofd-ffi` 0.4.0.
+- The APT repository is republished from the locally rebuilt binaries; the
+  source packages keep the same patch and snapshot rules as `dde-overlay`.
+
 ## Install
 
 ```sh
