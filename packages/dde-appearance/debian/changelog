@@ -1,3 +1,10 @@
+dde-appearance (6.3.0-0ubuntu5) resolute; urgency=medium
+
+  * Normalize stale/alias font ids through fontconfig at startup so
+    Treeland font changes no longer deadlock on missing defaults.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 05:45:00 +0800
+
 dde-appearance (6.3.0-0ubuntu4) resolute; urgency=medium
 
   * Do not ship the XSettings dconfig file twice; dde-services owns it.

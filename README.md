@@ -32,6 +32,8 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
   `deepin-icon-theme` 2026.12.10 and `deepin-desktop-theme` 1.2.0.
 - New `deepin-wallpapers-classic` 1.0 ships the historical Deepin 15/20/23
   wallpapers and the UOS Home extras alongside the current set.
+- `dde-appearance` 6.3.0-0ubuntu5 normalizes stale font ids through
+  fontconfig at startup.
 - `deepin-reader` gains OFD support through the new `librofd-ffi` 0.4.0.
 - The APT repository is republished from the locally rebuilt binaries; the
   source packages keep the same patch and snapshot rules as `dde-overlay`.
