@@ -4,4 +4,6 @@
 	dh $@ --builddirectory=debian/build
 
 override_dh_auto_configure:
+	# 6.6.1 moved 3rdparty/ to the top level; src/math still uses ../3rdparty
+	ln -sfn ../3rdparty src/3rdparty
 	dh_auto_configure --builddirectory=debian/build -- -DBUILD_TESTING=OFF
