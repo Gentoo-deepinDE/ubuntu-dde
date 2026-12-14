@@ -20,6 +20,18 @@ or a source tree with patches already merged, the build-ready snapshot lives
 in a standalone per-package repository under
 https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
+## Latest update (2026-12-15)
+
+- `deepin-image-viewer` 6.1.7-0ubuntu2 restores the null-device guard in
+  the libraw QImageIOPlugin (`02-raw-plugin-null-device.patch` from the
+  Gentoo overlay).  Without it `QImageReader::supportedImageFormats()`
+  segfaults inside `QImageIOPlugin::capabilities()`, which took down
+  `dde-file-manager`'s clipboard handler and crash-looped `dde-shell`,
+  leaving the dock and launcher missing.
+- `dde-launchpad` 6.3.0-0ubuntu3 depends on `libappstreamqt3`, fixing the
+  launcher applet failing to load its shared library.
+- Re-signed repository index refreshed with both fixes.
+
 ## Latest update (2026-12-14)
 
 - Rebuilt the 2026-12-13 Fedora DDE Remix and official Deepin 6.3 drop for

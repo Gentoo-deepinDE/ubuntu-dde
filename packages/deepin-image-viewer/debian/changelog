@@ -1,3 +1,13 @@
+deepin-image-viewer (6.1.7-0ubuntu2) resolute; urgency=medium
+
+  * Carry 02-raw-plugin-null-device.patch from the Gentoo overlay: 6.1.7
+    dropped the null-device guard in the libraw QImageIOPlugin, and
+    QImageReader::supportedImageFormats() calls capabilities() with a null
+    device.  The resulting SIGSEGV in dde-file-manager's clipboard handler
+    crashed dde-shell (dock/launcher) on startup.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 06:40:00 +0800
+
 deepin-image-viewer (6.1.7-0ubuntu1) resolute; urgency=medium
 
   * New upstream 6.1.7.
