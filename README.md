@@ -56,8 +56,10 @@ sudo apt install ubuntudde-desktop
 ```
 
 The repository is flat (`Suites: ./`) and is signed by the dedicated key
-`11E38F41438658CA4937BA2D9E946C31AAF00906`. The public key is committed as
+`826EAE7AE08107D78BB3BCF83C8ECB0500F2DCC5`. The public key is committed as
 `repo-tools/ubuntu-deepinde.gpg`; the private key is not in this repository.
+The earlier `11E38F41438658CA4937BA2D9E946C31AAF00906` key is retired; existing
+installs need to re-run the key install command above once.
 
 Every publish replaces the assets in the rolling `repo` release. Do not
 delete that release; the URL above is the stable APT source.
@@ -142,7 +144,7 @@ dpkg-buildpackage -b -us -uc
 Collect all resulting `.deb` files in one directory and publish them:
 
 ```bash
-GPG_KEY=11E38F41438658CA4937BA2D9E946C31AAF00906 \
+GPG_KEY=826EAE7AE08107D78BB3BCF83C8ECB0500F2DCC5 \
   repo-tools/publish.sh /path/to/debs
 ```
 
