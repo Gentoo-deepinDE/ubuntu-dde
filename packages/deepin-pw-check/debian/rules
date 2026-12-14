@@ -6,7 +6,6 @@ export PAM_MODULE_DIR = usr/lib/$(DEB_HOST_MULTIARCH)/security
 export PKG_FILE_DIR = usr/lib/$(DEB_HOST_MULTIARCH)/pkgconfig
 export GO111MODULE = on
 export GOFLAGS = -mod=mod
-export GOPROXY = https://proxy.golang.org,direct
 export GOCACHE = $(CURDIR)/debian/gocache
 export GOPATH = $(CURDIR)/debian/gopath
 export GOMODCACHE = $(CURDIR)/debian/gomodcache
