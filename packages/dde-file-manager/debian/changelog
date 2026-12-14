@@ -1,3 +1,15 @@
+dde-file-manager (6.6.13-0ubuntu7) resolute; urgency=medium
+
+  * Sync the remaining desktop plugins fixes from the Gentoo overlay:
+    0001-dpf-centralize-event-converter.patch, 01-trash-script-executable,
+    04-wait-valid-screens, 05-install-property-dialog.
+    In particular, 04-wait-valid-screens makes ddplugin-core wait for valid
+    QScreen name/geometry before building the desktop frame.  Without it
+    the desktop plugin started during kwin_x11 setup, created no canvas
+    surface, and the desktop had no wallpaper updates or context menu.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 07:30:00 +0800
+
 dde-file-manager (6.6.13-0ubuntu6) resolute; urgency=medium
 
   * Include the non-grabbing address-bar completer popup for Wayland.

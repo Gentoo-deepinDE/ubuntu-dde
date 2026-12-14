@@ -1,3 +1,12 @@
+dde-wallpaper (1.0.0-0ubuntu2) resolute; urgency=medium
+
+  * Do not enable dde-wallpaper.service any more and mask it.  The
+    dde-shell desktop plugin now creates the desktop frame and paints the
+    wallpaper itself; the static helper window sat on top of it and
+    swallowed right-clicks, while not tracking wallpaper changes.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 07:30:00 +0800
+
 dde-wallpaper (1.0.0-0ubuntu1) resolute; urgency=medium
 
   * Minimal X11 wallpaper and desktop background helper, matching the

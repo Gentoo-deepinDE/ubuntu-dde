@@ -1,0 +1,12 @@
+diff --git a/src/apps/dde-file-manager/CMakeLists.txt b/src/apps/dde-file-manager/CMakeLists.txt
+--- a/src/apps/dde-file-manager/CMakeLists.txt
++++ b/src/apps/dde-file-manager/CMakeLists.txt
+@@ -51,7 +51,7 @@ target_link_options(${PROJECT_NAME} PRIVATE -pie)
+ install(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
+ 
+ # sh
+-install(FILES dde-property-dialog DESTINATION bin)
++install(PROGRAMS dde-property-dialog DESTINATION bin)
+ 
+ # desktop
+ install(FILES dde-file-manager.desktop DESTINATION share/applications)

@@ -1,0 +1,225 @@
+--- a/src/plugins/desktop/ddplugin-core/screen/screenproxyqt.h
++++ b/src/plugins/desktop/ddplugin-core/screen/screenproxyqt.h
+@@ -9,7 +9,10 @@
+ 
+ #include <dfm-base/interfaces/screen/abstractscreenproxy.h>
+ 
++#include <QStringList>
++
+ class QScreen;
++class QTimer;
+ 
+ DDPCORE_BEGIN_NAMESPACE
+ 
+@@ -33,6 +36,7 @@
+     void onScreenGeometryChanged(const QRect &);
+     void onScreenAvailableGeometryChanged(const QRect &);
+     void onDockChanged();
++    void checkScreensReady();
+ 
+ protected:
+     void processEvent() override;
+@@ -42,9 +46,15 @@
+ private:
+     void connectScreen(DFMBASE_NAMESPACE::ScreenPointer);
+     void disconnectScreen(DFMBASE_NAMESPACE::ScreenPointer);
++    QStringList validScreensSignature() const;
++    void ensureScreenRetry();
+ 
+ private:
+     QMap<QScreen *, DFMBASE_NAMESPACE::ScreenPointer> screenMap;
++    QTimer *screenRetryTimer = nullptr;
++    int screenRetryTicks = 0;
++    QStringList lastValidScreens;
++    bool signalsConnected = false;
+ };
+ 
+ DDPCORE_END_NAMESPACE
+--- a/src/plugins/desktop/ddplugin-core/screen/screenproxyqt.cpp
++++ b/src/plugins/desktop/ddplugin-core/screen/screenproxyqt.cpp
+@@ -15,6 +15,7 @@
+ #include <QScreen>
+ #include <QApplication>
+ #include <QStringList>
++#include <QTimer>
+ 
+ Q_DECLARE_METATYPE(QStringList *)
+ 
+@@ -61,9 +62,22 @@
+     }
+ }
+ 
++static bool isValidScreen(const QScreen *screen)
++{
++    return screen && !screen->name().isEmpty() && !screen->geometry().size().isEmpty();
++}
++
+ ScreenProxyQt::ScreenProxyQt(QObject *parent)
+     : AbstractScreenProxy(parent)
+ {
++    // 桌面插件通常与窗口管理器同时启动。窗口管理器初始化时会重配 XRandR 输出，
++    // 此时 Qt 可能返回空屏幕列表，或返回 name 为空、geometry 为 0x0 的临时屏幕。
++    // 屏幕代理不能只在启动时扫描一次，否则桌面窗口永远不会创建（没有 surface，
++    // 表现为没有桌面图标、桌面右键菜单无效）。这里用短间隔轮询等待有效屏幕，
++    // 在 X11 和 Wayland 下都适用。
++    screenRetryTimer = new QTimer(this);
++    screenRetryTimer->setInterval(200);
++    connect(screenRetryTimer, &QTimer::timeout, this, &ScreenProxyQt::checkScreensReady);
+ }
+ 
+ ScreenPointer ScreenProxyQt::primaryScreen()
+@@ -174,23 +188,28 @@
+ {
+     Q_ASSERT(qApp->thread() == QThread::currentThread());
+ 
+-    connect(qApp, &QGuiApplication::screenAdded, this, &ScreenProxyQt::onScreenAdded);
+-    connect(qApp, &QGuiApplication::screenRemoved, this, &ScreenProxyQt::onScreenRemoved);
+-
+-    /*!
+-     * fix bug65195 当Qt提供了屏幕名字改变信号后，应该删除该逻辑，改为监听该信号来同步屏幕名称
+-     * 根因：当只存在一个屏幕时，拔插连接线（VGA和HDMI）时，不会收到Qt的屏幕添加删除信号（Qt会创建虚拟屏幕），桌面不会进行重建。
+-     * 但是屏幕对象返回的名字已经发生了变化，而Qt暂时没有提供屏幕名字改变的信号，导致程序中通过屏幕名字判断的逻辑都会出现问题。
+-     * 该bug就是由于画布中保存的名字没有更新，调用显示壁纸屏保设置界面后，找不到对应的屏幕，从而导致位置校正错误。
+-     */
+-    connect(DisplayInfoIns, &DBusDisplay::PrimaryChanged, this, &ScreenProxyQt::onPrimaryChanged);
+-    connect(qApp, &QGuiApplication::primaryScreenChanged, this, [this]() {
+-        this->appendEvent(kScreen);
+-    });
++    // reset() 可能通过事件通道被多次调用，信号只需连接一次。
++    if (!signalsConnected) {
++        connect(qApp, &QGuiApplication::screenAdded, this, &ScreenProxyQt::onScreenAdded);
++        connect(qApp, &QGuiApplication::screenRemoved, this, &ScreenProxyQt::onScreenRemoved);
++
++        /*!
++         * fix bug65195 当Qt提供了屏幕名字改变信号后，应该删除该逻辑，改为监听该信号来同步屏幕名称
++         * 根因：当只存在一个屏幕时，拔插连接线（VGA和HDMI）时，不会收到Qt的屏幕添加删除信号（Qt会创建虚拟屏幕），桌面不会进行重建。
++         * 但是屏幕对象返回的名字已经发生了变化，而Qt暂时没有提供屏幕名字改变的信号，导致程序中通过屏幕名字判断的逻辑都会出现问题。
++         * 该bug就是由于画布中保存的名字没有更新，调用显示壁纸屏保设置界面后，找不到对应的屏幕，从而导致位置校正错误。
++         */
++        connect(DisplayInfoIns, &DBusDisplay::PrimaryChanged, this, &ScreenProxyQt::onPrimaryChanged);
++        connect(qApp, &QGuiApplication::primaryScreenChanged, this, [this]() {
++            this->appendEvent(kScreen);
++        });
++
++        // dock区处理
++        connect(DockInfoIns, &DBusDock::FrontendWindowRectChanged, this, &ScreenProxyQt::onDockChanged);
++        connect(DockInfoIns, &DBusDock::HideModeChanged, this, &ScreenProxyQt::onDockChanged);
+ 
+-    // dock区处理
+-    connect(DockInfoIns, &DBusDock::FrontendWindowRectChanged, this, &ScreenProxyQt::onDockChanged);
+-    connect(DockInfoIns, &DBusDock::HideModeChanged, this, &ScreenProxyQt::onDockChanged);
++        signalsConnected = true;
++    }
+ 
+     screenMap.clear();
+     fmInfo() << "Initializing" << qApp->screens().size() << "screens";
+@@ -203,6 +222,85 @@
+ 
+     // 依赖现有屏幕数据，必须在屏幕对象初始化后调用
+     lastMode = displayMode();
++
++    lastValidScreens = validScreensSignature();
++    if (!lastValidScreens.isEmpty() && lastValidScreens.size() == qApp->screens().size()) {
++        screenRetryTimer->stop();
++        screenRetryTicks = 0;
++    } else {
++        ensureScreenRetry();
++    }
++}
++
++QStringList ScreenProxyQt::validScreensSignature() const
++{
++    QStringList signature;
++    for (QScreen *sc : qApp->screens()) {
++        if (!isValidScreen(sc))
++            continue;
++
++        const QRect geometry = sc->geometry();
++        signature << QStringLiteral("%1:%2,%3,%4,%5")
++                             .arg(sc->name())
++                             .arg(geometry.x())
++                             .arg(geometry.y())
++                             .arg(geometry.width())
++                             .arg(geometry.height());
++    }
++    signature.sort();
++    return signature;
++}
++
++void ScreenProxyQt::ensureScreenRetry()
++{
++    if (screenRetryTimer->isActive())
++        return;
++
++    const QList<QScreen *> allScreens = qApp->screens();
++    bool needRetry = allScreens.isEmpty();
++    for (QScreen *sc : allScreens) {
++        if (!isValidScreen(sc)) {
++            needRetry = true;
++            break;
++        }
++    }
++
++    if (!needRetry)
++        return;
++
++    fmInfo() << "No valid screen yet, waiting for screens to become ready. Current screens:" << allScreens.size();
++    screenRetryTicks = 0;
++    screenRetryTimer->start();
++}
++
++void ScreenProxyQt::checkScreensReady()
++{
++    // 最多等待 30 秒，超时后交给 Qt 的 screenAdded/geometryChanged 信号。
++    if (++screenRetryTicks > 150) {
++        screenRetryTimer->stop();
++        fmWarning() << "Wait for valid screens timed out. Last valid screens:" << lastValidScreens
++                    << "current screen count:" << qApp->screens().size();
++        return;
++    }
++
++    const QStringList current = validScreensSignature();
++    if (current.isEmpty())
++        return;
++
++    // 同一个 QScreen 从无效变为有效时，Qt 不一定发出 screenAdded，
++    // 只有 name/geometry 更新。这里检测到有效屏幕集合变化后主动重建。
++    if (current != lastValidScreens) {
++        fmInfo() << "Valid screens became ready after retry:" << current
++                 << "last valid screens:" << lastValidScreens;
++        reset();
++        emit screenChanged();
++        return;
++    }
++
++    if (current.size() == qApp->screens().size()) {
++        screenRetryTimer->stop();
++        screenRetryTicks = 0;
++    }
+ }
+ 
+ void ScreenProxyQt::onPrimaryChanged()
+@@ -229,6 +327,7 @@
+     connectScreen(psc);
+ 
+     fmInfo() << "Screen added successfully:" << screen->name() << "total screens:" << screenMap.size();
++    ensureScreenRetry();
+     appendEvent(kScreen);
+ }
+ 
+@@ -238,6 +337,7 @@
+     if (psc.get() != nullptr) {
+         disconnectScreen(psc);
+         fmInfo() << "Screen removed:" << screen->name() << "remaining screens:" << screenMap.size();
++        ensureScreenRetry();
+         appendEvent(kScreen);
+     } else {
+         fmDebug() << "Attempted to remove non-existent screen:" << screen->name();
+@@ -247,6 +347,7 @@
+ void ScreenProxyQt::onScreenGeometryChanged(const QRect &rect)
+ {
+     Q_UNUSED(rect)
++    ensureScreenRetry();
+     appendEvent(AbstractScreenProxy::kGeometry);
+ }
+ 

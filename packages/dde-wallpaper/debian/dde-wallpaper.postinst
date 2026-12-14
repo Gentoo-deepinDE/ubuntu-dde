@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ]; then
+    rm -f /etc/systemd/user/graphical-session.target.wants/dde-wallpaper.service
+    rm -f /usr/lib/systemd/user/dde-session-initialized.target.wants/dde-wallpaper.service
+fi
+
+#DEBHELPER#
+
+exit 0

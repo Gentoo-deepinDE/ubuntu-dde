@@ -22,6 +22,15 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
 ## Latest update (2026-12-15)
 
+- `dde-file-manager` 6.6.13-0ubuntu7 syncs the remaining desktop-plugin
+  fixes from the Gentoo overlay, including `04-wait-valid-screens.patch`
+  so ddplugin-core waits for valid screens before building the desktop
+  frame (fixes missing desktop context menu and wallpaper updates), plus
+  the centralized DPF event converter, executable trash script and
+  property-dialog helper fixes.
+- `dde-wallpaper` 1.0.0-0ubuntu2 no longer enables the static wallpaper
+  helper and masks it; the dde-shell desktop plugin owns the desktop
+  background and input, so the helper no longer swallows right-clicks.
 - `deepin-image-viewer` 6.1.7-0ubuntu2 restores the null-device guard in
   the libraw QImageIOPlugin (`02-raw-plugin-null-device.patch` from the
   Gentoo overlay).  Without it `QImageReader::supportedImageFormats()`
