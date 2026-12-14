@@ -1,0 +1,9 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: deepin-wallpapers-classic
+Source: https://github.com/Gentoo-deepinDE/deepin-wallpapers-classic
+
+Files: *
+Copyright: UnionTech Software Technology Co., Ltd.
+License: GPL-3+
+ The images keep the licenses they were published with upstream; the
+ Unsplash photos are distributed under the Unsplash license.

@@ -1,0 +1,14 @@
+Source: deepin-wallpapers-classic
+Section: x11
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Homepage: https://github.com/Gentoo-deepinDE/deepin-wallpapers-classic
+
+Package: deepin-wallpapers-classic
+Architecture: all
+Depends: ${misc:Depends}
+Description: wallpapers Deepin and UOS shipped earlier and later dropped
+ A collection of wallpapers from Deepin 15, Deepin 20, Deepin 23 and
+ UOS Home releases that are no longer part of the default wallpaper set.
