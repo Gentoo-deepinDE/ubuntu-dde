@@ -22,7 +22,6 @@ over.
 | dde-appearance | https://github.com/Gentoo-deepinDE/dde-appearance | `6.3.0` | GTK/Wayland and DTK theme patches merged |
 | dde-shell | https://github.com/Gentoo-deepinDE/dde-shell | `6.3.0-r4` | three-island dock, notification, Qt 6.12 menu and Fedora tray/menu fixes merged |
 | dde-control-center | https://github.com/Gentoo-deepinDE/dde-control-center | `6.3.0-r4` | Wobbly, fourth dock mode, Treeland font-state, window-effect switches and Qt 6.10 fixes merged |
-| dde-ai-port | https://github.com/Gentoo-deepinDE/dde-ai-port | `0.1.0` | configurable local OpenAI-compatible AI API port with pluggable OpenAI/Anthropic adapters |
 | dtkcore | https://github.com/Gentoo-deepinDE/dtkcore | `6.7.56` | DTK core, neutral snapshot |
 | dtkgui | https://github.com/Gentoo-deepinDE/dtkgui | `6.7.56` | DTK GUI, neutral snapshot |
 | dtkwidget | https://github.com/Gentoo-deepinDE/dtkwidget | `6.7.56` | DTK widget, neutral snapshot |

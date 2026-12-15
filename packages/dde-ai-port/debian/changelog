@@ -1,8 +1,0 @@
-dde-ai-port (0.1.0-0ubuntu1) resolute; urgency=medium
-
-  * Initial packaging of the configurable local AI API integration port.
-    It exposes an OpenAI-compatible HTTP endpoint on a configurable local TCP
-    port (org.deepin.dde.ai DConfig) and forwards requests through pluggable
-    OpenAI-compatible or Anthropic Messages adapters.
-
- -- Up-Inhalchu <wang2020aa@outlook.com>  Wed, 16 Dec 2026 03:25:00 +0800

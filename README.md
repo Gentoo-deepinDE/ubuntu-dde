@@ -49,9 +49,6 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
   proxied through `treeland-sd` on the session bus, with native drop
   redirection and Qt Quick hover-leave suppression so drops reach the
   hovered window.
-- New `dde-ai-port` 0.1.0-0ubuntu1 packages the configurable local
-  OpenAI-compatible AI API integration port (DConfig `org.deepin.dde.ai`,
-  pluggable OpenAI/Anthropic adapters, `DDE_AI_PORT_*` overrides).
 
 ## Latest update (2026-12-15)
 
