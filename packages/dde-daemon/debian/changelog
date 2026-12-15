@@ -1,3 +1,14 @@
+dde-daemon (6.3.0-0ubuntu5) resolute; urgency=medium
+
+  * Install the polkit action files dropped from the Ubuntu source snapshot:
+    backlight-helper (fixes brightness setting authorization), display,
+    airplane, bluetooth, gesture, greeter, imageeffect, lockservice,
+    swapschedhelper, timedate and uadp.  Without the policy file polkitd
+    reports "Action org.deepin.dde.backlight-helper.doAction is not
+    registered" and the brightness slider does nothing.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 08:20:00 +0800
+
 dde-daemon (6.3.0-0ubuntu4) resolute; urgency=medium
 
   * Fail open when the dconfig manager is unreachable at session start:

@@ -26,7 +26,7 @@ Package: deepin-pw-check
 Architecture: any
 Depends: ${misc:Depends},
          ${shlibs:Depends},
-         policykit-1
+         polkitd
 Description: DDE password check service
  deepin-pw-check verifies password strength for the DDE account and
  authentication panels and provides the corresponding D-Bus service.

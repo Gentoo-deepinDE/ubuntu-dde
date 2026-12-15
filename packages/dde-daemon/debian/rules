@@ -15,6 +15,8 @@ override_dh_auto_build:
 
 override_dh_auto_install:
 	dh_auto_install
+	install -d debian/dde-daemon/usr/share/polkit-1/actions
+	install -m 0644 debian/polkit-actions/*.policy debian/dde-daemon/usr/share/polkit-1/actions/
 	dh_installsysusers dde-daemon.sysusers
 	dh_installtmpfiles dde-daemon.tmpfiles
 

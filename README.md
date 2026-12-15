@@ -22,6 +22,14 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
 ## Latest update (2026-12-15)
 
+- `dde-daemon` 6.3.0-0ubuntu5 installs the polkit action files missing from
+  the Ubuntu source snapshot: `backlight-helper`, `display`, `airplane`,
+  `bluetooth`, `gesture`, `greeter`, `imageeffect`, `lockservice`,
+  `swapschedhelper`, `timedate` and `uadp`.  Without the backlight policy
+  polkitd returned "Action org.deepin.dde.backlight-helper.doAction is not
+  registered" and the brightness slider had no effect.
+- `deepin-pw-check` 6.1.0-0ubuntu3 installs its polkit policy and depends on
+  `polkitd` instead of the removed `policykit-1` package name.
 - `dde-file-manager` 6.6.13-0ubuntu7 syncs the remaining desktop-plugin
   fixes from the Gentoo overlay, including `04-wait-valid-screens.patch`
   so ddplugin-core waits for valid screens before building the desktop

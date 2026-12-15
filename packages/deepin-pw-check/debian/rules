@@ -22,6 +22,8 @@ override_dh_link:
 
 override_dh_auto_install:
 	dh_auto_install
+	install -d debian/deepin-pw-check/usr/share/polkit-1/actions
+	install -m 0644 debian/polkit-actions/*.policy debian/deepin-pw-check/usr/share/polkit-1/actions/
 
 override_dh_auto_test:
 
