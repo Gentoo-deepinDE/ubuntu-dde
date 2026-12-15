@@ -1,0 +1,33 @@
+--- a/src/surface/surfacewrapper.cpp	2026-12-15 20:45:49.834796317 +0800
++++ b/src/surface/surfacewrapper.cpp	2026-12-15 20:45:49.860515218 +0800
+@@ -1881,7 +1881,15 @@
+         return;
+ 
+     m_noDecoration = newNoDecoration;
+-    setNoCornerRadius(newNoDecoration);
++    // X11 clients cannot draw Wayland-style rounded corners themselves.  Keep
++    // the compositor radius for managed X-Wayland windows that request no
++    // server-side border (frameless or client-decorated requests, e.g. QQ);
++    // override-redirect X11 menus and tooltips stay square.
++    const bool keepXWaylandRadius = m_type == Type::XWayland
++        && !isXWaylandBypassManager()
++        && (!m_shellSurface
++            || !qobject_cast<WXWaylandSurface *>(m_shellSurface.data())->isPopupLike());
++    setNoCornerRadius(newNoDecoration && !keepXWaylandRadius);
+ 
+     updateDecoration();
+ }
+@@ -2967,7 +2975,12 @@
+     // Static QQuickWindow::graphicsApi() can report the RHI API for the software scene graph.
+     // Proxies round on the radius alone: a client-side decorated source has no decoration
+     // item, but its thumbnail still needs a frame to clip the scaled content.
+-    const bool rounded = (m_decoration || m_isProxy) && m_visibleDecoration && !m_noCornerRadius
++    const bool xwaylandRounded = m_type == Type::XWayland
++        && !isXWaylandBypassManager()
++        && (!m_shellSurface
++            || !qobject_cast<WXWaylandSurface *>(m_shellSurface.data())->isPopupLike());
++    const bool rounded = (m_decoration || m_isProxy || xwaylandRounded) && m_visibleDecoration
++        && !m_noCornerRadius
+         && QQuickWindow::sceneGraphBackend() != QStringLiteral("software");
+     const FrameGeometry geometry(QRectF(QPointF(), item ? item->size() : QSizeF()),
+                                  rounded ? radius() : 0);

@@ -22,12 +22,18 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
 ## Latest update (2026-12-15)
 
-- `treeland` 0.12.4-0ubuntu2 syncs Ubuntu to the treeland-enhanced 0.12.4
+- `treeland` 0.12.4-0ubuntu3 syncs Ubuntu to the treeland-enhanced 0.12.4
   snapshot from the Gentoo overlay and carries the blur-region rectangle
   cap fix (512 instead of 64, so the three rounded dock islands no longer
-  fall back to a bounding-box blur across the gaps).  Rebuilt against the
-  patched dde-wlroots below so the bundled wlroots accepts compressed
-  Intel Xe DMA-BUFs.
+  fall back to a bounding-box blur across the gaps), plus
+  `11-round-xwayland-undecorated-windows.patch` so managed frameless or
+  client-decorated X11 windows (such as QQ) get the compositor corner
+  radius even without a server-side decoration item, and
+  `12-round-undecorated-wayland-toplevels.patch` so undecorated Wayland
+  toplevels without client-side shadow margins (such as Clash Verge with
+  decorations disabled) are rounded as well.  Rebuilt against the patched
+  dde-wlroots below so the bundled wlroots accepts compressed Intel Xe
+  DMA-BUFs.
 - `dde-wlroots` 0.20.2-0ubuntu3 syncs to the 0.20.2-9bb37ab snapshot
   (needed by treeland 0.12.4 for `wlr_output_cursor_in_fence_supported`)
   with the Wayland floor relaxed for Ubuntu 26.04's wayland 1.24 /
