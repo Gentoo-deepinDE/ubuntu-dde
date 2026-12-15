@@ -1,0 +1,22 @@
+--- a/src/private/dquickbehindwindowblur.cpp	2026-12-01 22:01:45.000000000 +0800
++++ b/src/private/dquickbehindwindowblur.cpp	2026-12-03 20:41:52.246662677 +0800
+@@ -294,7 +294,18 @@
+     auto blendNode = static_cast<DSGBlendNode *>(oldNode);
+     if (!blendNode) {
+         blendNode = new DSGBlendNode;
+-        auto rectangle = d->sceneGraphContext()->createInternalRectangleNode();
++        auto *sgctx = d->sceneGraphContext();
++        if (!sgctx) {
++            delete blendNode;
++            d->makeToInvalidBlur();
++            return nullptr;
++        }
++        auto rectangle = sgctx->createInternalRectangleNode();
++        if (!rectangle) {
++            delete blendNode;
++            d->makeToInvalidBlur();
++            return nullptr;
++        }
+         blendNode->appendChildNode(rectangle);
+         auto restoreNode = new DSGBlendNode(true);
+         blendNode->appendChildNode(restoreNode);

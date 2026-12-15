@@ -39,7 +39,16 @@ Depends: ${misc:Depends},
          deepin-music,
          deepin-reader,
          deepin-draw,
-         deepin-diskmanager
+         deepin-diskmanager,
+         deepin-livewallpaper-campfire-camping-in-the-forest,
+         deepin-livewallpaper-cosmic-galaxy-nebula,
+         deepin-livewallpaper-sailfish-in-the-deep-sea,
+         deepin-livewallpaper-summer-night-breeze,
+         treeland-wayland-session,
+         deepin-anything-dkms,
+         deepin-anything-server,
+         deepin-anything-index,
+         deepin-fcitx5configtool-plugin
 Description: complete Deepin Desktop Environment for Ubuntu
  This metapackage provides the complete Ubuntu DDE desktop experience,
  analogous to the ubuntu-desktop and kubuntu-desktop metapackages.  It

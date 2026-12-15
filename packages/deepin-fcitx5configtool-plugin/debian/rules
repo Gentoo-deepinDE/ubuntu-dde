@@ -1,0 +1,21 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	sed -i 's/set(CMAKE_CXX_STANDARD 17)/set(CMAKE_CXX_STANDARD 20)/' \
+		src/CMakeLists.txt \
+		src/fcitx5helper/CMakeLists.txt \
+		src/dcc-fcitx5configtool/CMakeLists.txt \
+		src/dcc-fcitx5configtool-exec/CMakeLists.txt
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_CXX_STANDARD=20 \
+		-DENABLE_CONFIG_QT=ON \
+		-DENABLE_TEST=OFF
+
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/tmp

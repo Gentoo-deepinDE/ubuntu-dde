@@ -1,0 +1,42 @@
+Source: deepin-fcitx5configtool-plugin
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               gettext,
+               extra-cmake-modules,
+               qt6-base-dev,
+               qt6-5compat-dev,
+               qt6-declarative-dev,
+               qt6-tools-dev,
+               qt6-svg-dev,
+               libdtk6core-dev,
+               libdtk6gui-dev,
+               libdtk6widget-dev,
+               libfcitx5core-dev,
+               libfcitx5-qt6-dev,
+               libicu-dev,
+               libpolkit-qt6-1-dev,
+               libudev-dev,
+               libkf6itemviews-dev,
+               libkf6widgetsaddons-dev,
+               libxkbfile-dev,
+               dde-control-center-dev (>= 6.1.71)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-fcitx5configtool-plugin
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-fcitx5configtool-plugin
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         fcitx5-modules,
+         fcitx5-frontend-qt6,
+         qml6-module-qtquick-dialogs
+Description: Fcitx5 configuration plugin for the Deepin control center
+ Deepin Fcitxconfigtool Plugin is the DDE Control Center plugin for
+ configuring Fcitx5 input methods and keyboard layouts.

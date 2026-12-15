@@ -1,0 +1,27 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/architecture.mk
+
+%:
+	dh $@ --builddirectory=debian/build
+
+override_dh_auto_configure:
+	find . -name CMakeLists.txt -exec sed -i 's/^cmake_minimum_required(VERSION .*/cmake_minimum_required(VERSION 3.16)/' {} +
+	sed -i '/add_subdirectory(ocr-extractor)/d' src/extractor/plugins/CMakeLists.txt
+	sed -i 's#<lucene++/NGramTokenizer.h>#<lucene++/CJKTokenizer.h>#' src/index/profile/lowercasengramanalyzer.cpp
+	sed -i 's#Lucene::newLucene<Lucene::NGramTokenizer>(reader, minGram, maxGram)#Lucene::newLucene<Lucene::CJKTokenizer>(reader)#' src/index/profile/lowercasengramanalyzer.cpp
+	sed -i 's#Lucene::newLucene<Lucene::NGramTokenizer>(reader, m_minGram, m_maxGram)#Lucene::newLucene<Lucene::CJKTokenizer>(reader)#' src/index/profile/lowercasengramanalyzer.cpp
+	sed -i 's#Lucene::NGramTokenizerPtr source;#Lucene::TokenizerPtr source;#' src/index/profile/lowercasengramanalyzer.cpp
+	sed -i 's#^ExecStart=/usr/bin/deepin-security-loader --group deepin-daemon -- /usr/libexec/deepin/deepin-anything-index#ExecStart=/usr/libexec/deepin/deepin-anything-index#' src/index/deepin-anything-index.service
+	sed -i 's#^Exec=/usr/bin/deepin-anything-index#Exec=/usr/libexec/deepin/deepin-anything-index#' src/index/assets/dbus/*.service
+	sed -i 's/^Type=forking$$/Type=simple/' src/index/deepin-anything-index.service
+	sed -i '/DESTINATION \.\.\/\.\./d' src/kernelmod/CMakeLists.txt
+	sed -i 's/PACKAGE_VERSION="0.0"/PACKAGE_VERSION="7.1.3"/' src/kernelmod/dkms.conf.in
+	sed -i 's/set(PROJECT_VERSION "0.0")/set(PROJECT_VERSION "7.1.3")/' src/kernelmod/CMakeLists.txt
+	dh_auto_configure --builddirectory=debian/build -- \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib/$(DEB_HOST_MULTIARCH) \
+		-DHOST_MULTIARCH=$(DEB_HOST_MULTIARCH) \
+		-DPROJECT_VERSION=7.1.3 \
+		-DOPT_ENABLE_BUILD_UT=OFF

@@ -1,0 +1,6 @@
+deepin-fcitx5configtool-plugin (6.1.0-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for Ubuntu 26.04, built against Qt 6.10,
+    DTK 6.7 and the Ubuntu fcitx5 packages.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 09:10:00 +0800

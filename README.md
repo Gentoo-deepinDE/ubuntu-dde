@@ -22,6 +22,26 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
 ## Latest update (2026-12-15)
 
+- `dde-default-settings` 1.0.2 installs its DConfig overrides under
+  `/usr/share/dsg/configs/overrides/` where dde-dconfig actually reads
+  them, restoring the Macaron theme, dock and XSettings defaults.
+- `dde-api` 6.3.0-0ubuntu4 installs the `LocaleHelper1` D-Bus systemd
+  alias, `deepin-api-tmpfiles.conf`, and moves the device polkit rule to
+  `/usr/share/polkit-1/rules.d`.
+- `deepin-compressor` 6.5.43-0ubuntu2 adds
+  `/etc/ld.so.conf.d/deepin-compressor.conf` for its plugin directory;
+  `deepin-kwin` 6.1.61-0ubuntu2 depends on `kglobalacceld` so
+  `dde-fakewm.service` can activate `plasma-kglobalaccel.service`;
+  `dtkdeclarative` 6.7.56-0ubuntu3 carries the null scene-graph context
+  blur guard.
+- `deepin-desktop` 6.3.1 adds `dde-calendar`,
+  `dde-wirelesscasting-plugin`, `deepin-theme-macaron` and
+  `deepin-xdgicon-convert`; `ubuntudde-desktop` 6.3.8 also pulls in the
+  four optional live wallpapers, `treeland-wayland-session`,
+  `deepin-anything` and `deepin-fcitx5configtool-plugin`.
+- New `deepin-anything` 7.1.3 (DKMS `vfs_monitor` module plus server and
+  D-Bus index services, built against the Ubuntu 7.0 kernel headers) and
+  `deepin-fcitx5configtool-plugin` 6.1.0.
 - `dde-daemon` 6.3.0-0ubuntu5 installs the polkit action files missing from
   the Ubuntu source snapshot: `backlight-helper`, `display`, `airplane`,
   `bluetooth`, `gesture`, `greeter`, `imageeffect`, `lockservice`,

@@ -1,3 +1,10 @@
+dde-api (6.3.0-0ubuntu4) resolute; urgency=medium
+
+  * Install the dbus-org.deepin.dde.LocaleHelper1.service alias and the
+    deepin-api-tmpfiles.conf, and move org.deepin.dde.device.rules to
+    /usr/share/polkit-1/rules.d so polkitd loads it.
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 09:00:00 +0800
+
 dde-api (6.3.0-0ubuntu3) resolute; urgency=medium
 
   * Skip dh_dwz: dwz cannot process the Go binaries' debug info on arm64.

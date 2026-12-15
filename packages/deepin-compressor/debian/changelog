@@ -1,3 +1,9 @@
+deepin-compressor (6.5.43-0ubuntu2) resolute; urgency=medium
+
+  * Install /etc/ld.so.conf.d/deepin-compressor.conf so the plugin directory
+    and libcompressor-interface.so are resolvable at runtime.
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 09:00:00 +0800
+
 deepin-compressor (6.5.43-0ubuntu1) resolute; urgency=medium
 
   * New upstream 6.5.43.

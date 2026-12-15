@@ -49,7 +49,11 @@ Depends: ${misc:Depends},
          xdg-desktop-portal-dde,
          libdframeworkdbus2,
          liblightdm-qt6-3-0,
-         deepin-kwin
+         deepin-kwin,
+         dde-calendar,
+         dde-wirelesscasting-plugin,
+         deepin-theme-macaron,
+         deepin-xdgicon-convert
 Recommends: lightdm
 Description: Deepin Desktop Environment for Ubuntu
  This metapackage installs the DDE 6.3 desktop session, shell, control

@@ -1,0 +1,47 @@
+Source: deepin-anything
+Section: admin
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               libnl-genl-3-dev,
+               libmount-dev,
+               libglib2.0-dev,
+               qt6-base-dev,
+               liblucene++-dev,
+               libboost-filesystem-dev,
+               libdtk6core-dev,
+               libdfm6-search-dev,
+               libkf6idletime-dev,
+               libdocparser-dev,
+               libsystemd-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-anything
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-anything-dkms
+Architecture: all
+Depends: ${misc:Depends}, dkms
+Description: Deepin Anything vfs_monitor DKMS kernel module
+ Builds and installs the vfs_monitor kernel module used by the Deepin
+ Anything file indexer.
+
+Package: deepin-anything-server
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Deepin Anything system daemon
+ The system daemon and logger for the Deepin Anything file indexing
+ framework.
+
+Package: deepin-anything-index
+Architecture: any
+Depends: deepin-anything-server,
+         ${shlibs:Depends},
+         ${misc:Depends}
+Replaces: dde-file-manager (<< 6.6.7)
+Description: Deepin Anything user index service
+ User-level D-Bus activated index service migrated from dde-file-manager,
+ together with its content extractor subprocess.

@@ -1,3 +1,9 @@
+deepin-kwin (6.1.61-0ubuntu2) resolute; urgency=medium
+
+  * Depend on kglobalacceld: dde-fakewm.service requires
+    plasma-kglobalaccel.service supplied by that package.
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 09:00:00 +0800
+
 deepin-kwin (6.1.61-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging of Deepin's KWin X11 fork, used by the DDE

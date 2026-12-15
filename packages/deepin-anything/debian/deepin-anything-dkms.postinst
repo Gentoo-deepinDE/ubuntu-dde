@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+
+MODULE_NAME="deepin-anything"
+MODULE_VER="7.1.3"
+ACTION="$1"
+
+if [ "$ACTION" = configure ] && command -v dkms >/dev/null 2>&1; then
+    dkms add -m "$MODULE_NAME" -v "$MODULE_VER" >/dev/null 2>&1 || true
+    for kdir in /lib/modules/*; do
+        [ -d "$kdir/build" ] || continue
+        kver=${kdir##*/}
+        unset ARCH
+        dkms build -m "$MODULE_NAME" -v "$MODULE_VER" -k "$kver" >/dev/null 2>&1 || true
+        dkms install -m "$MODULE_NAME" -v "$MODULE_VER" -k "$kver" --force >/dev/null 2>&1 || true
+    done
+    modprobe vfs_monitor >/dev/null 2>&1 || true
+fi
+
+#DEBHELPER#
+
+exit 0

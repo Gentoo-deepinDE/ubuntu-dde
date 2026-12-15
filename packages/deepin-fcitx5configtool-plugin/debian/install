@@ -1,0 +1,6 @@
+usr/lib/*/dde-control-center
+usr/share/dde-control-center/translations/*
+usr/bin/fcitx5-helper
+etc/xdg/autostart/fcitx5-helper.desktop
+usr/libexec/dcc-fcitx5configtool-exec
+usr/share/dcc-fcitx5configtool-exec/translations/*

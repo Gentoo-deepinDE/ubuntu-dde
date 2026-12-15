@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+MODULE_NAME="deepin-anything"
+MODULE_VER="7.1.3"
+
+if [ "$1" = remove ] || [ "$1" = upgrade ]; then
+    modprobe -r vfs_monitor >/dev/null 2>&1 || true
+    dkms remove -m "$MODULE_NAME" -v "$MODULE_VER" --all >/dev/null 2>&1 || true
+fi
+
+#DEBHELPER#
+
+exit 0

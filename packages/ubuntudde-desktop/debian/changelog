@@ -1,3 +1,17 @@
+ubuntudde-desktop (6.3.8) resolute; urgency=medium
+
+  * Pull in deepin-anything-dkms/server/index for the file index services
+    and deepin-fcitx5configtool-plugin for control-center Fcitx5 setup.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 09:30:00 +0800
+
+ubuntudde-desktop (6.3.7) resolute; urgency=medium
+
+  * Depend on the optional live wallpaper packages and
+    treeland-wayland-session, which provides the Wayland session entry and
+    helper wrapper.
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 09:00:00 +0800
+
 ubuntudde-desktop (6.3.6) resolute; urgency=medium
 
   * Depend on gvfs explicitly so the file manager trash backend is

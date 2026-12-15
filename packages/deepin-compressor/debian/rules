@@ -1,8 +1,15 @@
 #!/usr/bin/make -f
 
+include /usr/share/dpkg/architecture.mk
+
 %:
 	dh $@ --builddirectory=debian/build
 
 override_dh_auto_configure:
 	dh_auto_configure --builddirectory=debian/build -- \
 		-DBUILD_TESTING=OFF
+
+override_dh_auto_install:
+	dh_auto_install --builddirectory=debian/build
+	install -d debian/deepin-compressor/etc/ld.so.conf.d
+	printf '/usr/lib/%s/deepin-compressor/plugins\n' '$(DEB_HOST_MULTIARCH)' > debian/deepin-compressor/etc/ld.so.conf.d/deepin-compressor.conf

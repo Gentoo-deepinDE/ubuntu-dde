@@ -1,3 +1,9 @@
+dde-default-settings (1.0.2) resolute; urgency=medium
+
+  * Install DConfig overrides under /usr/share/dsg/configs/overrides/ where
+    dde-dconfig reads them; they were placed one directory too high.
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 09:00:00 +0800
+
 dde-default-settings (1.0.1) resolute; urgency=medium
 
   * Register dde-file-manager.desktop as the x-scheme-handler/trash
