@@ -1,0 +1,123 @@
+diff -ruN a/libcam/libcam/camview.c b/libcam/libcam/camview.c
+--- a/libcam/libcam/camview.c	2026-12-16 04:24:16.859467186 +0800
++++ b/libcam/libcam/camview.c	2026-12-16 04:24:17.064974719 +0800
+@@ -1046,7 +1046,7 @@
+     if(my_options->photo_timer > 0)
+     {
+         my_photo_timer = NSEC_PER_SEC * my_options->photo_timer;
+-        my_last_photo_time = v4l2core_time_get_timestamp(my_vd); /*timer count*/
++        my_last_photo_time = v4l2core_time_get_timestamp(); /*timer count*/
+     }
+ 
+     if(my_options->photo_npics > 0)
+@@ -1300,12 +1300,12 @@
+  *
+  * returns: error code
+  */
+-int start_encoder_thread(void *data)
++int start_encoder_thread(void)
+ {
+     if (encode_thread_running)
+         return 0;
+ 
+-    int ret = __THREAD_CREATE(&encoder_thread, encoder_loop, data);
++    int ret = __THREAD_CREATE(&encoder_thread, encoder_loop, NULL);
+ 
+     if(ret) {
+         fprintf(stderr, "deepin-camera: encoder thread creation failed (%i)\n", ret);
+diff -ruN a/libcam/libcam/camview.h b/libcam/libcam/camview.h
+--- a/libcam/libcam/camview.h	2026-12-16 04:24:16.909221939 +0800
++++ b/libcam/libcam/camview.h	2026-12-16 04:24:17.065120992 +0800
+@@ -398,7 +398,7 @@
+  *
+  * returns: error code
+  */
+-int start_encoder_thread();
++int start_encoder_thread(void);
+ 
+ /*
+  * stop the encoder thread
+diff -ruN a/libcam/libcam_v4l2core/core_time.c b/libcam/libcam_v4l2core/core_time.c
+--- a/libcam/libcam_v4l2core/core_time.c	2026-12-16 04:24:16.945992904 +0800
++++ b/libcam/libcam_v4l2core/core_time.c	2026-12-16 04:24:17.065200202 +0800
+@@ -137,7 +137,7 @@
+  *
+  * returns: monotonic time in nanoseconds
+  */
+-uint64_t v4l2core_time_get_timestamp()
++uint64_t v4l2core_time_get_timestamp(void)
+ {
+ 	return ns_time_monotonic();
+ }
+diff -ruN a/libcam/libcam_v4l2core/gviewv4l2core.h b/libcam/libcam_v4l2core/gviewv4l2core.h
+--- a/libcam/libcam_v4l2core/gviewv4l2core.h	2026-12-16 04:24:16.952534928 +0800
++++ b/libcam/libcam_v4l2core/gviewv4l2core.h	2026-12-16 04:24:17.065375465 +0800
+@@ -430,7 +430,7 @@
+  *
+  * returns void
+  */
+-void v4l2core_disable_libv4l2();
++void v4l2core_disable_libv4l2(void);
+ 
+ int get_my_width(void);
+ 
+@@ -446,7 +446,7 @@
+  *
+  * returns void
+  */
+-void v4l2core_enable_libv4l2();
++void v4l2core_enable_libv4l2(void);
+ 
+ /*
+  * get pixelformat from fourcc
+@@ -630,7 +630,7 @@
+  *
+  * returns: true(1) if device list was updated, false(0) otherwise
+  */
+-int v4l2core_check_device_list_events();
++int v4l2core_check_device_list_events(v4l2_dev_t *vd);
+ 
+ /*
+  * check for control events
+@@ -1435,7 +1435,7 @@
+  *
+  * returns: monotonic time in nanoseconds
+  */
+-uint64_t v4l2core_time_get_timestamp();
++uint64_t v4l2core_time_get_timestamp(void);
+ 
+ __END_DECLS
+ 
+diff -ruN a/libcam/libcam_v4l2core/v4l2_core.c b/libcam/libcam_v4l2core/v4l2_core.c
+--- a/libcam/libcam_v4l2core/v4l2_core.c	2026-12-16 04:24:16.957149498 +0800
++++ b/libcam/libcam_v4l2core/v4l2_core.c	2026-12-16 04:24:17.066075228 +0800
+@@ -661,7 +661,7 @@
+  *
+  * returns void
+  */
+-void v4l2core_disable_libv4l2()
++void v4l2core_disable_libv4l2(void)
+ {
+ 	disable_libv4l2 = 1;
+ }
+@@ -676,7 +676,7 @@
+  *
+  * returns void
+  */
+-void v4l2core_enable_libv4l2()
++void v4l2core_enable_libv4l2(void)
+ {
+ 	disable_libv4l2 = 0;
+ }
+diff -ruN a/src/src/LPF_V4L2.c b/src/src/LPF_V4L2.c
+--- a/src/src/LPF_V4L2.c	2026-12-16 04:24:16.999518872 +0800
++++ b/src/src/LPF_V4L2.c	2026-12-16 04:24:17.066214801 +0800
+@@ -109,7 +109,7 @@
+     }
+ 
+     if (my_options->disable_libv4l2)
+-        v4l2core_disable_libv4l2(my_vd);
++        v4l2core_disable_libv4l2();
+ 
+     /*选择捕捉方式*/
+     if (strcasecmp(my_config->capture, "read") == 0)

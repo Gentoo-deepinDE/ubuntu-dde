@@ -1,3 +1,4 @@
 10-raise-blur-region-rect-cap.patch
 11-round-xwayland-undecorated-windows.patch
 12-round-undecorated-wayland-toplevels.patch
+13-window-effects-and-gxde-portal.patch

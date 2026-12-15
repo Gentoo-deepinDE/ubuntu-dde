@@ -20,6 +20,39 @@ or a source tree with patches already merged, the build-ready snapshot lives
 in a standalone per-package repository under
 https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
+## Latest update (2026-12-16)
+
+- Official Deepin/DTK sync (all built and installed in the build chroot):
+  `dtkcommon`, `dtklog`, `dtkcore`, `dtkgui`, `dtkwidget`,
+  `dtkdeclarative`, `dde-qtplatform-plugins`, `deepin-qt6integration`
+  6.7.57, `deepin-desktop-base` 2026.12.10, `dde-file-manager` 6.6.15,
+  `deepin-camera` 6.5.52, `deepin-system-monitor` 6.5.53,
+  `deepin-album` 6.0.72, `deepin-reader` 6.6.7 and
+  `deepin-image-viewer` 6.1.8.  `deepin-album` carries
+  `01-ffmpeg8-chlayout.patch`; obsolete image-viewer and
+  system-monitor patches were dropped.
+- `deepin-camera` 6.5.52-0ubuntu1 carries the same five overlay patches
+  for CMake 4, FFmpeg 8 removed symbols (without linking libavcodec),
+  C23 prototypes, `FF_PROFILE_*` aliases and `AVChannelLayout` plus
+  `va/va_x11.h`.
+- `dde-qtplatform-plugins` 6.7.57-0ubuntu1 uses an augmented orig tarball
+  that vendors the Qt 6.10.2 xcb private headers under
+  `xcb/libqt6xcbqpa-dev/6.10.2`; see `debian/README.source` in that
+  package.
+- `dde-control-center` 6.3.0-0ubuntu4 adds `10-window-effect-switches.patch`:
+  Treeland effect switches for drag translucency, Wobbly Windows and
+  close shatter, X11 `fallapart` load/unload, QML switch page and
+  zh_CN/zh_TW/zh_HK translations.
+- `treeland` 0.12.4-0ubuntu4 carries the updated
+  `13-window-effects-and-gxde-portal.patch`: drag translucency, Wobbly
+  Windows, close shatter and the GXDE AI See portal (`org.gxde.Portal`)
+  proxied through `treeland-sd` on the session bus, with native drop
+  redirection and Qt Quick hover-leave suppression so drops reach the
+  hovered window.
+- New `dde-ai-port` 0.1.0-0ubuntu1 packages the configurable local
+  OpenAI-compatible AI API integration port (DConfig `org.deepin.dde.ai`,
+  pluggable OpenAI/Anthropic adapters, `DDE_AI_PORT_*` overrides).
+
 ## Latest update (2026-12-15)
 
 - `treeland` 0.12.4-0ubuntu3 syncs Ubuntu to the treeland-enhanced 0.12.4

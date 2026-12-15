@@ -1,3 +1,10 @@
+dde-file-manager (6.6.15-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.6.15.
+  * Rebase the full downstream patch series on the new release.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 16 Dec 2026 02:30:00 +0800
+
 dde-file-manager (6.6.13-0ubuntu7) resolute; urgency=medium
 
   * Sync the remaining desktop plugins fixes from the Gentoo overlay:

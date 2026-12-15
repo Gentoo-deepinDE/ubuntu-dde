@@ -1,0 +1,9 @@
+Source tarball
+--------------
+Upstream: https://github.com/linuxdeepin/qt5platform-plugins (tag 6.7.57)
+
+The Ubuntu orig tarball additionally carries the Qt 6.10.2 xcb platform
+plugin headers from qtbase under
+xcb/libqt6xcbqpa-dev/6.10.2, because the upstream source only bundles
+headers up to Qt 6.8.0 and Ubuntu 26.04 builds against Qt 6.10.2.
+debian/rules points QT_XCB_PRIVATE_HEADERS at that directory.

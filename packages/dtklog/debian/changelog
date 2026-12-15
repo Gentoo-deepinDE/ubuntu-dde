@@ -1,3 +1,9 @@
+dtklog (6.7.57-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.7.57.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 16 Dec 2026 02:30:00 +0800
+
 dtklog (6.7.56-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for Ubuntu 26.04.

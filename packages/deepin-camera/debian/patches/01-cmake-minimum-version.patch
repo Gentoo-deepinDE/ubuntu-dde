@@ -1,0 +1,21 @@
+diff -ruN a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt	2026-12-16 03:31:44.922579957 +0800
++++ b/CMakeLists.txt	2026-12-16 03:31:44.922587572 +0800
+@@ -1,4 +1,4 @@
+-cmake_minimum_required(VERSION 3.0)
++cmake_minimum_required(VERSION 3.5)
+ 
+ project(deepin-camera VERSION 1.0.0)
+ 
+diff -ruN a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt	2026-12-16 03:31:44.924779743 +0800
++++ b/src/CMakeLists.txt	2026-12-16 03:31:44.927079104 +0800
+@@ -2,7 +2,7 @@
+ #
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ 
+-cmake_minimum_required(VERSION 3.0)
++cmake_minimum_required(VERSION 3.5)
+ set(CMAKE_AUTOMOC ON)
+ set(CMAKE_AUTORCC ON)
+ set(CMAKE_AUTOUIC ON)

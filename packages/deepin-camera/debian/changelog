@@ -1,3 +1,13 @@
+deepin-camera (6.5.52-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.5.52 from linuxdeepin/deepin-camera.
+  * Carry 01-cmake-minimum-version.patch (CMake 4 compatibility),
+    02-ffmpeg-removed-symbols.patch, 03-c23-prototypes.patch,
+    04-ffmpeg8-profile-aliases.patch and 05-ffmpeg8-channel-layout.patch
+    from the overlay.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 16 Dec 2026 02:30:00 +0800
+
 deepin-camera (6.5.50-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for Ubuntu 26.04.

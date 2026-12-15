@@ -1,3 +1,10 @@
+deepin-reader (6.6.7-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.6.7.
+  * Keep OFD support enabled via -DOFD_SUPPORT=ON.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 16 Dec 2026 02:30:00 +0800
+
 deepin-reader (6.6.6-0ubuntu2) resolute; urgency=medium
 
   * Enable OFD support now that librofd-ffi is packaged.

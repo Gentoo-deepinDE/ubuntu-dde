@@ -1,3 +1,10 @@
+deepin-desktop-base (2026.12.10-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 2026.12.10.
+  * Keep the Ubuntu packaging rule that does not replace /etc/lsb-release.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 16 Dec 2026 02:30:00 +0800
+
 deepin-desktop-base (2026.10.28-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for Ubuntu 26.04.

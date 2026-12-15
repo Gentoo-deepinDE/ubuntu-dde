@@ -1,3 +1,14 @@
+deepin-system-monitor (6.5.53-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.5.53.
+  * Carry 01-skip-ts-convert.patch from the overlay.
+  * Drop 02-tray-icon-size.patch: upstream rewrote the DDE shell plugin as a
+    card-only plugin with no tray carrier icon.
+  * The ICU u_errorName workaround is no longer needed; upstream 6.5.53 uses
+    the versioned ICU entry point macro directly.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 16 Dec 2026 02:30:00 +0800
+
 deepin-system-monitor (6.5.51-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for Ubuntu 26.04.

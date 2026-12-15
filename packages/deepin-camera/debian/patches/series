@@ -1,1 +1,5 @@
+01-cmake-minimum-version.patch
 02-ffmpeg-removed-symbols.patch
+03-c23-prototypes.patch
+04-ffmpeg8-profile-aliases.patch
+05-ffmpeg8-channel-layout.patch

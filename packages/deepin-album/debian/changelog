@@ -1,3 +1,11 @@
+deepin-album (6.0.72-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.0.72.
+  * Carry 01-ffmpeg8-chlayout.patch from the overlay: FFmpeg 8 removed
+    AVCodecParameters::channels; read ch_layout.nb_channels instead.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 16 Dec 2026 02:30:00 +0800
+
 deepin-album (6.0.71-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for Ubuntu 26.04.

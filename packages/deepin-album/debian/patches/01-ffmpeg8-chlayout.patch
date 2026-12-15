@@ -1,0 +1,18 @@
+From: Up-Inhalchu <wang2020aa@outlook.com>
+Subject: FFmpeg 8: use the AVChannelLayout for the channel count
+
+AVCodecParameters::channels was deprecated in FFmpeg 5.1 and removed in
+FFmpeg 8.  Read ch_layout.nb_channels instead; ch_layout exists in all
+FFmpeg versions that still provide the old field.
+
+--- a/src/src/imageengine/movieservice.cpp
++++ b/src/src/imageengine/movieservice.cpp
+@@ -327,7 +327,7 @@
+         mi.aCodeID = audioIndex2str(audio_dec_ctx->codec_id);
+         mi.aCodeRate = audio_dec_ctx->bit_rate;
+         mi.aDigit = 8;
+-        mi.channels = audio_dec_ctx->channels;
++        mi.channels = audio_dec_ctx->ch_layout.nb_channels;
+         mi.sampling = audio_dec_ctx->sample_rate;
+         qCDebug(albumLog) << "Audio info - codec:" << mi.aCodeID << "channels:" << mi.channels << "sampling:" << mi.sampling;
+     }

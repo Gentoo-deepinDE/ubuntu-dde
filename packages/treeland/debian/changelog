@@ -1,3 +1,24 @@
+treeland (0.12.4-0ubuntu4) resolute; urgency=medium
+
+  * Carry 13-window-effects-and-gxde-portal.patch: add per-window drag
+    translucency (0.8 opacity over 250 ms, like KWin's translucency effect),
+    Wobbly Windows (4x4 spring grid, KWin default parameters, 20x20 Bezier
+    mesh) and the window-close shatter effect (falling, rotating shards on
+    captured close frames).  The effects are controlled by the new
+    org.deepin.dde.treeland.user DConfig keys effectWindowDragTranslucency,
+    effectWindowWobble and effectWindowCloseShatter, included in the high
+    effect-level preset (35 switches).
+  * Also provide the org.gxde.Portal D-Bus service (/org/gxde/Portal) for
+    GXDE AI See: treeland-sd runs inside the user session and proxies
+    org.gxde.Portal on the session bus to org.deepin.Compositor1, exposing
+    DragStarted/DragEnded/PortalDropped/PortalClosed/FullscreenChanged
+    signals, BeginPortal/CancelPortal/ListWindows/GetLayout methods, an
+    exploded window overview, and native drag focus redirection/drop into
+    the hovered window (also suppressing synthesized Qt Quick hover-leave
+    events that would otherwise clear the redirected drag focus).
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 16 Dec 2026 03:00:00 +0800
+
 treeland (0.12.4-0ubuntu3) resolute; urgency=medium
 
   * Carry 11-round-xwayland-undecorated-windows.patch: keep the compositor
