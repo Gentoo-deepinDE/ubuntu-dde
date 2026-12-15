@@ -1,3 +1,14 @@
+treeland (0.12.4-0ubuntu1) resolute; urgency=medium
+
+  * Update to the treeland-enhanced 0.12.4 snapshot (49c0ddc) from the
+    Gentoo overlay.  The previous Ubuntu patches are already merged in
+    this snapshot, including the Qt 6.10 Vulkan fallback.
+  * Carry 10-raise-blur-region-rect-cap.patch: the three rounded fashion
+    dock islands produce ~72 blur rectangles, above the 64-rect cap that
+    fell back to the bounding box and blurred the gaps between islands.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 12:35:00 +0800
+
 treeland (0.12.2-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for Ubuntu 26.04.

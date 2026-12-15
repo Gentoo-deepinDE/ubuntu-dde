@@ -1,1 +1,4 @@
+01-behind-window-blur-activate.patch
+01-qt612-palette.patch
+02-drop-unused-qrhivulkan-include.patch
 03-guard-null-sgcontext.patch

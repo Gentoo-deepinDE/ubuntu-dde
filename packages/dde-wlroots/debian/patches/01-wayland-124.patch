@@ -1,0 +1,18 @@
+--- a/CMakeLists.txt	2026-12-15 12:41:11.153651712 +0800
++++ b/CMakeLists.txt	2026-12-15 12:41:11.169781767 +0800
+@@ -71,12 +71,12 @@
+ include(CheckCSourceCompiles)
+ include(TestBigEndian)
+ 
+-pkg_check_modules(WAYLAND_SERVER REQUIRED IMPORTED_TARGET wayland-server>=1.26.0)
++pkg_check_modules(WAYLAND_SERVER REQUIRED IMPORTED_TARGET wayland-server>=1.24.0)
+ pkg_check_modules(LIBDRM REQUIRED IMPORTED_TARGET libdrm>=2.4.134)
+ pkg_check_modules(XKBCOMMON REQUIRED IMPORTED_TARGET xkbcommon)
+ pkg_check_modules(PIXMAN REQUIRED IMPORTED_TARGET pixman-1>=0.46.2)
+-pkg_check_modules(WAYLAND_PROTOCOLS REQUIRED wayland-protocols>=1.49)
+-pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client>=1.26.0)
++pkg_check_modules(WAYLAND_PROTOCOLS REQUIRED wayland-protocols>=1.47)
++pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client>=1.24.0)
+ pkg_check_modules(WAYLAND_SCANNER_PC REQUIRED wayland-scanner)
+ 
+ pkg_get_variable(WAYLAND_PROTOCOLS_DATADIR wayland-protocols pkgdatadir)

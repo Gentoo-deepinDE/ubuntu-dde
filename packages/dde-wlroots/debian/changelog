@@ -1,3 +1,12 @@
+dde-wlroots (0.20.2-0ubuntu2) resolute; urgency=medium
+
+  * Update to the dde-wlroots-enhanced 0.20.2-9bb37ab snapshot from the
+    Gentoo overlay; the previous pixman/heredoc patches are merged in the
+    snapshot.  Relax the wayland 1.26 / wayland-protocols 1.49 floor to
+    Ubuntu 26.04's 1.24 / 1.47 so treeland 0.12.4 can build against it.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 12:45:00 +0800
+
 dde-wlroots (0.20.2-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for Ubuntu 26.04.

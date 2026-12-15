@@ -1,3 +1,21 @@
+dtkdeclarative (6.7.56-0ubuntu5) resolute; urgency=medium
+
+  * Sync the remaining Gentoo overlay patches: 01-qt612-palette.patch and
+    02-drop-unused-qrhivulkan-include.patch, alongside the blur activation
+    and null scene-graph guards.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 12:55:00 +0800
+
+dtkdeclarative (6.7.56-0ubuntu4) resolute; urgency=medium
+
+  * Carry 01-behind-window-blur-activate.patch from the Gentoo overlay and
+    the patch on the user's desktop: seed blurArea in updatePaintNode() so
+    per-region StyledBehindWindowBlur items are added to the window blur
+    list on first paint.  Without it the three-island dock blur path stays
+    dead on Treeland and the islands are left transparent.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 12:50:00 +0800
+
 dtkdeclarative (6.7.56-0ubuntu3) resolute; urgency=medium
 
   * Carry 03-guard-null-sgcontext.patch from the Gentoo overlay: avoid a
