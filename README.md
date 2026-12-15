@@ -22,14 +22,21 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
 ## Latest update (2026-12-15)
 
-- `treeland` 0.12.4-0ubuntu1 syncs Ubuntu to the treeland-enhanced 0.12.4
+- `treeland` 0.12.4-0ubuntu2 syncs Ubuntu to the treeland-enhanced 0.12.4
   snapshot from the Gentoo overlay and carries the blur-region rectangle
   cap fix (512 instead of 64, so the three rounded dock islands no longer
-  fall back to a bounding-box blur across the gaps).
-- `dde-wlroots` 0.20.2-0ubuntu2 syncs to the 0.20.2-9bb37ab snapshot
+  fall back to a bounding-box blur across the gaps).  Rebuilt against the
+  patched dde-wlroots below so the bundled wlroots accepts compressed
+  Intel Xe DMA-BUFs.
+- `dde-wlroots` 0.20.2-0ubuntu3 syncs to the 0.20.2-9bb37ab snapshot
   (needed by treeland 0.12.4 for `wlr_output_cursor_in_fence_supported`)
   with the Wayland floor relaxed for Ubuntu 26.04's wayland 1.24 /
-  wayland-protocols 1.47.
+  wayland-protocols 1.47 and `02-dmabuf-allow-compressed-size.patch`.
+  The wlroots `lseek` stride * height check now only applies to linear or
+  implicit DMA-BUFs; with Intel Xe compressed modifiers on small buffers
+  the GEM allocation is smaller than stride * height, and rejecting the
+  valid Xwayland buffer produced a Wayland protocol error that exited
+  Xwayland and killed X11 clients such as QQ.
 - `dtkdeclarative` 6.7.56-0ubuntu5 carries the complete Gentoo overlay
   patch set: per-region blur activation (`01-behind-window-blur-activate`),
   Qt 6.12 palette/vulkan-header fixes and the null scene-graph guard.

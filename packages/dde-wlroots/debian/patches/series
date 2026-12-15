@@ -1,1 +1,2 @@
 01-wayland-124.patch
+02-dmabuf-allow-compressed-size.patch

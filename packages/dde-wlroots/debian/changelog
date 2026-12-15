@@ -1,3 +1,15 @@
+dde-wlroots (0.20.2-0ubuntu3) resolute; urgency=medium
+
+  * Carry 02-dmabuf-allow-compressed-size.patch from the Gentoo overlay:
+    only apply the lseek stride * height bound to linear or implicit
+    DMA-BUFs.  With Intel Xe compressed modifiers (for example
+    4_TILED_MTL_RC_CCS on small buffers) the GEM allocation can be smaller
+    than stride * height, so wlroots rejected a valid Xwayland buffer with
+    a Wayland protocol error and Xwayland exited, taking every X11 client
+    such as QQ down with it.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 15 Dec 2026 14:00:00 +0800
+
 dde-wlroots (0.20.2-0ubuntu2) resolute; urgency=medium
 
   * Update to the dde-wlroots-enhanced 0.20.2-9bb37ab snapshot from the
