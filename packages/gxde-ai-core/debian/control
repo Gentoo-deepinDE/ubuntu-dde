@@ -1,0 +1,27 @@
+Source: gxde-ai-core
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               ca-certificates,
+               curl,
+               xz-utils,
+               git,
+               libsecret-1-0,
+               libsecret-1-dev [!amd64 !arm64 !i386],
+               pkg-config [!amd64 !arm64 !i386],
+               python3 [!amd64 !arm64 !i386],
+               nodejs (>= 20) [!amd64 !arm64 !i386 !loong64 !riscv64],
+               npm [!amd64 !arm64 !i386 !loong64 !riscv64]
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/GXDE-OS/gxde-ai-core
+
+Package: gxde-ai-core
+Architecture: any
+Depends: ${misc:Depends}, ${gxde:Depends}
+Recommends: git, libsecret-1-0
+Description: GXDE's core AI backend based on Google's Gemini CLI and Hachimi CLI
+ GXDE AI Core is the model/tool backend used by GXDE AI See. It is a fork of
+ Google's Gemini CLI and CharOfString's Hachimi CLI with ACP sessions, provider
+ accounts, tool approval modes, memory, Skills and third-party model support.

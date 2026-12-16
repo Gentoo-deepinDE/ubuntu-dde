@@ -22,6 +22,42 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
 ## Latest update (2026-12-16)
 
+- `deepin-kwin` 6.1.61-0ubuntu3, `treeland` 0.12.4-0ubuntu5 and
+  `dde-control-center` 6.3.0-0ubuntu5 add window avoidance and slide effects
+  for normal windows on the same output.  **Tiling-like avoidance** (not
+  window tiling: no tiling/maximize state changes and no saved layout) is
+  built on *collision push*: collision push pushes overlapping windows
+  during interactive move/resize, restoring them when the dragged window
+  moves away and keeping them in place on commit; *stacked window avoidance*
+  depends on collision push and slides only the windows stacked above a
+  raised window aside with a fast critically damped spring and leaves them
+  there while the foreground window stays still.  The two switches are
+  listed with collision push first and can be enabled together.  A separate
+  **Slide Effects** section provides mutually exclusive *slide front*
+  (back-to-front: the raised window slides out from under covering windows
+  and back) and *slide back* (front-to-back: covering windows slide aside
+  and back behind the raised window) modes using KWin Slide Back geometry
+  (20px gap, nearest side) with a quick continuous out-and-back animation;
+  slide front/back and stacked avoidance keep windows inside the work area
+  and avoid other normal windows, and slide effects are mutually exclusive
+  with both avoidance switches.  Control Center groups the avoidance
+  switches under a subpage with a master switch (collision push first) and
+  ships translations for every locale; the dde-daemon timezone patch is
+  applied accordingly on the Gentoo side; Treeland matches
+  the active workspace by workspace ID and its
+  `15-disable-blur-during-close-shatter.patch` removes the leftover blurred
+  backdrop during the close-shatter effect.  The displayed `--version`
+  string of both binaries is suffixed with `-halcyon_rain`, and `treeland`
+  now supports `--version`.
+- New `gxde-ai-core` 1.0.3~beta2-0ubuntu1 and `gxde-ai-see`
+  1.0.8~beta3-0ubuntu1 packages: GXDE AI Core plus the DTK 6 port of GXDE
+  AI See from `Gentoo-deepinDE/gxde-ai-see` tag `1.0.8-beta3-dtk6`.  The
+  UI is ported from GXTK 7 / GxdeBerneseQt6 / dtk2widget to DTK 6
+  (`org.deepin.dtk`, `D.DialogWindow`, `D.ApplicationWindow`,
+  `D.TitleBar`, `dtk6widget`, `DPlatformHandle`); the Java memory manager
+  is built in runtime mode with OpenJDK 21 and no GraalVM download.  With
+  thanks to the GXDE OS Team, whose GXDE desktop is a community Qt 6
+  implementation of the classic Deepin 15 (DDE 15) experience.
 - Official Deepin/DTK sync (all built and installed in the build chroot):
   `dtkcommon`, `dtklog`, `dtkcore`, `dtkgui`, `dtkwidget`,
   `dtkdeclarative`, `dde-qtplatform-plugins`, `deepin-qt6integration`
@@ -278,6 +314,11 @@ Ubuntu archive, so the Qt 6 minor version follows the Ubuntu release.
 
 - **Deepin / UnionTech** for DDE, DTK and the application sources:
   https://github.com/linuxdeepin
+- **GXDE OS Team** for GXDE AI See and GXDE AI Core, ported here from
+  GXTK 7 / dtk2widget to DTK 6.  GXDE is a community Qt 6 implementation
+  of the classic Deepin 15 (DDE 15) desktop; thank you for the
+  applications and for keeping that desktop experience alive:
+  https://github.com/GXDE-OS
 - **Fedora DDE Remix** for the Fedora port, treeland/ddm/dde-seatd/portal
   fixes and packaging references: https://github.com/Fedora-Remix-DDE
 - **Gentoo DDE contributors** for the overlay, patched sources and build

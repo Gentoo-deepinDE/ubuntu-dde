@@ -1,0 +1,8 @@
+gxde-ai-core (1.0.3~beta2-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu 26.04 packaging, based on GXDE AI Core 1.0.3-beta2 from
+    GXDE-OS/gxde-ai-core.
+  * Build the standalone Node.js SEA binary with the upstream portable Node
+    20.19.0 toolchain and install the gxde-ai-core wrapper and hachimi alias.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 16 Dec 2026 08:30:00 +0800

@@ -1,3 +1,22 @@
+dde-control-center (6.3.0-0ubuntu5) resolute; urgency=medium
+
+  * Add 11-window-avoidance-switches.patch: add a "Tiling-like avoidance"
+    subpage (with an explanatory note that this is not window tiling) holding
+    a master switch and independent Stacked window avoidance / Collision push
+    switches, plus a separate "Slide Effects" section with mutually exclusive
+    Slide front / Slide back switches in Personalization -> Window effects.
+    Collision push is listed first and is the base switch; stacked avoidance
+    depends on collision push (enabling it enables collision push, disabling
+    collision push disables stacked avoidance).  Slide effects are mutually
+    exclusive with both avoidance switches.  Backed by Treeland DConfig
+    keys effectWindowStackedAvoidance, effectWindowCollisionPush,
+    effectWindowSlideFront, effectWindowSlideBack and deepin-kwin kwinrc
+    [Windows] keys WindowStackedAvoidance, WindowCollisionPush,
+    WindowSlideFront, WindowSlideBack.  Add translations for all shipped
+    locales.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 16 Dec 2026 11:00:00 +0800
+
 dde-control-center (6.3.0-0ubuntu4) resolute; urgency=medium
 
   * Expose all compositor window-effect switches in the Window Effect page.

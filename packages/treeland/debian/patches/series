@@ -2,3 +2,6 @@
 11-round-xwayland-undecorated-windows.patch
 12-round-undecorated-wayland-toplevels.patch
 13-window-effects-and-gxde-portal.patch
+14-window-avoidance-and-version.patch
+15-disable-blur-during-close-shatter.patch
+16-window-avoidance-switches.patch

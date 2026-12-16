@@ -1,3 +1,29 @@
+treeland (0.12.4-0ubuntu5) resolute; urgency=medium
+
+  * Add 14-window-avoidance-and-version.patch: expose --version with the
+    -halcyon_rain suffix (0.12.4-halcyon_rain); implement collision push on
+    interactive move/resize (pushed windows follow with a fast critically
+    damped spring, return when no longer overlapping and are restored on
+    cancelled drags) and stacked-window avoidance on raise (only windows that
+    were stacked above the raised window slide aside and stay there; the
+    foreground window stays still).  Match the active workspace by ID.
+  * Add 15-disable-blur-during-close-shatter.patch: disable the full-size
+    blurred backdrop while the close-shatter fragment effect is active.
+  * Add 16-window-avoidance-switches.patch: add effectWindowStackedAvoidance,
+    effectWindowCollisionPush, effectWindowSlideFront and
+    effectWindowSlideBack DConfig switches.  Stacked avoidance and collision
+    push are independent and can be enabled together; slide front/back are
+    mutually exclusive with each other and with both avoidance switches.
+    Slide effects are quick continuous out-and-back animations: slide back
+    moves covering windows aside above the raised window and back behind it,
+    while slide front starts behind the covering windows, slides out, moves
+    above them and slides back over them.  Half-screen and quarter-screen
+    tiled windows participate, multiple covering windows are handled with
+    obstacles so they do not land on each other, and all targets stay inside
+    the work area (the top edge never goes above the screen).
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 16 Dec 2026 09:00:00 +0800
+
 treeland (0.12.4-0ubuntu4) resolute; urgency=medium
 
   * Carry 13-window-effects-and-gxde-portal.patch: add per-window drag

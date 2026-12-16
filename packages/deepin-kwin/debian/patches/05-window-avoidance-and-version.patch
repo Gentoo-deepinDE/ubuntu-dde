@@ -1,0 +1,1026 @@
+--- a/src/workspace.h
++++ b/src/workspace.h
+@@ -97,6 +97,7 @@
+ class TabBox;
+ }
+ 
++class WindowAvoidanceState;
+ class Window;
+ class Output;
+ class ColorMapper;
+@@ -325,6 +326,28 @@
+     QRectF adjustClientArea(Window *window, const QRectF &area) const;
+     QPointF adjustWindowPosition(Window *window, QPointF pos, bool unrestricted, double snapAdjust = 1.0);
+     QRectF adjustWindowSize(Window *window, QRectF moveResizeGeom, Gravity gravity);
++    void beginWindowAvoidance(Window *window);
++    QRectF adjustForWindowAvoidance(Window *window, const QRectF &geometry);
++    void finishWindowAvoidance(Window *window, bool restore);
++    QList<Window *> windowsAboveForRaise(Window *window) const;
++    void applyRaisedWindowEffects(Window *window, const QList<Window *> &coveringAbove);
++    void prepareSlideStacking(Window *active, const QList<Window *> &covering,
++                              bool slideFront);
++    void raiseWindowForSlide(Window *window);
++    void animateAvoidedWindow(Window *window, const QRectF &geometry);
++    void animateSlideWindow(Window *window, const QRectF &outGeometry,
++                            const QRectF &returnGeometry,
++                            Window *restackAtPeak = nullptr);
++    void finishSlideAnimations();
++    void stopAvoidedWindowAnimation(Window *window);
++    void advanceWindowAvoidanceAnimations();
++    bool windowSlideBackEnabled() const;
++    bool windowSlideFrontEnabled() const;
++    bool windowSlideEffectEnabled() const;
++    bool windowStackedAvoidanceEnabled() const;
++    bool windowCollisionPushEnabled() const;
++    void clearWindowAvoidanceEntries(bool restore);
++    QRectF updateWindowAvoidance(Window *active, const QRectF &proposed, bool clampActive);
+     void raiseWindow(Window *window, bool nogroup = false);
+     void lowerWindow(Window *window, bool nogroup = false);
+     void raiseWindowRequest(Window *window, NET::RequestSource src = NET::FromApplication, xcb_timestamp_t timestamp = 0);
+@@ -974,6 +997,8 @@
+     Window *m_activeWindow;
+     Window *m_lastActiveWindow;
+     Window *m_moveResizeWindow;
++    std::unique_ptr<WindowAvoidanceState> m_windowAvoidance;
++    QTimer *m_windowAvoidanceTimer = nullptr;
+ 
+     // Delay(ed) window focus timer and window
+     QTimer *delayFocusTimer;
+--- a/src/workspace.cpp
++++ b/src/workspace.cpp
+@@ -85,6 +85,7 @@
+ #include <QDBusObjectPath>
+ #include <QDBusPendingCall>
+ #include <QDBusPendingReply>
++#include <QDateTime>
+ #include <QFuture>
+ #include <QFutureWatcher>
+ #include <QtConcurrentRun>
+@@ -92,6 +93,10 @@
+ #include <QPainter>
+ #include <QFont>
+ 
++// std
++#include <algorithm>
++#include <cmath>
++
+ // xcb
+ #include <xcb/xinerama.h>
+ 
+@@ -121,6 +126,237 @@
+ namespace KWin
+ {
+ 
++class WindowAvoidanceState
++{
++public:
++    struct AvoidedWindow {
++        QPointer<Window> window;
++        QRectF originalGeometry;
++        QRectF targetGeometry;
++        int axis = 0; // 0: horizontal, 1: vertical
++        int sign = 1; // +1: right/down, -1: left/up
++    };
++    struct AvoidanceAnimation {
++        QPointer<Window> window;
++        QRectF targetGeometry;
++        QRectF returnGeometry;
++        bool hasReturnGeometry = false;
++        bool slideEffect = false;
++        QPointer<Window> restackAtPeak;
++        bool restacked = false;
++        QPointF startPos;
++        qreal elapsedMs = 0;
++        qreal durationMs = 0;
++        qreal x = 0;
++        qreal y = 0;
++        qreal vx = 0;
++        qreal vy = 0;
++    };
++
++    // Collision push (drag/resize) tracking only. Stacked avoidance and slide
++    // effects are one-shot moves that leave windows where they are.
++    QPointer<Window> collisionWindow;
++    QRectF lastGeometry;
++    QList<AvoidedWindow> avoidedWindows;
++    QList<AvoidanceAnimation> animations;
++    QPointer<Window> lastRaiseEffectWindow;
++    QList<QPointer<Window>> lastRaiseEffectCovering;
++    qint64 lastRaiseEffectTime = 0;
++};
++
++namespace {
++
++bool windowRectsOverlap(const QRectF &a, const QRectF &b)
++{
++    const qreal width = std::min(a.right(), b.right()) - std::max(a.left(), b.left());
++    const qreal height = std::min(a.bottom(), b.bottom()) - std::max(a.top(), b.top());
++    return width > 0.5 && height > 0.5;
++}
++
++void setAvoidedWindowGeometry(Window *window, const QRectF &geometry)
++{
++    if (!window)
++        return;
++    if (window->frameGeometry() == geometry)
++        return;
++    window->moveResize(geometry);
++}
++
++qreal windowRectsOverlapArea(const QRectF &a, const QRectF &b)
++{
++    const qreal width = std::max<qreal>(0.0, std::min(a.right(), b.right()) - std::max(a.left(), b.left()));
++    const qreal height = std::max<qreal>(0.0, std::min(a.bottom(), b.bottom()) - std::max(a.top(), b.top()));
++    return width * height;
++}
++
++// KWin Slide Back destination: move `moving` to the nearest side of
++// `revealed`, leaving a 20px gap, while keeping the whole window inside the
++// work area.  Among the four sides, prefer a non-overlapping placement and
++// then the smallest movement.
++QRectF slideAsideTarget(const QList<QRectF> &revealedRects, const QRectF &moving,
++                        const QRectF &area, const QList<QRectF> &obstacles)
++{
++    constexpr qreal gap = 20.0;
++    if (revealedRects.isEmpty())
++        return moving;
++
++    QRectF revealedUnion;
++    for (const QRectF &rect : revealedRects)
++        revealedUnion = revealedUnion.isNull() ? rect : revealedUnion.united(rect);
++
++    struct Choice {
++        QRectF target;
++        qreal overlap = 0;
++        qreal otherOverlap = 0;
++        qreal movement = 0;
++        int preference = 0;
++    };
++    QList<Choice> choices;
++    const QPointF delta = moving.center() - revealedUnion.center();
++
++    auto clampToArea = [&](QRectF target) {
++        if (area.isValid() && !area.isEmpty()) {
++            qreal x = target.left();
++            qreal y = target.top();
++            if (target.width() <= area.width())
++                x = qBound(area.left(), x, area.right() - target.width());
++            else
++                x = area.left();
++            if (target.height() <= area.height())
++                y = qBound(area.top(), y, area.bottom() - target.height());
++            else
++                y = area.top();
++            target.moveTopLeft(QPointF(std::round(x), std::round(y)));
++        }
++        return target;
++    };
++
++    auto addChoice = [&](QRectF target, int axis, int sign) {
++        target = clampToArea(target);
++        Choice choice;
++        choice.target = target;
++        for (const QRectF &rect : revealedRects)
++            choice.overlap += windowRectsOverlapArea(rect, target);
++        for (const QRectF &obstacle : obstacles)
++            choice.otherOverlap += windowRectsOverlapArea(obstacle, target);
++        choice.movement = qAbs(target.left() - moving.left())
++            + qAbs(target.top() - moving.top());
++        if (axis >= 0) {
++            const bool natural = axis == 0 ? ((sign > 0) == (delta.x() >= 0))
++                                           : ((sign > 0) == (delta.y() >= 0));
++            choice.preference = natural ? 0 : 1;
++        } else {
++            choice.preference = 1;
++        }
++        choices.append(choice);
++    };
++
++    for (const QRectF &revealed : revealedRects) {
++        for (int axis = 0; axis < 2; ++axis) {
++            for (int sign : { 1, -1 }) {
++                QRectF target = moving;
++                if (axis == 0) {
++                    if (sign > 0)
++                        target.moveLeft(revealed.right() + gap);
++                    else
++                        target.moveRight(revealed.left() - gap);
++                } else {
++                    if (sign > 0)
++                        target.moveTop(revealed.bottom() + gap);
++                    else
++                        target.moveBottom(revealed.top() - gap);
++                }
++                addChoice(target, axis, sign);
++            }
++        }
++    }
++
++    if (area.isValid() && !area.isEmpty()) {
++        const QRectF base = moving;
++        auto cornerTarget = [&](qreal x, qreal y) {
++            QRectF target = base;
++            target.moveTopLeft(QPointF(x, y));
++            return target;
++        };
++        addChoice(cornerTarget(area.left(), area.top()), -1, 0);
++        addChoice(cornerTarget(area.right() - base.width(), area.top()), -1, 0);
++        addChoice(cornerTarget(area.left(), area.bottom() - base.height()), -1, 0);
++        addChoice(cornerTarget(area.right() - base.width(),
++                               area.bottom() - base.height()), -1, 0);
++    }
++
++    std::stable_sort(choices.begin(), choices.end(), [](const Choice &a, const Choice &b) {
++        const qreal ao = qRound(a.overlap * 100.0) / 100.0;
++        const qreal bo = qRound(b.overlap * 100.0) / 100.0;
++        if (ao != bo)
++            return ao < bo;
++        const qreal aoo = qRound(a.otherOverlap * 100.0) / 100.0;
++        const qreal boo = qRound(b.otherOverlap * 100.0) / 100.0;
++        if (aoo != boo)
++            return aoo < boo;
++        if (qAbs(a.movement - b.movement) > 0.5)
++            return a.movement < b.movement;
++        if (a.preference != b.preference)
++            return a.preference < b.preference;
++        return a.movement < b.movement;
++    });
++    if (choices.isEmpty())
++        return moving;
++    return choices.first().target;
++}
++
++bool isWindowAvoidanceTarget(Window *window)
++{
++    if (!window || !window->isShown() || window->isMinimized())
++        return false;
++    if (!window->isOnCurrentDesktop() || !window->isOnCurrentActivity())
++        return false;
++    if (window->isUnmanaged() || window->isInternal())
++        return false;
++    if (window->isSpecialWindow() || window->isDesktop() || window->isDock()
++        || window->isSplash() || window->isToolbar() || window->isMenu()
++        || window->isDropdownMenu() || window->isNotification()
++        || window->isCriticalNotification() || window->isOnScreenDisplay()
++        || window->isAppletPopup() || window->isPopupWindow())
++        return false;
++    if (window->isFullScreen() || window->isShade())
++        return false;
++    // Half-screen and quarter-screen (quick-tiled) windows participate in
++    // avoidance and slide effects; only fully maximized windows are excluded.
++    if (window->maximizeMode() != MaximizeRestore)
++        return false;
++    if (window->isInteractiveMove() || window->isInteractiveResize())
++        return false;
++    return true;
++}
++
++bool isWindowAvoidanceCandidate(Window *window, Window *active, const Output *activeOutput)
++{
++    if (!window || window == active || !window->isShown() || window->isMinimized())
++        return false;
++    if (!window->isOnCurrentDesktop() || !window->isOnCurrentActivity())
++        return false;
++    if (window->isUnmanaged() || window->isInternal())
++        return false;
++    if (window->isSpecialWindow() || window->isDesktop() || window->isDock()
++        || window->isSplash() || window->isToolbar() || window->isMenu()
++        || window->isDropdownMenu() || window->isNotification()
++        || window->isCriticalNotification() || window->isOnScreenDisplay()
++        || window->isAppletPopup() || window->isPopupWindow())
++        return false;
++    if (window->isFullScreen() || window->isShade())
++        return false;
++    if (window->maximizeMode() != MaximizeRestore)
++        return false;
++    if (window->isInteractiveMove() || window->isInteractiveResize())
++        return false;
++    if (activeOutput && window->output() && window->output() != activeOutput)
++        return false;
++    return true;
++}
++
++} // namespace
++
+ X11EventFilterContainer::X11EventFilterContainer(X11EventFilter *filter)
+     : m_filter(filter)
+ {
+@@ -170,6 +406,7 @@
+     , m_activeWindow(nullptr)
+     , m_lastActiveWindow(nullptr)
+     , m_moveResizeWindow(nullptr)
++    , m_windowAvoidance(std::make_unique<WindowAvoidanceState>())
+     , m_delayFocusWindow(nullptr)
+     , force_restacking(false)
+     , showing_desktop(false)
+@@ -4351,6 +4588,627 @@
+     return moveResizeGeom;
+ }
+ 
++bool Workspace::windowSlideBackEnabled() const
++{
++    const KConfigGroup group(kwinApp()->config(), QStringLiteral("Windows"));
++    return group.readEntry(QStringLiteral("WindowSlideBack"), false);
++}
++
++bool Workspace::windowSlideFrontEnabled() const
++{
++    if (windowSlideBackEnabled())
++        return false;
++    const KConfigGroup group(kwinApp()->config(), QStringLiteral("Windows"));
++    return group.readEntry(QStringLiteral("WindowSlideFront"), false);
++}
++
++bool Workspace::windowSlideEffectEnabled() const
++{
++    const KConfigGroup group(kwinApp()->config(), QStringLiteral("Windows"));
++    return group.readEntry(QStringLiteral("WindowSlideBack"), false)
++        || group.readEntry(QStringLiteral("WindowSlideFront"), false);
++}
++
++bool Workspace::windowStackedAvoidanceEnabled() const
++{
++    if (windowSlideEffectEnabled())
++        return false;
++    const KConfigGroup group(kwinApp()->config(), QStringLiteral("Windows"));
++    return group.readEntry(QStringLiteral("WindowStackedAvoidance"), true);
++}
++
++bool Workspace::windowCollisionPushEnabled() const
++{
++    if (windowSlideEffectEnabled())
++        return false;
++    const KConfigGroup group(kwinApp()->config(), QStringLiteral("Windows"));
++    return group.readEntry(QStringLiteral("WindowCollisionPush"), false);
++}
++
++void Workspace::clearWindowAvoidanceEntries(bool restore)
++{
++    if (!m_windowAvoidance)
++        return;
++    auto &avoided = m_windowAvoidance->avoidedWindows;
++    if (restore) {
++        for (const auto &entry : std::as_const(avoided))
++            animateAvoidedWindow(entry.window, entry.originalGeometry);
++    }
++    avoided.clear();
++}
++
++void Workspace::beginWindowAvoidance(Window *window)
++{
++    if (!m_windowAvoidance)
++        m_windowAvoidance = std::make_unique<WindowAvoidanceState>();
++    finishSlideAnimations();
++    if (!windowCollisionPushEnabled())
++        return;
++    if (m_windowAvoidance->collisionWindow != window) {
++        clearWindowAvoidanceEntries(true);
++        m_windowAvoidance->collisionWindow = window;
++    }
++    m_windowAvoidance->lastGeometry = window ? window->moveResizeGeometry() : QRectF();
++}
++
++void Workspace::prepareSlideStacking(Window *active, const QList<Window *> &covering,
++                                     bool slideFront)
++{
++    if (!active || covering.isEmpty())
++        return;
++    if (slideFront) {
++        if (!unconstrained_stacking_order.contains(active))
++            return;
++        Window *reference = covering.constFirst();
++        if (!unconstrained_stacking_order.contains(reference))
++            return;
++        unconstrained_stacking_order.removeAll(active);
++        const int index = unconstrained_stacking_order.indexOf(reference);
++        unconstrained_stacking_order.insert(index, active);
++    } else {
++        for (Window *other : covering) {
++            if (!other || !unconstrained_stacking_order.contains(other))
++                continue;
++            unconstrained_stacking_order.removeAll(other);
++            unconstrained_stacking_order.append(other);
++        }
++    }
++    updateStackingOrder();
++}
++
++void Workspace::raiseWindowForSlide(Window *window)
++{
++    if (!window || !unconstrained_stacking_order.contains(window))
++        return;
++    unconstrained_stacking_order.removeAll(window);
++    unconstrained_stacking_order.append(window);
++    updateStackingOrder();
++}
++
++void Workspace::animateAvoidedWindow(Window *window, const QRectF &targetGeometry)
++{
++    animateSlideWindow(window, targetGeometry, QRectF());
++}
++
++void Workspace::animateSlideWindow(Window *window, const QRectF &outGeometry,
++                                   const QRectF &returnGeometry,
++                                   Window *restackAtPeak)
++{
++    if (!window)
++        return;
++    if (!m_windowAvoidance)
++        m_windowAvoidance = std::make_unique<WindowAvoidanceState>();
++
++    const bool hasReturn = returnGeometry.isValid();
++    const qreal factor = options ? options->animationTimeFactor() : 1.0;
++    if (factor < 0.25) {
++        stopAvoidedWindowAnimation(window);
++        if (restackAtPeak)
++            raiseWindowForSlide(restackAtPeak);
++        if (hasReturn) {
++            setAvoidedWindowGeometry(window, returnGeometry);
++        } else {
++            setAvoidedWindowGeometry(window, outGeometry);
++        }
++        return;
++    }
++
++    auto &animations = m_windowAvoidance->animations;
++    auto it = std::find_if(animations.begin(), animations.end(),
++                           [window](const WindowAvoidanceState::AvoidanceAnimation &animation) {
++                               return animation.window == window;
++                           });
++    const qreal slideDuration = 300.0 / qMax(0.25, factor);
++    if (it == animations.end()) {
++        if (window->frameGeometry().topLeft() == outGeometry.topLeft() && !hasReturn) {
++            if (restackAtPeak)
++                raiseWindowForSlide(restackAtPeak);
++            return;
++        }
++        WindowAvoidanceState::AvoidanceAnimation animation;
++        animation.window = window;
++        animation.targetGeometry = outGeometry;
++        animation.returnGeometry = returnGeometry;
++        animation.hasReturnGeometry = hasReturn;
++        animation.slideEffect = hasReturn;
++        animation.restackAtPeak = hasReturn ? restackAtPeak : nullptr;
++        animation.restacked = false;
++        animation.startPos = window->frameGeometry().topLeft();
++        animation.durationMs = slideDuration;
++        animation.x = window->frameGeometry().x();
++        animation.y = window->frameGeometry().y();
++        animations.append(animation);
++    } else {
++        it->targetGeometry = outGeometry;
++        it->returnGeometry = returnGeometry;
++        it->hasReturnGeometry = hasReturn;
++        it->slideEffect = hasReturn;
++        it->restackAtPeak = hasReturn ? restackAtPeak : nullptr;
++        it->restacked = false;
++        it->startPos = window->frameGeometry().topLeft();
++        it->elapsedMs = 0;
++        it->durationMs = slideDuration;
++        it->x = window->frameGeometry().x();
++        it->y = window->frameGeometry().y();
++        it->vx = 0;
++        it->vy = 0;
++    }
++
++    if (!m_windowAvoidanceTimer) {
++        m_windowAvoidanceTimer = new QTimer(this);
++        m_windowAvoidanceTimer->setInterval(16);
++        connect(m_windowAvoidanceTimer, &QTimer::timeout,
++                this, &Workspace::advanceWindowAvoidanceAnimations);
++    }
++    if (!m_windowAvoidanceTimer->isActive())
++        m_windowAvoidanceTimer->start();
++}
++
++void Workspace::finishSlideAnimations()
++{
++    if (!m_windowAvoidance)
++        return;
++    auto &animations = m_windowAvoidance->animations;
++    bool hadSlide = false;
++    for (auto it = animations.begin(); it != animations.end();) {
++        if (!it->slideEffect) {
++            ++it;
++            continue;
++        }
++        hadSlide = true;
++        if (it->window)
++            setAvoidedWindowGeometry(it->window, it->returnGeometry);
++        if (it->restackAtPeak)
++            raiseWindowForSlide(it->restackAtPeak);
++        it = animations.erase(it);
++    }
++    if (hadSlide && animations.isEmpty() && m_windowAvoidanceTimer)
++        m_windowAvoidanceTimer->stop();
++}
++
++void Workspace::stopAvoidedWindowAnimation(Window *window)
++{
++    if (!m_windowAvoidance)
++        return;
++    auto &animations = m_windowAvoidance->animations;
++    animations.removeIf([window](const WindowAvoidanceState::AvoidanceAnimation &animation) {
++        return !animation.window || animation.window == window;
++    });
++    if (animations.isEmpty() && m_windowAvoidanceTimer)
++        m_windowAvoidanceTimer->stop();
++}
++
++void Workspace::advanceWindowAvoidanceAnimations()
++{
++    if (!m_windowAvoidance) {
++        if (m_windowAvoidanceTimer)
++            m_windowAvoidanceTimer->stop();
++        return;
++    }
++
++    const qreal factor = options ? options->animationTimeFactor() : 1.0;
++    const qreal springConstant = 1600.0 / qMax(0.25, factor);
++    const qreal dampingCoefficient = 2.0 * std::sqrt(springConstant);
++    constexpr qreal dt = 1.0 / 60.0;
++    auto &animations = m_windowAvoidance->animations;
++
++    for (auto it = animations.begin(); it != animations.end();) {
++        Window *window = it->window;
++        if (!window || window->isInteractiveMove() || window->isInteractiveResize()) {
++            it = animations.erase(it);
++            continue;
++        }
++
++        if (it->slideEffect) {
++            it->elapsedMs += 16.0;
++            const qreal p = qBound(0.0, it->elapsedMs / qMax(1.0, it->durationMs), 1.0);
++            if (p >= 0.5 && it->restackAtPeak && !it->restacked) {
++                raiseWindowForSlide(it->restackAtPeak);
++                it->restacked = true;
++            }
++            const qreal swing = std::sin(3.14159265358979323846 * p);
++            const qreal smooth = p * p * (3.0 - 2.0 * p);
++            const QPointF pos = it->startPos
++                + (it->targetGeometry.topLeft() - it->startPos) * swing
++                + (it->returnGeometry.topLeft() - it->startPos) * smooth;
++            if (p >= 1.0) {
++                if (it->restackAtPeak && !it->restacked)
++                    raiseWindowForSlide(it->restackAtPeak);
++                setAvoidedWindowGeometry(window, it->returnGeometry);
++                it = animations.erase(it);
++            } else {
++                QRectF geometry = it->targetGeometry;
++                geometry.moveTopLeft(QPointF(std::round(pos.x()), std::round(pos.y())));
++                setAvoidedWindowGeometry(window, geometry);
++                ++it;
++            }
++            continue;
++        }
++
++        const qreal ax = springConstant * (it->targetGeometry.x() - it->x)
++            - dampingCoefficient * it->vx;
++        const qreal ay = springConstant * (it->targetGeometry.y() - it->y)
++            - dampingCoefficient * it->vy;
++        it->vx += ax * dt;
++        it->vy += ay * dt;
++        it->x += it->vx * dt;
++        it->y += it->vy * dt;
++
++        QRectF geometry = it->targetGeometry;
++        geometry.moveTopLeft(QPointF(std::round(it->x), std::round(it->y)));
++        setAvoidedWindowGeometry(window, geometry);
++
++        const bool settled = qAbs(it->x - it->targetGeometry.x()) < 0.5
++            && qAbs(it->y - it->targetGeometry.y()) < 0.5
++            && qAbs(it->vx) < 1.0 && qAbs(it->vy) < 1.0;
++        if (settled) {
++            setAvoidedWindowGeometry(window, it->targetGeometry);
++            it = animations.erase(it);
++        } else {
++            ++it;
++        }
++    }
++
++    if (animations.isEmpty() && m_windowAvoidanceTimer)
++        m_windowAvoidanceTimer->stop();
++}
++
++QList<Window *> Workspace::windowsAboveForRaise(Window *window) const
++{
++    QList<Window *> result;
++    if (!window || !isWindowAvoidanceTarget(window))
++        return result;
++    const int index = stacking_order.indexOf(window);
++    if (index < 0)
++        return result;
++    const Output *activeOutput = outputAt(window->frameGeometry().center());
++    if (!activeOutput)
++        activeOutput = window->output();
++    for (int i = index + 1; i < stacking_order.size(); ++i) {
++        Window *other = stacking_order.at(i);
++        if (!isWindowAvoidanceCandidate(other, window, activeOutput))
++            continue;
++        if (other->keepAbove())
++            continue;
++        if (!windowRectsOverlap(window->frameGeometry(), other->frameGeometry()))
++            continue;
++        result.append(other);
++    }
++    return result;
++}
++
++void Workspace::applyRaisedWindowEffects(Window *window, const QList<Window *> &coveringAbove)
++{
++    if (!m_windowAvoidance)
++        m_windowAvoidance = std::make_unique<WindowAvoidanceState>();
++    if (!isWindowAvoidanceTarget(window))
++        return;
++    if (!(windowSlideEffectEnabled() || windowStackedAvoidanceEnabled()))
++        return;
++
++    const Output *activeOutput = outputAt(window->frameGeometry().center());
++    if (!activeOutput)
++        activeOutput = window->output();
++
++    QList<Window *> covering;
++    for (Window *other : coveringAbove) {
++        if (!isWindowAvoidanceCandidate(other, window, activeOutput))
++            continue;
++        if (other->keepAbove())
++            continue;
++        if (!windowRectsOverlap(window->frameGeometry(), other->frameGeometry()))
++            continue;
++        if (!covering.contains(other))
++            covering.append(other);
++    }
++    if (covering.isEmpty())
++        return;
++
++    const qint64 now = QDateTime::currentMSecsSinceEpoch();
++    if (m_windowAvoidance->lastRaiseEffectWindow == window
++        && m_windowAvoidance->lastRaiseEffectTime > 0
++        && now - m_windowAvoidance->lastRaiseEffectTime < 1000) {
++        bool sameCovering = m_windowAvoidance->lastRaiseEffectCovering.size() == covering.size();
++        for (int i = 0; sameCovering && i < covering.size(); ++i)
++            sameCovering = m_windowAvoidance->lastRaiseEffectCovering.at(i) == covering.at(i);
++        if (sameCovering)
++            return;
++    }
++    m_windowAvoidance->lastRaiseEffectWindow = window;
++    m_windowAvoidance->lastRaiseEffectCovering.clear();
++    for (Window *other : covering)
++        m_windowAvoidance->lastRaiseEffectCovering.append(other);
++    m_windowAvoidance->lastRaiseEffectTime = now;
++    finishSlideAnimations();
++
++    QList<QRectF> staticObstacles;
++    for (Window *other : std::as_const(m_allClients)) {
++        if (other == window || covering.contains(other))
++            continue;
++        if (!isWindowAvoidanceCandidate(other, window, activeOutput))
++            continue;
++        staticObstacles.append(other->frameGeometry());
++    }
++
++    if (windowSlideFrontEnabled()) {
++        QList<QRectF> coverRects;
++        for (Window *other : covering)
++            coverRects.append(other->frameGeometry());
++        const QRectF original = window->frameGeometry();
++        const QRectF area = window->output()
++            ? clientArea(MaximizeArea, window, window->output())
++            : clientArea(MaximizeArea, window);
++        const QRectF target = slideAsideTarget(coverRects, original, area, staticObstacles);
++        // Slide front (back -> front): start behind the covering window(s),
++        // slide out from under them, then move above them at the midpoint and
++        // slide back over them to the original place.
++        prepareSlideStacking(window, covering, true);
++        animateSlideWindow(window, target, original, window);
++        return;
++    }
++
++    // Slide back (front -> back) slides covering windows out above the raised
++    // window, then puts the raised window back on top at the midpoint so the
++    // covering windows slide back behind it.  Stacked-window avoidance uses
++    // the same displacement but leaves the windows there.
++    const bool slideBack = windowSlideBackEnabled();
++    if (slideBack)
++        prepareSlideStacking(window, covering, false);
++    const QList<QRectF> activeRects{ window->frameGeometry() };
++    QList<QRectF> placedObstacles = staticObstacles;
++    for (Window *other : covering) {
++        const QRectF original = other->frameGeometry();
++        const QRectF area = other->output()
++            ? clientArea(MaximizeArea, other, other->output())
++            : clientArea(MaximizeArea, other);
++        const QRectF target = slideAsideTarget(activeRects, original, area,
++                                               placedObstacles);
++        placedObstacles.append(target);
++        if (slideBack)
++            animateSlideWindow(other, target, original, window);
++        else
++            animateAvoidedWindow(other, target);
++    }
++}
++
++QRectF Workspace::updateWindowAvoidance(Window *active, const QRectF &proposedGeometry,
++                                        bool clampActive)
++{
++    if (!active || !m_windowAvoidance)
++        return proposedGeometry;
++
++    auto &state = *m_windowAvoidance;
++    QRectF proposed = proposedGeometry;
++    const Output *activeOutput = outputAt(proposed.center());
++    if (!activeOutput)
++        activeOutput = active->output();
++
++    auto &avoided = state.avoidedWindows;
++    avoided.removeIf([](const auto &entry) { return !entry.window; });
++
++    for (auto it = avoided.begin(); it != avoided.end();) {
++        Window *other = it->window;
++        if (!isWindowAvoidanceCandidate(other, active, activeOutput)
++            || !windowRectsOverlap(proposed, it->originalGeometry)) {
++            if (other)
++                animateAvoidedWindow(other, it->originalGeometry);
++            it = avoided.erase(it);
++        } else {
++            ++it;
++        }
++    }
++
++    auto targetFor = [&](Window *other, const QRectF &original, int axis, int sign) {
++        QRectF target = original;
++        if (axis == 0) {
++            if (sign > 0)
++                target.moveLeft(proposed.right());
++            else
++                target.moveRight(proposed.left());
++        } else {
++            if (sign > 0)
++                target.moveTop(proposed.bottom());
++            else
++                target.moveBottom(proposed.top());
++        }
++        if (other) {
++            const QRectF area = other->output()
++                ? clientArea(MaximizeArea, other, other->output())
++                : clientArea(MaximizeArea, other);
++            if (area.isValid() && !area.isEmpty()) {
++                qreal x = target.left();
++                qreal y = target.top();
++                if (target.width() <= area.width())
++                    x = qBound(area.left(), x, area.right() - target.width());
++                else
++                    x = area.left();
++                if (target.height() <= area.height())
++                    y = qBound(area.top(), y, area.bottom() - target.height());
++                else
++                    y = area.top();
++                target.moveTopLeft(QPointF(std::round(x), std::round(y)));
++            }
++        }
++        return target;
++    };
++
++    auto overlapArea = [](const QRectF &a, const QRectF &b) {
++        const qreal w = std::max<qreal>(0.0, std::min(a.right(), b.right()) - std::max(a.left(), b.left()));
++        const qreal h = std::max<qreal>(0.0, std::min(a.bottom(), b.bottom()) - std::max(a.top(), b.top()));
++        return w * h;
++    };
++
++    auto findAvoided = [&avoided](Window *candidate) {
++        for (int i = 0; i < avoided.size(); ++i) {
++            if (avoided[i].window == candidate)
++                return i;
++        }
++        return -1;
++    };
++
++    const QList<Window *> clients = m_allClients;
++    for (Window *other : clients) {
++        if (!isWindowAvoidanceCandidate(other, active, activeOutput))
++            continue;
++        const QRectF original = other->frameGeometry();
++        if (!windowRectsOverlap(proposed, original))
++            continue;
++        if (findAvoided(other) >= 0)
++            continue;
++
++        struct Choice {
++            int axis = 0;
++            int sign = 1;
++            qreal overlap = 0;
++            qreal movement = 0;
++            int preference = 0;
++        };
++        QList<Choice> choices;
++        const QPointF delta = original.center() - proposed.center();
++        for (int axis = 0; axis < 2; ++axis) {
++            for (int sign : { 1, -1 }) {
++                const QRectF target = targetFor(other, original, axis, sign);
++                Choice choice;
++                choice.axis = axis;
++                choice.sign = sign;
++                choice.overlap = overlapArea(proposed, target);
++                choice.movement = qAbs(target.left() - original.left())
++                    + qAbs(target.top() - original.top());
++                const bool natural = axis == 0 ? ((sign > 0) == (delta.x() >= 0))
++                                               : ((sign > 0) == (delta.y() >= 0));
++                choice.preference = natural ? 0 : 1;
++                choices.append(choice);
++            }
++        }
++        std::stable_sort(choices.begin(), choices.end(), [](const Choice &a, const Choice &b) {
++            const qreal ao = qRound(a.overlap * 100.0) / 100.0;
++            const qreal bo = qRound(b.overlap * 100.0) / 100.0;
++            if (ao != bo)
++                return ao < bo;
++            if (a.preference != b.preference)
++                return a.preference < b.preference;
++            return a.movement < b.movement;
++        });
++        if (choices.isEmpty())
++            continue;
++
++        WindowAvoidanceState::AvoidedWindow entry;
++        entry.window = other;
++        entry.originalGeometry = original;
++        entry.axis = choices.first().axis;
++        entry.sign = choices.first().sign;
++        avoided.append(entry);
++    }
++
++    auto applyTargets = [&]() {
++        for (auto &entry : avoided) {
++            if (Window *other = entry.window) {
++                const QRectF target = targetFor(other, entry.originalGeometry,
++                                                entry.axis, entry.sign);
++                entry.targetGeometry = target;
++                animateAvoidedWindow(other, target);
++            }
++        }
++    };
++    applyTargets();
++
++    if (clampActive) {
++        for (int pass = 0; pass < 3; ++pass) {
++            bool changed = false;
++            for (const auto &entry : avoided) {
++                Window *other = entry.window;
++                if (!other)
++                    continue;
++                const QRectF otherGeometry =
++                    entry.targetGeometry.isValid() ? entry.targetGeometry : other->frameGeometry();
++                if (!windowRectsOverlap(proposed, otherGeometry))
++                    continue;
++
++                QRectF adjusted = proposed;
++                if (entry.axis == 0) {
++                    if (entry.sign > 0)
++                        adjusted.moveLeft(adjusted.left() - (adjusted.right() - otherGeometry.left()));
++                    else
++                        adjusted.moveLeft(adjusted.left() + (otherGeometry.right() - adjusted.left()));
++                } else {
++                    if (entry.sign > 0)
++                        adjusted.moveTop(adjusted.top() - (adjusted.bottom() - otherGeometry.top()));
++                    else
++                        adjusted.moveTop(adjusted.top() + (otherGeometry.bottom() - adjusted.top()));
++                }
++                adjusted.moveTopLeft(QPointF(std::round(adjusted.x()), std::round(adjusted.y())));
++                if (adjusted.topLeft() != proposed.topLeft()) {
++                    proposed = adjusted;
++                    changed = true;
++                }
++            }
++            applyTargets();
++            if (!changed)
++                break;
++        }
++
++        for (auto it = avoided.begin(); it != avoided.end();) {
++            if (!windowRectsOverlap(proposed, it->originalGeometry)) {
++                animateAvoidedWindow(it->window, it->originalGeometry);
++                it = avoided.erase(it);
++            } else {
++                ++it;
++            }
++        }
++    }
++
++    state.lastGeometry = proposed;
++    return proposed;
++}
++
++QRectF Workspace::adjustForWindowAvoidance(Window *window, const QRectF &proposedGeometry)
++{
++    if (!m_windowAvoidance || !windowCollisionPushEnabled()) {
++        if (m_windowAvoidance
++            && (!m_windowAvoidance->avoidedWindows.isEmpty()
++                || m_windowAvoidance->collisionWindow)) {
++            clearWindowAvoidanceEntries(false);
++            m_windowAvoidance->collisionWindow = nullptr;
++            m_windowAvoidance->lastGeometry = QRectF();
++        }
++        return proposedGeometry;
++    }
++    if (m_windowAvoidance->collisionWindow != window) {
++        clearWindowAvoidanceEntries(true);
++        m_windowAvoidance->collisionWindow = window;
++    }
++    return updateWindowAvoidance(window, proposedGeometry, window->isInteractiveMove());
++}
++
++void Workspace::finishWindowAvoidance(Window *window, bool restore)
++{
++    if (!m_windowAvoidance || m_windowAvoidance->collisionWindow != window)
++        return;
++    clearWindowAvoidanceEntries(restore);
++    m_windowAvoidance->collisionWindow = nullptr;
++    m_windowAvoidance->lastGeometry = QRectF();
++}
++
+ /**
+  * Marks the window as being moved or resized by the user.
+  */
+--- a/src/layers.cpp
++++ b/src/layers.cpp
+@@ -357,21 +357,30 @@
+     }
+     window->cancelAutoRaise();
+ 
+-    StackingUpdatesBlocker blocker(this);
++    QList<Window *> coveringAbove;
++    if (!nogroup)
++        coveringAbove = windowsAboveForRaise(window);
+ 
+-    if (!nogroup && window->isTransient()) {
+-        QList<Window *> transients;
+-        Window *transient_parent = window;
+-        while ((transient_parent = transient_parent->transientFor())) {
+-            transients << transient_parent;
+-        }
+-        for (const auto &transient_parent : std::as_const(transients)) {
+-            raiseWindow(transient_parent, true);
++    {
++        StackingUpdatesBlocker blocker(this);
++
++        if (!nogroup && window->isTransient()) {
++            QList<Window *> transients;
++            Window *transient_parent = window;
++            while ((transient_parent = transient_parent->transientFor())) {
++                transients << transient_parent;
++            }
++            for (const auto &transient_parent : std::as_const(transients)) {
++                raiseWindow(transient_parent, true);
++            }
+         }
++
++        unconstrained_stacking_order.removeAll(window);
++        unconstrained_stacking_order.append(window);
+     }
+ 
+-    unconstrained_stacking_order.removeAll(window);
+-    unconstrained_stacking_order.append(window);
++    if (!nogroup && !coveringAbove.isEmpty())
++        applyRaisedWindowEffects(window, coveringAbove);
+ }
+ 
+ void Workspace::raiseWindowWithinApplication(Window *window)
+--- a/src/window.cpp
++++ b/src/window.cpp
+@@ -2024,6 +2024,7 @@
+         workspace()->getSplitManage()->resetNumSplitWin(this);
+ 
+     updateElectricGeometryRestore();
++    workspace()->beginWindowAvoidance(this);
+     Q_EMIT clientStartUserMovedResized(this);
+     if (workspace()->screenEdges()->isDesktopSwitchingMovingClients()) {
+         workspace()->screenEdges()->reserveDesktopSwitching(true, Qt::Vertical | Qt::Horizontal);
+@@ -2042,6 +2043,7 @@
+     const bool wasMove = isInteractiveMove();
+     GeometryUpdatesBlocker blocker(this);
+     leaveInteractiveMoveResize();
++    workspace()->finishWindowAvoidance(this, cancel);
+ 
+     doFinishInteractiveMoveResize();
+ 
+@@ -2661,6 +2663,9 @@
+         Q_UNREACHABLE();
+     }
+ 
++    if (isInteractiveMoveResize())
++        nextMoveResizeGeom = workspace()->adjustForWindowAvoidance(this, nextMoveResizeGeom);
++
+     if (nextMoveResizeGeom != currentMoveResizeGeom) {
+         if (s_placeholderWindow && s_placeholderWindow->takeOver(window())) {
+             moveResize(nextMoveResizeGeom);
+--- a/src/config-kwin.h.cmake
++++ b/src/config-kwin.h.cmake
+@@ -8,7 +8,7 @@
+ #cmakedefine01 KWIN_BUILD_ACTIVITIES
+ #define KWIN_CONFIG "kwinrc"
+ #define KWIN_DVERSION "${DVERSION}"
+-#define KWIN_VERSION_STRING "${PROJECT_VERSION}"
++#define KWIN_VERSION_STRING "${PROJECT_VERSION}-halcyon_rain"
+ #define KWIN_EVENTLOG_VERSION "${EVENTLOG_VERSION}"
+ #define XCB_VERSION_STRING "${XCB_VERSION}"
+ #define KWIN_KILLER_BIN "${CMAKE_INSTALL_FULL_LIBEXECDIR}/kwin_killer_helper"

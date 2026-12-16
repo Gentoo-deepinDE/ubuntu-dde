@@ -1,0 +1,1067 @@
+--- a/src/core/rootsurfacecontainer.cpp
++++ b/src/core/rootsurfacecontainer.cpp
+@@ -13,6 +13,7 @@
+ #include "surface/surfacewrapper.h"
+ #include "treelandconfig.hpp"
+ #include "treelanduserconfig.hpp"
++#include "dconfig/effectlevel.h"
+ #include "workspace/workspace.h"
+ 
+ #include <wcursor.h>
+@@ -25,12 +26,309 @@
+ #include <wseat.h>
+ #include <winputdevice.h>
+ 
++#include <QDateTime>
+ #include <QQuickWindow>
+ 
+ WAYLIB_SERVER_USE_NAMESPACE
+ 
+ namespace {
+ 
++bool windowRectsOverlap(const QRectF &a, const QRectF &b)
++{
++    const qreal width = std::min(a.right(), b.right()) - std::max(a.left(), b.left());
++    const qreal height = std::min(a.bottom(), b.bottom()) - std::max(a.top(), b.top());
++    return width > 0.5 && height > 0.5;
++}
++
++qreal windowRectsOverlapArea(const QRectF &a, const QRectF &b)
++{
++    const qreal width = std::max<qreal>(0.0, std::min(a.right(), b.right()) - std::max(a.left(), b.left()));
++    const qreal height = std::max<qreal>(0.0, std::min(a.bottom(), b.bottom()) - std::max(a.top(), b.top()));
++    return width * height;
++}
++
++bool windowSlideBackEnabled()
++{
++    auto *server = WaylandServer::instance();
++    return server && server->isEffectEnabled(server->config(), EffectLevel::WindowSlideBack);
++}
++
++bool windowSlideFrontEnabled()
++{
++    // The two slide modes are mutually exclusive; slide back wins if both
++    // configuration bits are somehow enabled at once.
++    if (windowSlideBackEnabled())
++        return false;
++    auto *server = WaylandServer::instance();
++    return server && server->isEffectEnabled(server->config(), EffectLevel::WindowSlideFront);
++}
++
++bool windowSlideEffectEnabled()
++{
++    auto *server = WaylandServer::instance();
++    return server
++        && (server->isEffectEnabled(server->config(), EffectLevel::WindowSlideBack)
++            || server->isEffectEnabled(server->config(), EffectLevel::WindowSlideFront));
++}
++
++bool windowStackedAvoidanceEnabled()
++{
++    auto *server = WaylandServer::instance();
++    return server && !windowSlideEffectEnabled()
++        && server->isEffectEnabled(server->config(), EffectLevel::WindowStackedAvoidance);
++}
++
++bool windowCollisionPushEnabled()
++{
++    auto *server = WaylandServer::instance();
++    return server && !windowSlideEffectEnabled()
++        && server->isEffectEnabled(server->config(), EffectLevel::WindowCollisionPush);
++}
++
++bool isNormalAvoidanceWindow(SurfaceWrapper *surface)
++{
++    if (!surface || !surface->shellSurface())
++        return false;
++    const auto type = surface->type();
++    if (type != SurfaceWrapper::Type::XdgToplevel && type != SurfaceWrapper::Type::XWayland)
++        return false;
++    // Normal free-floating windows plus half-screen and quarter-screen tiled
++    // windows participate in avoidance and slide effects.
++    return surface->isNormal() || surface->isTiling();
++}
++
++bool isWindowAvoidanceCandidate(SurfaceWrapper *surface, SurfaceWrapper *active,
++                                Output *activeOutput, int currentWorkspace)
++{
++    if (!surface || surface == active || !isNormalAvoidanceWindow(surface))
++        return false;
++    if (surface->isXWaylandBypassManager() || surface->isMinimized())
++        return false;
++    if (surface->isInputPopupLike() || surface->isIMCandidatePanel() || surface->isSnapMask())
++        return false;
++    if (surface->workspaceId() != -1 && currentWorkspace >= 0
++        && !surface->showOnWorkspace(currentWorkspace))
++        return false;
++    if (activeOutput && surface->ownsOutput() && surface->ownsOutput() != activeOutput)
++        return false;
++    if (surface->isAnimationRunning() || surface->isWindowAnimationRunning())
++        return false;
++    return true;
++}
++
++QRectF clampAvoidanceTargetToOutput(SurfaceWrapper *surface, QRectF target)
++{
++    if (!surface)
++        return target;
++    Output *output = surface->ownsOutput();
++    if (!output && WaylandServer::instance()) {
++        // Fall back to the output under the window center if ownsOutput has not
++        // been updated yet, so the top edge can never escape the screen.
++        if (auto *root = WaylandServer::instance()->rootContainer())
++            output = root->outputAt(surface->geometry().center());
++    }
++    if (output) {
++        const QRectF area = output->validGeometry();
++        if (area.isValid() && !area.isEmpty()) {
++            qreal x = target.left();
++            qreal y = target.top();
++            if (target.width() <= area.width())
++                x = qBound(area.left(), x, area.right() - target.width());
++            else
++                x = area.left();
++            if (target.height() <= area.height())
++                y = qBound(area.top(), y, area.bottom() - target.height());
++            else
++                y = area.top();
++            target.moveTopLeft(surface->alignToPixelGrid(QPointF(x, y)));
++        }
++    }
++    return target;
++}
++
++// KWin Slide Back destination: move `movingWindow` to the nearest side of
++// `revealed`, leaving a 20px gap, while keeping the whole window inside the
++// output work area.  Among the four sides, prefer a non-overlapping placement
++// and then the smallest movement.
++QRectF slideAsideTarget(SurfaceWrapper *movingWindow,
++                        const QList<QRectF> &revealedRects,
++                        const QList<QRectF> &obstacles)
++{
++    constexpr qreal gap = 20.0;
++    const QRectF moving = movingWindow->geometry();
++    if (revealedRects.isEmpty())
++        return moving;
++
++    QRectF revealedUnion;
++    for (const QRectF &rect : revealedRects)
++        revealedUnion = revealedUnion.isNull() ? rect : revealedUnion.united(rect);
++
++    struct Choice {
++        QRectF target;
++        qreal overlap = 0;
++        qreal otherOverlap = 0;
++        qreal movement = 0;
++        int preference = 0;
++    };
++    QList<Choice> choices;
++    const QPointF delta = moving.center() - revealedUnion.center();
++
++    auto addChoice = [&](QRectF target, int axis, int sign) {
++        target = clampAvoidanceTargetToOutput(movingWindow, target);
++        Choice choice;
++        choice.target = target;
++        for (const QRectF &rect : revealedRects)
++            choice.overlap += windowRectsOverlapArea(rect, target);
++        for (const QRectF &obstacle : obstacles)
++            choice.otherOverlap += windowRectsOverlapArea(obstacle, target);
++        choice.movement = qAbs(target.left() - moving.left())
++            + qAbs(target.top() - moving.top());
++        if (axis >= 0) {
++            const bool natural = axis == 0 ? ((sign > 0) == (delta.x() >= 0))
++                                           : ((sign > 0) == (delta.y() >= 0));
++            choice.preference = natural ? 0 : 1;
++        } else {
++            choice.preference = 1;
++        }
++        choices.append(choice);
++    };
++
++    for (const QRectF &revealed : revealedRects) {
++        for (int axis = 0; axis < 2; ++axis) {
++            for (int sign : { 1, -1 }) {
++                QRectF target = moving;
++                if (axis == 0) {
++                    if (sign > 0)
++                        target.moveLeft(revealed.right() + gap);
++                    else
++                        target.moveRight(revealed.left() - gap);
++                } else {
++                    if (sign > 0)
++                        target.moveTop(revealed.bottom() + gap);
++                    else
++                        target.moveBottom(revealed.top() - gap);
++                }
++                addChoice(target, axis, sign);
++            }
++        }
++    }
++
++    // Corner fallbacks guarantee an on-screen candidate when windows surround
++    // the moving window from every side.
++    if (Output *output = movingWindow->ownsOutput()) {
++        const QRectF area = output->validGeometry();
++        if (area.isValid() && !area.isEmpty()) {
++            const QRectF base = moving;
++            auto cornerTarget = [&](qreal x, qreal y) {
++                QRectF target = base;
++                target.moveTopLeft(QPointF(x, y));
++                return target;
++            };
++            addChoice(cornerTarget(area.left(), area.top()), -1, 0);
++            addChoice(cornerTarget(area.right() - base.width(), area.top()), -1, 0);
++            addChoice(cornerTarget(area.left(), area.bottom() - base.height()), -1, 0);
++            addChoice(cornerTarget(area.right() - base.width(),
++                                   area.bottom() - base.height()), -1, 0);
++        }
++    }
++
++    std::stable_sort(choices.begin(), choices.end(), [](const Choice &a, const Choice &b) {
++        const qreal ao = qRound(a.overlap * 100.0) / 100.0;
++        const qreal bo = qRound(b.overlap * 100.0) / 100.0;
++        if (ao != bo)
++            return ao < bo;
++        const qreal aoo = qRound(a.otherOverlap * 100.0) / 100.0;
++        const qreal boo = qRound(b.otherOverlap * 100.0) / 100.0;
++        if (aoo != boo)
++            return aoo < boo;
++        if (qAbs(a.movement - b.movement) > 0.5)
++            return a.movement < b.movement;
++        if (a.preference != b.preference)
++            return a.preference < b.preference;
++        return a.movement < b.movement;
++    });
++    if (choices.isEmpty())
++        return moving;
++    return choices.first().target;
++}
++
++QRectF boundedAvoidanceTarget(SurfaceWrapper *surface, const QRectF &original,
++                              const QRectF &activeRect, int axis, int sign)
++{
++    QRectF target = original;
++    if (axis == 0) {
++        if (sign > 0)
++            target.moveLeft(activeRect.right());
++        else
++            target.moveRight(activeRect.left());
++    } else {
++        if (sign > 0)
++            target.moveTop(activeRect.bottom());
++        else
++            target.moveBottom(activeRect.top());
++    }
++
++    if (Output *output = surface->ownsOutput()) {
++        const QRectF area = output->validGeometry();
++        if (area.isValid() && !area.isEmpty()) {
++            qreal x = target.left();
++            qreal y = target.top();
++            if (target.width() <= area.width())
++                x = qBound(area.left(), x, area.right() - target.width());
++            else
++                x = area.left();
++            if (target.height() <= area.height())
++                y = qBound(area.top(), y, area.bottom() - target.height());
++            else
++                y = area.top();
++            target.moveTopLeft(surface->alignToPixelGrid(QPointF(x, y)));
++        }
++    }
++    return target;
++}
++
++QPair<int, int> chooseAvoidanceDirection(SurfaceWrapper *other, const QRectF &original,
++                                         const QRectF &activeRect)
++{
++    struct Choice {
++        int axis = 0;
++        int sign = 1;
++        qreal overlap = 0;
++        qreal movement = 0;
++        int preference = 0;
++    };
++    QList<Choice> choices;
++    const QPointF delta = original.center() - activeRect.center();
++    for (int axis = 0; axis < 2; ++axis) {
++        for (int sign : { 1, -1 }) {
++            const QRectF target =
++                boundedAvoidanceTarget(other, original, activeRect, axis, sign);
++            Choice choice;
++            choice.axis = axis;
++            choice.sign = sign;
++            choice.overlap = windowRectsOverlapArea(activeRect, target);
++            choice.movement = qAbs(target.left() - original.left())
++                + qAbs(target.top() - original.top());
++            const bool natural = axis == 0 ? ((sign > 0) == (delta.x() >= 0))
++                                           : ((sign > 0) == (delta.y() >= 0));
++            choice.preference = natural ? 0 : 1;
++            choices.append(choice);
++        }
++    }
++    std::stable_sort(choices.begin(), choices.end(), [](const Choice &a, const Choice &b) {
++        const qreal ao = qRound(a.overlap * 100.0) / 100.0;
++        const qreal bo = qRound(b.overlap * 100.0) / 100.0;
++        if (ao != bo)
++            return ao < bo;
++        if (a.preference != b.preference)
++            return a.preference < b.preference;
++        return a.movement < b.movement;
++    });
++    if (choices.isEmpty())
++        return { -1, 0 };
++    return { choices.first().axis, choices.first().sign };
++}
++
+ void setPrimaryOutputConfig(Output *output)
+ {
+     auto *server = WaylandServer::instance();
+@@ -402,6 +700,14 @@
+     // End move/resize for this surface in all containers
+     cancelMoveResize(surface);
+ 
++    if (m_collisionActive == surface) {
++        clearCollisionEntries(false, avoidanceContainer());
++        m_collisionActive = nullptr;
++    }
++    m_collisionEntries.removeIf([surface](const AvoidanceEntry &entry) {
++        return !entry.surface || entry.surface == surface;
++    });
++
+     SurfaceContainer::removeBySubContainer(sub, surface);
+ }
+ 
+@@ -1184,6 +1490,329 @@
+     }
+ }
+ 
++SeatSurfaceManager *RootSurfaceContainer::avoidanceContainer() const
++{
++    if (m_seatContainers.isEmpty())
++        return nullptr;
++    return getSeatContainerOrDefault(nullptr);
++}
++
++QList<SurfaceWrapper *> RootSurfaceContainer::surfacesAbove(SurfaceWrapper *surface) const
++{
++    QList<SurfaceWrapper *> result;
++    if (!surface || !surface->parentItem())
++        return result;
++    QQuickItem *parent = surface->parentItem();
++    const auto children = parent->childItems();
++    const int index = children.indexOf(surface);
++    if (index < 0)
++        return result;
++    for (int i = index + 1; i < children.size(); ++i) {
++        auto *wrapper = qobject_cast<SurfaceWrapper *>(children.at(i));
++        if (wrapper && wrapper->parentItem() == parent)
++            result.append(wrapper);
++    }
++    return result;
++}
++
++void RootSurfaceContainer::clearCollisionEntries(bool restore, SeatSurfaceManager *container)
++{
++    if (!container)
++        container = const_cast<RootSurfaceContainer *>(this)->avoidanceContainer();
++    if (restore && container) {
++        for (const auto &entry : std::as_const(m_collisionEntries)) {
++            if (entry.surface)
++                container->animateAvoidedWindow(entry.surface, entry.originalGeometry.topLeft());
++        }
++    }
++    m_collisionEntries.clear();
++}
++
++void RootSurfaceContainer::applyRaisedWindowEffects(SurfaceWrapper *active,
++                                                    const QList<SurfaceWrapper *> &coveringAbove)
++{
++    if (!active || !isNormalAvoidanceWindow(active))
++        return;
++    auto *container = avoidanceContainer();
++    if (!container)
++        return;
++
++    auto *server = WaylandServer::instance();
++    auto *workspace = server ? server->workspace() : nullptr;
++    const int currentWorkspace = workspace
++        ? (workspace->current() ? workspace->current()->id() : workspace->currentIndex())
++        : -1;
++    Output *activeOutput = outputAt(active->geometry().center());
++    if (!activeOutput)
++        activeOutput = active->ownsOutput();
++
++    QList<SurfaceWrapper *> covering;
++    for (SurfaceWrapper *other : coveringAbove) {
++        if (!isWindowAvoidanceCandidate(other, active, activeOutput, currentWorkspace))
++            continue;
++        if (!windowRectsOverlap(active->geometry(), other->geometry()))
++            continue;
++        if (!covering.contains(other))
++            covering.append(other);
++    }
++    if (covering.isEmpty())
++        return;
++
++    // Ignore duplicate activation/raise notifications for the same surface
++    // and covering set in quick succession (for example a click activating a
++    // window followed immediately by its startSystemMove activation request).
++    const qint64 now = QDateTime::currentMSecsSinceEpoch();
++    if (m_lastRaiseEffectSurface == active && m_lastRaiseEffectTime > 0
++        && now - m_lastRaiseEffectTime < 1000) {
++        bool sameCovering = m_lastRaiseEffectCovering.size() == covering.size();
++        for (int i = 0; sameCovering && i < covering.size(); ++i)
++            sameCovering = m_lastRaiseEffectCovering.at(i) == covering.at(i);
++        if (sameCovering)
++            return;
++    }
++    m_lastRaiseEffectSurface = active;
++    m_lastRaiseEffectCovering.clear();
++    for (SurfaceWrapper *other : covering)
++        m_lastRaiseEffectCovering.append(other);
++    m_lastRaiseEffectTime = now;
++    if (container->hasActiveSlideAnimation())
++        container->finishSlideAnimations();
++
++    QList<QRectF> staticObstacles;
++    for (SurfaceWrapper *other : surfaces()) {
++        if (other == active || covering.contains(other))
++            continue;
++        if (!isWindowAvoidanceCandidate(other, active, activeOutput, currentWorkspace))
++            continue;
++        staticObstacles.append(other->geometry());
++    }
++
++    if (windowSlideFrontEnabled()) {
++        QList<QRectF> coverRects;
++        for (SurfaceWrapper *other : covering)
++            coverRects.append(other->geometry());
++        const QRectF target = slideAsideTarget(active, coverRects, staticObstacles);
++        // Slide front (back -> front): start visually behind the covering
++        // window(s), slide out from under them, then move above them at the
++        // midpoint and slide back over them to the original place.
++        active->stackBefore(covering.constFirst());
++        container->animateSlideWindow(active, target.topLeft(), active->position(),
++                                      active);
++        return;
++    }
++
++    // Slide back (front -> back) slides covering windows out above the raised
++    // window, then puts the raised window back on top at the midpoint so the
++    // covering windows slide back behind it.  Stacked-window avoidance uses
++    // the same displacement but keeps the windows where they are.
++    const bool slideBack = windowSlideBackEnabled();
++    if (slideBack) {
++        for (SurfaceWrapper *other : covering)
++            other->stackToLast();
++    }
++    const QList<QRectF> activeRects{ active->geometry() };
++    QList<QRectF> placedObstacles = staticObstacles;
++    for (SurfaceWrapper *other : covering) {
++        const QRectF target = slideAsideTarget(other, activeRects, placedObstacles);
++        placedObstacles.append(target);
++        if (slideBack) {
++            container->animateSlideWindow(other,
++                                          target.topLeft(),
++                                          other->position(), active);
++        } else {
++            container->animateAvoidedWindow(other, target.topLeft());
++        }
++    }
++}
++
++QRectF RootSurfaceContainer::updateWindowAvoidance(SurfaceWrapper *active,
++                                                   const QRectF &proposedGeometry,
++                                                   bool clampActive,
++                                                   SeatSurfaceManager *container)
++{
++    if (!active || !container)
++        return proposedGeometry;
++
++    if (!isNormalAvoidanceWindow(active)) {
++        clearCollisionEntries(true, container);
++        return proposedGeometry;
++    }
++
++    QRectF proposed = proposedGeometry;
++    auto *server = WaylandServer::instance();
++    auto *workspace = server ? server->workspace() : nullptr;
++    const int currentWorkspace = workspace
++        ? (workspace->current() ? workspace->current()->id() : workspace->currentIndex())
++        : -1;
++    Output *activeOutput = outputAt(proposed.center());
++    if (!activeOutput)
++        activeOutput = active->ownsOutput();
++
++    auto &entries = m_collisionEntries;
++    entries.removeIf([](const AvoidanceEntry &entry) { return !entry.surface; });
++
++    // Windows whose original area no longer intersects the active window
++    // return to where they were before the active window pushed them away.
++    for (auto it = entries.begin(); it != entries.end();) {
++        SurfaceWrapper *other = it->surface;
++        if (!isWindowAvoidanceCandidate(other, active, activeOutput, currentWorkspace)
++            || !windowRectsOverlap(proposed, it->originalGeometry)) {
++            if (other)
++                container->animateAvoidedWindow(other, it->originalGeometry.topLeft());
++            it = entries.erase(it);
++        } else {
++            ++it;
++        }
++    }
++
++    auto findEntry = [&entries](SurfaceWrapper *surface) {
++        for (int i = 0; i < entries.size(); ++i) {
++            if (entries[i].surface == surface)
++                return i;
++        }
++        return -1;
++    };
++
++    // Avoid all overlapping normal windows, including windows that already
++    // overlapped when the window was activated or the drag started.
++    const auto allSurfaces = surfaces();
++    for (SurfaceWrapper *other : allSurfaces) {
++        if (!isWindowAvoidanceCandidate(other, active, activeOutput, currentWorkspace))
++            continue;
++        const QRectF original = other->geometry();
++        if (!windowRectsOverlap(proposed, original))
++            continue;
++        if (findEntry(other) >= 0)
++            continue;
++
++        const auto [axis, sign] = chooseAvoidanceDirection(other, original, proposed);
++        if (axis < 0)
++            continue;
++        AvoidanceEntry entry;
++        entry.surface = other;
++        entry.originalGeometry = original;
++        entry.axis = axis;
++        entry.sign = sign;
++        entries.append(entry);
++    }
++
++    auto applyTargets = [&]() {
++        for (auto &entry : entries) {
++            SurfaceWrapper *other = entry.surface;
++            if (!other)
++                continue;
++            const QRectF target = boundedAvoidanceTarget(other, entry.originalGeometry, proposed,
++                                                         entry.axis, entry.sign);
++            entry.targetGeometry = target;
++            container->animateAvoidedWindow(other, target.topLeft());
++        }
++    };
++    applyTargets();
++
++    if (clampActive) {
++        for (int pass = 0; pass < 3; ++pass) {
++            bool changed = false;
++            for (const auto &entry : entries) {
++                SurfaceWrapper *other = entry.surface;
++                if (!other)
++                    continue;
++                const QRectF otherGeometry =
++                    entry.targetGeometry.isValid() ? entry.targetGeometry : other->geometry();
++                if (!windowRectsOverlap(proposed, otherGeometry))
++                    continue;
++
++                QRectF adjusted = proposed;
++                if (entry.axis == 0) {
++                    if (entry.sign > 0)
++                        adjusted.moveLeft(adjusted.left() - (adjusted.right() - otherGeometry.left()));
++                    else
++                        adjusted.moveLeft(adjusted.left() + (otherGeometry.right() - adjusted.left()));
++                } else {
++                    if (entry.sign > 0)
++                        adjusted.moveTop(adjusted.top() - (adjusted.bottom() - otherGeometry.top()));
++                    else
++                        adjusted.moveTop(adjusted.top() + (otherGeometry.bottom() - adjusted.top()));
++                }
++                adjusted.moveTopLeft(active->alignToPixelGrid(adjusted.topLeft()));
++                if (adjusted.topLeft() != proposed.topLeft()) {
++                    proposed = adjusted;
++                    changed = true;
++                }
++            }
++            applyTargets();
++            if (!changed)
++                break;
++        }
++
++        for (auto it = entries.begin(); it != entries.end();) {
++            if (!windowRectsOverlap(proposed, it->originalGeometry)) {
++                container->animateAvoidedWindow(it->surface, it->originalGeometry.topLeft());
++                it = entries.erase(it);
++            } else {
++                ++it;
++            }
++        }
++    }
++
++    return proposed;
++}
++
++bool RootSurfaceContainer::isSlideEffectRunning() const
++{
++    auto *container = const_cast<RootSurfaceContainer *>(this)->avoidanceContainer();
++    return container && container->hasActiveSlideAnimation();
++}
++
++void RootSurfaceContainer::onActiveSurfaceChanged(SurfaceWrapper *surface,
++                                                  const QList<SurfaceWrapper *> &coveringAbove)
++{
++    if (!surface || !isNormalAvoidanceWindow(surface))
++        return;
++    if (windowSlideEffectEnabled() || windowStackedAvoidanceEnabled())
++        applyRaisedWindowEffects(surface, coveringAbove);
++}
++
++void RootSurfaceContainer::refreshWindowAvoidance()
++{
++    // Avoidance is applied once when a window is raised / collides; only the
++    // collision-push tracking needs to be dropped if the feature is disabled.
++    if (windowCollisionPushEnabled())
++        return;
++    if (!m_collisionEntries.isEmpty() || m_collisionActive) {
++        clearCollisionEntries(false, avoidanceContainer());
++        m_collisionActive = nullptr;
++    }
++}
++
++QRectF RootSurfaceContainer::avoidOtherWindows(SeatSurfaceManager *container,
++                                               const QRectF &proposedGeometry)
++{
++    if (!container)
++        return proposedGeometry;
++    SurfaceWrapper *active = container->moveResizeState().surface;
++    if (!active)
++        return proposedGeometry;
++    if (!windowCollisionPushEnabled()) {
++        if (!m_collisionEntries.isEmpty() || m_collisionActive) {
++            clearCollisionEntries(false, container);
++            m_collisionActive = nullptr;
++        }
++        return proposedGeometry;
++    }
++    if (m_collisionActive != active) {
++        clearCollisionEntries(true, container);
++        m_collisionActive = active;
++    }
++    return updateWindowAvoidance(active, proposedGeometry,
++                                 container->moveResizeState().edges == Qt::Edges(), container);
++}
++
++void RootSurfaceContainer::finishWindowAvoidance(SeatSurfaceManager *container, bool restore)
++{
++    clearCollisionEntries(restore, container);
++    m_collisionActive = nullptr;
++}
++
+ void RootSurfaceContainer::endMoveResizeForSeat(WSeat *seat)
+ {
+     auto *container = getSeatContainerOrDefault(seat);
+--- a/src/core/rootsurfacecontainer.h
++++ b/src/core/rootsurfacecontainer.h
+@@ -114,6 +114,14 @@
+     bool isInMoveResize() const;
+     bool isSurfaceInMoveResize(const SurfaceWrapper *surface) const;
+ 
++    QList<SurfaceWrapper *> surfacesAbove(SurfaceWrapper *surface) const;
++    bool isSlideEffectRunning() const;
++    void onActiveSurfaceChanged(SurfaceWrapper *surface,
++                                const QList<SurfaceWrapper *> &coveringAbove = {});
++    void refreshWindowAvoidance();
++    QRectF avoidOtherWindows(SeatSurfaceManager *container, const QRectF &proposed);
++    void finishWindowAvoidance(SeatSurfaceManager *container, bool restore);
++
+     OutputListModel *outputModel() const;
+     void moveSurfacesToOutput(const QList<SurfaceWrapper *> &surfaces,
+                               Output *targetOutput,
+@@ -172,6 +180,29 @@
+     WSurfaceItem *m_dragSurfaceItem = nullptr;
+     QPointer<QQuickItem> m_edgeTilePreview;
+ 
++    struct AvoidanceEntry {
++        QPointer<SurfaceWrapper> surface;
++        QRectF originalGeometry;
++        QRectF targetGeometry;
++        int axis = 0; // 0: horizontal, 1: vertical
++        int sign = 1; // +1: right/down, -1: left/up
++    };
++    SeatSurfaceManager *avoidanceContainer() const;
++    void clearCollisionEntries(bool restore, SeatSurfaceManager *container);
++    void applyRaisedWindowEffects(SurfaceWrapper *active,
++                                  const QList<SurfaceWrapper *> &coveringAbove);
++    QRectF updateWindowAvoidance(SurfaceWrapper *active, const QRectF &proposed,
++                                 bool clampActive, SeatSurfaceManager *container);
++
++    // Collision push (drag/resize) tracking only. Stacked avoidance and slide
++    // effects are one-shot moves that leave windows at their new positions.
++    QPointer<SurfaceWrapper> m_collisionActive;
++    QList<AvoidanceEntry> m_collisionEntries;
++
++    QPointer<SurfaceWrapper> m_lastRaiseEffectSurface;
++    QList<QPointer<SurfaceWrapper>> m_lastRaiseEffectCovering;
++    qint64 m_lastRaiseEffectTime = 0;
++
+     // Per-seat state management
+     QMap<WSeat*, SeatSurfaceManager*> m_seatContainers;
+ };
+--- a/src/surface/seatsurfacemanager.cpp
++++ b/src/surface/seatsurfacemanager.cpp
+@@ -26,6 +26,7 @@
+ #include <QTimer>
+ 
+ #include <algorithm>
++#include <cmath>
+ 
+ WAYLIB_SERVER_USE_NAMESPACE
+ 
+@@ -237,6 +238,8 @@
+ {
+     if (!surface)
+         return;
++    if (hasActiveSlideAnimation())
++        finishSlideAnimations();
+     if (m_moveResizeState.surface)
+         // Keep the interrupted drag's geometry and count it as a committed user edit.
+         endMoveResize(/*alignLayerPosition=*/false, MoveResizeEnd::Commit);
+@@ -261,6 +264,7 @@
+     m_moveResizeState.edgeTilePreviewActive = false;
+     m_moveResizeState.edgeTileInnerBorder = false;
+     m_moveResizeState.detectedTileOutput = nullptr;
++    stopAvoidanceAnimation(surface);
+ 
+     surface->setXwaylandPositionFromSurface(false);
+     surface->setPositionAutomatic(false);
+@@ -295,10 +299,27 @@
+         QSizeF targetSize = alignedGeometry.size();
+         if (m_resizeClampActive)
+             targetSize = applyResizeClamp(targetSize);
++
++        const auto edges = m_moveResizeState.edges;
++        QRectF proposed = m_moveResizeState.startGeometry;
++        if (edges & Qt::LeftEdge)
++            proposed.setLeft(proposed.right() - targetSize.width());
++        else if (edges & Qt::RightEdge)
++            proposed.setWidth(targetSize.width());
++        if (edges & Qt::TopEdge)
++            proposed.setTop(proposed.bottom() - targetSize.height());
++        else if (edges & Qt::BottomEdge)
++            proposed.setHeight(targetSize.height());
++        if (m_rootContainer)
++            m_rootContainer->avoidOtherWindows(this, proposed);
+         surface->resize(targetSize);
+     } else {
+         auto newPos = m_moveResizeState.startGeometry.topLeft() + delta;
+         QPointF alignedPos = surface->alignToPixelGrid(newPos);
++        QRectF proposed(alignedPos, m_moveResizeState.startGeometry.size());
++        if (m_rootContainer)
++            proposed = m_rootContainer->avoidOtherWindows(this, proposed);
++        alignedPos = surface->alignToPixelGrid(proposed.topLeft());
+         surface->setPosition(alignedPos);
+     }
+ }
+@@ -318,6 +339,9 @@
+     const bool wasPreviewActive = m_moveResizeState.edgeTilePreviewActive;
+     const bool previewActive = applyDetectedTile && wasPreviewActive;
+ 
++    if (m_rootContainer)
++        m_rootContainer->finishWindowAvoidance(this, end == MoveResizeEnd::Discard);
++
+     // Clear state first so endInteractiveMoveResize / filterSurfaceGeometryChanged
+     // won't re-enter during the subsequent setSurfaceState(Tiling) from applyTileMode.
+     m_moveResizeState.surface = nullptr;
+@@ -494,11 +518,197 @@
+     m_metaKeyPressed = pressed;
+ }
+ 
++void SeatSurfaceManager::animateAvoidedWindow(SurfaceWrapper *surface, const QPointF &target)
++{
++    animateSlideWindow(surface, target, QPointF(qQNaN(), qQNaN()));
++}
++
++void SeatSurfaceManager::animateSlideWindow(SurfaceWrapper *surface, const QPointF &outTarget,
++                                            const QPointF &returnTarget,
++                                            SurfaceWrapper *restackAtPeak)
++{
++    if (!surface)
++        return;
++
++    auto *server = WaylandServer::instance();
++    const qreal speed = server ? qreal(server->animationSpeed()) : 1.0;
++    if (!server || server->noAnimation() || speed <= 0.0
++        || surface == m_moveResizeState.surface) {
++        stopAvoidanceAnimation(surface);
++        if (restackAtPeak)
++            restackAtPeak->stackToLast();
++        const bool hasReturn = !qIsNaN(returnTarget.x());
++        const QPointF finalPos = hasReturn ? returnTarget : outTarget;
++        if (surface->position() != finalPos)
++            surface->setPosition(finalPos);
++        return;
++    }
++
++    auto it = std::find_if(m_avoidanceAnimations.begin(), m_avoidanceAnimations.end(),
++                           [surface](const AvoidanceAnimation &animation) {
++                               return animation.surface == surface;
++                           });
++    const bool hasReturn = !qIsNaN(returnTarget.x());
++    const qreal rate = qMax(0.25, speed);
++    const qreal slideDuration = 300.0 / rate;
++    if (it == m_avoidanceAnimations.end()) {
++        if (surface->position() == outTarget && !hasReturn) {
++            if (restackAtPeak)
++                restackAtPeak->stackToLast();
++            return;
++        }
++        AvoidanceAnimation animation;
++        animation.surface = surface;
++        animation.target = outTarget;
++        animation.startPos = surface->position();
++        animation.returnTarget = returnTarget;
++        animation.restackAtPeak = hasReturn ? restackAtPeak : nullptr;
++        animation.restacked = false;
++        animation.slideEffect = hasReturn;
++        animation.durationMs = slideDuration;
++        animation.x = surface->position().x();
++        animation.y = surface->position().y();
++        m_avoidanceAnimations.append(animation);
++    } else {
++        it->target = outTarget;
++        it->startPos = surface->position();
++        it->returnTarget = returnTarget;
++        it->restackAtPeak = hasReturn ? restackAtPeak : nullptr;
++        it->restacked = false;
++        it->slideEffect = hasReturn;
++        it->elapsedMs = 0;
++        it->durationMs = slideDuration;
++        it->x = surface->position().x();
++        it->y = surface->position().y();
++        it->vx = 0;
++        it->vy = 0;
++    }
++
++    if (!m_avoidanceTimer) {
++        m_avoidanceTimer = new QTimer(this);
++        m_avoidanceTimer->setInterval(16);
++        connect(m_avoidanceTimer, &QTimer::timeout, this,
++                &SeatSurfaceManager::advanceAvoidanceAnimations);
++    }
++    if (!m_avoidanceTimer->isActive())
++        m_avoidanceTimer->start();
++}
++
++bool SeatSurfaceManager::hasActiveSlideAnimation() const
++{
++    return std::any_of(m_avoidanceAnimations.cbegin(), m_avoidanceAnimations.cend(),
++                       [](const AvoidanceAnimation &animation) {
++                           return animation.surface && animation.slideEffect;
++                       });
++}
++
++void SeatSurfaceManager::finishSlideAnimations()
++{
++    bool hadSlide = false;
++    for (auto it = m_avoidanceAnimations.begin(); it != m_avoidanceAnimations.end();) {
++        if (!it->slideEffect) {
++            ++it;
++            continue;
++        }
++        hadSlide = true;
++        if (SurfaceWrapper *surface = it->surface) {
++            const QPointF finalPos = surface->alignToPixelGrid(it->returnTarget);
++            if (surface->position() != finalPos)
++                surface->setPosition(finalPos);
++        }
++        if (it->restackAtPeak)
++            it->restackAtPeak->stackToLast();
++        it = m_avoidanceAnimations.erase(it);
++    }
++    if (hadSlide && m_avoidanceAnimations.isEmpty() && m_avoidanceTimer)
++        m_avoidanceTimer->stop();
++}
++
++void SeatSurfaceManager::stopAvoidanceAnimation(SurfaceWrapper *surface)
++{
++    m_avoidanceAnimations.removeIf([surface](const AvoidanceAnimation &animation) {
++        return !animation.surface || animation.surface == surface;
++    });
++    if (m_avoidanceAnimations.isEmpty() && m_avoidanceTimer)
++        m_avoidanceTimer->stop();
++}
++
++void SeatSurfaceManager::advanceAvoidanceAnimations()
++{
++    auto *server = WaylandServer::instance();
++    const qreal speed = server ? qreal(server->animationSpeed()) : 1.0;
++    const qreal springConstant = 1600.0 / qMax(0.25, speed);
++    const qreal dampingCoefficient = 2.0 * std::sqrt(springConstant);
++    constexpr qreal dt = 1.0 / 60.0;
++
++    for (auto it = m_avoidanceAnimations.begin(); it != m_avoidanceAnimations.end();) {
++        SurfaceWrapper *surface = it->surface;
++        if (!surface || surface == m_moveResizeState.surface) {
++            it = m_avoidanceAnimations.erase(it);
++            continue;
++        }
++
++        if (it->slideEffect) {
++            it->elapsedMs += 16.0;
++            const qreal p = qBound(0.0, it->elapsedMs / qMax(1.0, it->durationMs), 1.0);
++            if (p >= 0.5 && it->restackAtPeak && !it->restacked) {
++                it->restackAtPeak->stackToLast();
++                it->restacked = true;
++            }
++            const qreal swing = std::sin(3.14159265358979323846 * p);
++            const qreal smooth = p * p * (3.0 - 2.0 * p);
++            const QPointF pos = it->startPos + (it->target - it->startPos) * swing
++                + (it->returnTarget - it->startPos) * smooth;
++            if (p >= 1.0) {
++                if (it->restackAtPeak && !it->restacked)
++                    it->restackAtPeak->stackToLast();
++                const QPointF finalPos = surface->alignToPixelGrid(it->returnTarget);
++                if (surface->position() != finalPos)
++                    surface->setPosition(finalPos);
++                it = m_avoidanceAnimations.erase(it);
++            } else {
++                const QPointF aligned = surface->alignToPixelGrid(pos);
++                if (surface->position() != aligned)
++                    surface->setPosition(aligned);
++                ++it;
++            }
++            continue;
++        }
++
++        const qreal ax = springConstant * (it->target.x() - it->x) - dampingCoefficient * it->vx;
++        const qreal ay = springConstant * (it->target.y() - it->y) - dampingCoefficient * it->vy;
++        it->vx += ax * dt;
++        it->vy += ay * dt;
++        it->x += it->vx * dt;
++        it->y += it->vy * dt;
++
++        const QPointF pos = surface->alignToPixelGrid(QPointF(it->x, it->y));
++        if (surface->position() != pos)
++            surface->setPosition(pos);
++
++        const bool settled = qAbs(it->x - it->target.x()) < 0.5
++            && qAbs(it->y - it->target.y()) < 0.5
++            && qAbs(it->vx) < 1.0 && qAbs(it->vy) < 1.0;
++        if (settled) {
++            const QPointF finalPos = surface->alignToPixelGrid(it->target);
++            if (surface->position() != finalPos)
++                surface->setPosition(finalPos);
++            it = m_avoidanceAnimations.erase(it);
++        } else {
++            ++it;
++        }
++    }
++
++    if (m_avoidanceAnimations.isEmpty() && m_avoidanceTimer)
++        m_avoidanceTimer->stop();
++}
++
+ void SeatSurfaceManager::surfaceDestroyed(SurfaceWrapper *surface)
+ {
+     if (m_moveResizeState.surface == surface) {
+         endMoveResize(/*alignLayerPosition=*/false, MoveResizeEnd::Discard);
+     }
++    stopAvoidanceAnimation(surface);
+ 
+     if (m_activatedSurface == surface) {
+         setActivatedSurface(nullptr, Qt::OtherFocusReason);
+--- a/src/surface/seatsurfacemanager.h
++++ b/src/surface/seatsurfacemanager.h
+@@ -70,6 +70,13 @@
+     bool metaKeyPressed() const { return m_metaKeyPressed; }
+     void setMetaKeyPressed(bool pressed);
+     void surfaceDestroyed(SurfaceWrapper *surface);
++    void animateAvoidedWindow(SurfaceWrapper *surface, const QPointF &target);
++    void animateSlideWindow(SurfaceWrapper *surface, const QPointF &outTarget,
++                            const QPointF &returnTarget,
++                            SurfaceWrapper *restackAtPeak = nullptr);
++    bool hasActiveSlideAnimation() const;
++    void finishSlideAnimations();
++    void stopAvoidanceAnimation(SurfaceWrapper *surface);
+ 
+     // Popup keyboard grab management
+     void givePopupFocus(SurfaceWrapper *popupWrapper);
+@@ -105,6 +112,25 @@
+     quint64 m_popupTransitionSerial = 0;
+     QTimer *m_edgeTileDelayTimer = nullptr;
+ 
++    struct AvoidanceAnimation {
++        QPointer<SurfaceWrapper> surface;
++        QPointF target;
++        QPointF startPos;
++        QPointF returnTarget;
++        QPointer<SurfaceWrapper> restackAtPeak;
++        bool restacked = false;
++        bool slideEffect = false;
++        qreal elapsedMs = 0;
++        qreal durationMs = 0;
++        qreal x = 0;
++        qreal y = 0;
++        qreal vx = 0;
++        qreal vy = 0;
++    };
++    QList<AvoidanceAnimation> m_avoidanceAnimations;
++    QTimer *m_avoidanceTimer = nullptr;
++    void advanceAvoidanceAnimations();
++
+     bool m_resizeClampActive = false;
+     qreal m_clampMinW = 0;
+     qreal m_clampMaxW = 0;
+--- a/src/common/constants.h.in
++++ b/src/common/constants.h.in
+@@ -1 +1,2 @@
+ #define LIBEXEC_DIR "@CMAKE_INSTALL_FULL_LIBEXECDIR@"
++#define TREELAND_VERSION "@PROJECT_VERSION@-halcyon_rain"
+--- a/src/utils/cmdline.cpp
++++ b/src/utils/cmdline.cpp
+@@ -2,12 +2,14 @@
+ // SPDX-License-Identifier: Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+ 
+ #include "cmdline.h"
++#include "common/constants.h"
+ #include "common/treelandlogging.h"
+ 
+ #include <wordexp.h>
+ 
+ #include <QCommandLineOption>
+ #include <QCommandLineParser>
++#include <QCoreApplication>
+ #include <QLoggingCategory>
+ 
+ #include <optional>
+@@ -22,7 +24,9 @@
+     , m_enableDebugView("enable-debug-view", "Enable debug view")
+     , m_consoleLog("console-log", "Enable console logging output")
+ {
++    QCoreApplication::setApplicationVersion(QStringLiteral(TREELAND_VERSION));
+     m_parser->addHelpOption();
++    m_parser->addVersionOption();
+     m_parser->addOptions({ *m_run.get(), *m_lockScreen.get(), m_tryExec, m_enableDebugView, m_consoleLog });
+     m_parser->process(*QCoreApplication::instance());
+ }
+--- a/src/core/treelandinit.cpp
++++ b/src/core/treelandinit.cpp
+@@ -1,6 +1,7 @@
+ // Copyright (C) 2026 UnionTech Software Technology Co., Ltd.
+ // SPDX-License-Identifier: Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+ #include "treelandinit.h"
++#include "common/constants.h"
+ 
+ #include <DGuiApplicationHelper>
+ #include <QGuiApplication>
+@@ -64,6 +65,7 @@
+     auto application = std::make_unique<QGuiApplication>(argc, argv);
+     application->setOrganizationName("deepin");
+     application->setApplicationName("treeland");
++    application->setApplicationVersion(QStringLiteral(TREELAND_VERSION));
+     return application;
+ }
+ 

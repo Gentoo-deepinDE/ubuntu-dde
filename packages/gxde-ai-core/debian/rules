@@ -1,0 +1,124 @@
+#!/usr/bin/make -f
+
+DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
+NODE := $(shell command -v node || command -v nodejs || echo node)
+
+# PORTABLE_NODE_ARCH: arch name of the standalone Node.js tarball fetched by
+# debian/fetch-node.sh. Distro Node.js links against libnode, so its
+# executable lacks the SEA fuse and cannot be used to build the binary.
+ifeq ($(DEB_HOST_ARCH),amd64)
+NODE_ARCH := x64
+PORTABLE_NODE_ARCH := x64
+GXDE_DEPENDS := libc6 (>= 2.28), libstdc++6, libgcc-s1
+else ifeq ($(DEB_HOST_ARCH),arm64)
+NODE_ARCH := arm64
+PORTABLE_NODE_ARCH := arm64
+GXDE_DEPENDS := libc6 (>= 2.28), libstdc++6, libgcc-s1
+else ifeq ($(DEB_HOST_ARCH),i386)
+NODE_ARCH := ia32
+PORTABLE_NODE_ARCH := x86
+GXDE_DEPENDS := libc6 (>= 2.28), libstdc++6, libgcc-s1
+else ifeq ($(DEB_HOST_ARCH),loong64)
+NODE_ARCH := loong64
+PORTABLE_NODE_ARCH := loong64
+GXDE_DEPENDS := libc6 (>= 2.38), libstdc++6, libgcc-s1
+else ifeq ($(DEB_HOST_ARCH),riscv64)
+NODE_ARCH := riscv64
+PORTABLE_NODE_ARCH := riscv64
+GXDE_DEPENDS := libc6 (>= 2.28), libstdc++6, libgcc-s1, libatomic1
+else
+NODE_ARCH := $(shell $(NODE) -p "process.arch")
+PORTABLE_NODE_ARCH :=
+GXDE_DEPENDS := nodejs
+endif
+
+BOOTSTRAP_NPM_VERSION := 10.9.2
+
+# @vscode/vsce-sign (a devDependency of the VS Code companion, not part of the
+# binary) aborts its postinstall on anything but x64/arm/arm64. Elsewhere
+# `npm ci` runs with --ignore-scripts, install scripts are re-run only for the
+# packages the build needs, and the bundle (normally built by the root
+# `prepare` script) is built explicitly.
+ifneq ($(filter $(NODE_ARCH),x64 arm64),)
+NPM_IGNORE_SCRIPTS :=
+else
+NPM_IGNORE_SCRIPTS := 1
+endif
+NPM_REBUILD_PKGS := esbuild node-pty @github/keytar tree-sitter-bash protobufjs msw
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	# Nothing to configure; npm ci runs in override_dh_auto_build.
+
+override_dh_auto_build:
+	@set -e; \
+	if [ -n "$(PORTABLE_NODE_ARCH)" ]; then \
+		./debian/fetch-node.sh "$(PORTABLE_NODE_ARCH)"; \
+		export PATH="$(CURDIR)/debian/.node/bin:$$PATH"; \
+	else \
+		npm install --prefix "$(CURDIR)/debian/.npm" --no-save --no-package-lock \
+			--no-audit --no-fund "npm@$(BOOTSTRAP_NPM_VERSION)"; \
+		export PATH="$(CURDIR)/debian/.npm/node_modules/.bin:$$PATH"; \
+		test "$$(npm --version)" = "$(BOOTSTRAP_NPM_VERSION)"; \
+	fi; \
+	if [ -n "$(filter $(DEB_HOST_ARCH),loong64 riscv64)" ]; then \
+		a="$(DEB_HOST_ARCH)"; \
+		echo "$$a: checking Node.js $$(node --version) native base64 round-trip..."; \
+		grep -m1 -iE "model name|cpu model|uarch|isa" /proc/cpuinfo || true; \
+		if node -e 'const b=require("crypto").randomBytes(1<<20);const ok=Buffer.from(b.toString("base64"),"base64").equals(b);console.log(ok);process.exit(ok?0:1)'; then \
+			echo "$$a: base64 round-trip OK."; \
+		else \
+			echo "$$a: WARNING: native base64 round-trip FAILED on this host."; \
+			echo "$$a: Under QEMU emulation this is expected and the build continues"; \
+			echo "$$a: via debian/base64-fallback.cjs. On real $$a hardware it"; \
+			echo "$$a: means the bundled Node.js is broken and the package must not ship."; \
+		fi; \
+	fi; \
+	if [ -n "$(NPM_IGNORE_SCRIPTS)" ]; then \
+		HUSKY=0 npm ci --ignore-scripts; \
+		npm rebuild $(NPM_REBUILD_PKGS); \
+		npm run bundle; \
+	else \
+		HUSKY=0 npm ci; \
+	fi; \
+	NODE_OPTIONS="--require $(CURDIR)/debian/base64-fallback.cjs" \
+		node scripts/build_binary.js --skip-install --skip-bundle
+
+override_dh_auto_test:
+	# The upstream test suite is not run during package builds.
+
+override_dh_auto_install:
+	@if [ ! -x "dist/linux-$(NODE_ARCH)/gxde-ai-core" ]; then \
+		$(MAKE) -f debian/rules override_dh_auto_build; \
+	fi
+	install -d debian/gxde-ai-core/usr/lib/gxde-ai-core
+	cp -a dist/linux-$(NODE_ARCH)/. debian/gxde-ai-core/usr/lib/gxde-ai-core/
+	chmod 0755 debian/gxde-ai-core/usr/lib/gxde-ai-core/gxde-ai-core
+	install -d debian/gxde-ai-core/usr/bin
+	install -m 0755 packaging/gxde-ai-core.sh debian/gxde-ai-core/usr/bin/gxde-ai-core
+
+override_dh_install:
+	# Installed in override_dh_auto_install.
+
+override_dh_auto_clean:
+	# Keep dist/ so a separate build step can feed
+	# `dpkg-buildpackage -T binary` without rebuilding from scratch.
+	rm -rf bundle node_modules build debian/.node debian/.node.tar.xz debian/.npm
+	rm -rf packages/vscode-ide-companion/node_modules
+	rm -rf packages/cli/src/generated packages/core/src/generated
+	dh_clean
+
+override_dh_strip:
+	# Node.js SEA binaries must not be stripped.
+
+override_dh_dwz:
+	# Node.js SEA binaries do not contain DWARF debug information.
+
+override_dh_shlibdeps:
+	# dpkg-shlibdeps cannot parse the stripped Node SEA binary.
+	# Runtime dependencies are set in override_dh_gencontrol.
+
+override_dh_gencontrol:
+	dh_gencontrol -- -Vgxde:Depends="$(GXDE_DEPENDS)"
