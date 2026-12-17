@@ -38,6 +38,7 @@ Build-Depends: debhelper-compat (= 13),
                qt6-wayland-dev,
                qt6-wayland-private-dev,
                treeland-protocols (>= 0.9.0),
+               wlr-protocols,
                wayland-protocols
 Standards-Version: 4.6.2
 Homepage: https://github.com/linuxdeepin/dde-shell

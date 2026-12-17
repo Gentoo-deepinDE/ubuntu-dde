@@ -4,7 +4,7 @@ Ubuntu packaging for the DDE launcher, used by the `ubuntu-deepinde` APT reposit
 on Ubuntu 26.04 (resolute).
 
 - Upstream: https://github.com/linuxdeepin/dde-launchpad
-- Version: 6.3.0
+- Version: 6.3.1
 - APT: https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo
 
 Built against the Qt 6 / DTK 6 packages in this repository and against

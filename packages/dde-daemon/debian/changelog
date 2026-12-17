@@ -1,3 +1,13 @@
+dde-daemon (6.3.1-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.3.1 with the accounts security-question support
+    and audio event fixes.
+  * Consume the 6.3.1 vendored shared snapshot with all overlay patches
+    merged, including the missing-/etc/timezone fix; drop the build-time
+    patch series.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 23:05:00 +0800
+
 dde-daemon (6.3.0-0ubuntu6) resolute; urgency=medium
 
   * Add 04-timedate-missing-etc-timezone.patch from dde-overlay 6.3.0:

@@ -16,27 +16,28 @@ over.
 
 | Package | Repository | Tag | Contents |
 |---|---|---|---|
-| dde-api | https://github.com/Gentoo-deepinDE/dde-api | `6.3.0` | Go vendor + install-dev patch |
-| dde-daemon | https://github.com/Gentoo-deepinDE/dde-daemon | `6.3.0` | Go vendor incl. dde-api 6.3.0 + wallpaper/config patches |
+| dde-api | https://github.com/Gentoo-deepinDE/dde-api | `6.3.1` | Go vendor + install-dev patch |
+| dde-daemon | https://github.com/Gentoo-deepinDE/dde-daemon | `6.3.1` | Go vendor incl. dde-api/wayland + wallpaper/config/timezone patches |
 | deepin-pw-check | https://github.com/Gentoo-deepinDE/deepin-pw-check | `6.0.13` | Go vendor + cracklib API detection |
-| dde-appearance | https://github.com/Gentoo-deepinDE/dde-appearance | `6.3.0` | GTK/Wayland and DTK theme patches merged |
-| dde-shell | https://github.com/Gentoo-deepinDE/dde-shell | `6.3.0-r4` | three-island dock, notification, Qt 6.12 menu and Fedora tray/menu fixes merged |
-| dde-control-center | https://github.com/Gentoo-deepinDE/dde-control-center | `6.3.0-r4` | Wobbly, fourth dock mode, Treeland font-state, window-effect switches and Qt 6.10 fixes merged |
+| dde-appearance | https://github.com/Gentoo-deepinDE/dde-appearance | `6.3.1` | GTK/Wayland and DTK theme patches merged |
+| dde-shell | https://github.com/Gentoo-deepinDE/dde-shell | `6.3.1` | Fedora fix/crash base with three-island dock, notification, layer-shell and tray patches merged |
+| dde-control-center | https://github.com/Gentoo-deepinDE/dde-control-center | `6.3.1` | Wobbly, dock mode, Treeland font-state, window-effect and avoidance switches merged |
 | dtkcore | https://github.com/Gentoo-deepinDE/dtkcore | `6.7.56` | DTK core, neutral snapshot |
 | dtkgui | https://github.com/Gentoo-deepinDE/dtkgui | `6.7.56` | DTK GUI, neutral snapshot |
 | dtkwidget | https://github.com/Gentoo-deepinDE/dtkwidget | `6.7.56` | DTK widget, neutral snapshot |
 | dde-session-shell | https://github.com/Gentoo-deepinDE/dde-session-shell | `6.3.0` | LightDM Qt 6 and greeter PAM fallback fixes merged |
 | dde-session-ui | https://github.com/Gentoo-deepinDE/dde-session-ui | `6.1.0-r2` | tests disabled and Qt6 GuiPrivate lookup fixed |
-| dde-services | https://github.com/Gentoo-deepinDE/dde-services | `6.3.0` | GlobalShortcuts duplicate-trigger fix merged |
+| dde-services | https://github.com/Gentoo-deepinDE/dde-services | `6.3.1` | Fedora Remix snapshot with GlobalShortcuts duplicate-trigger fix |
 | treeland | https://github.com/Gentoo-deepinDE/treeland | `0.12.4` | release asset: enhanced 49c0ddc with the overlay patch series merged |
 | dde-wlroots | https://github.com/Gentoo-deepinDE/dde-wlroots | `0.20.2-9bb37ab` | release asset: enhanced 9bb37ab with the overlay patches merged |
 | deepin-wallpapers-classic | https://github.com/Gentoo-deepinDE/deepin-wallpapers-classic | `1.0` | historical Deepin 15/20/23 and UOS Home wallpapers |
-| deepin-service-manager | https://github.com/Gentoo-deepinDE/deepin-service-manager | `6.3.0` | neutral snapshot |
-| dde-application-manager | https://github.com/Gentoo-deepinDE/dde-application-manager | `6.3.0` | neutral snapshot |
-| dde-session | https://github.com/Gentoo-deepinDE/dde-session | `6.3.0` | neutral snapshot |
-| dde-network-core | https://github.com/Gentoo-deepinDE/dde-network-core | `6.3.0` | neutral snapshot with the upstream stock-NM compat layer |
-| dde-tray-loader | https://github.com/Gentoo-deepinDE/dde-tray-loader | `6.3.0` | clock, start-limit, system-monitor and translucency patches merged |
-| dde-file-manager | https://github.com/Gentoo-deepinDE/dde-file-manager | `6.6.13-r2` | event-converter, valid-screen retry, property-dialog and Wayland completer fixes merged |
+| deepin-service-manager | https://github.com/Gentoo-deepinDE/deepin-service-manager | `6.3.1` | neutral snapshot |
+| dde-application-manager | https://github.com/Gentoo-deepinDE/dde-application-manager | `6.3.1` | neutral snapshot |
+| dde-session | https://github.com/Gentoo-deepinDE/dde-session | `6.3.1` | neutral snapshot |
+| dde-network-core | https://github.com/Gentoo-deepinDE/dde-network-core | `6.3.1` | neutral snapshot with the stock-NM compat layer and dock Wayland private-module fix |
+| dde-tray-loader | https://github.com/Gentoo-deepinDE/dde-tray-loader | `6.3.1` | clock, start-limit, system-monitor, translucency and DBusMenu/submenu patches merged |
+| dde-file-manager | https://github.com/Gentoo-deepinDE/dde-file-manager | `6.6.16` | event-converter, valid-screen retry, property-dialog and Wayland completer fixes merged |
+| dde-launchpad | https://github.com/Gentoo-deepinDE/dde-launchpad | `6.3.1` | neutral snapshot |
 
 Packages without a downstream patch series may use the upstream release
 tarball directly; the table lists the shared mirrors kept for the two-target

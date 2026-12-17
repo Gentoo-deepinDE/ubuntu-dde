@@ -1,3 +1,13 @@
+dde-control-center (6.3.1-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.3.1 with the security-question helper.
+  * Consume the 6.3.1 shared snapshot with all overlay patches merged
+    (Wobbly, three-island dock mode, Treeland font state, window-effect
+    switches and avoidance controls); drop the build-time patch series.
+  * Add libcrypt-dev for the new dde-security-question-helper.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 23:05:00 +0800
+
 dde-control-center (6.3.0-0ubuntu7) resolute; urgency=medium
 
   * Restore the stacked-avoidance dependency on collision push while keeping

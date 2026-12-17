@@ -1,3 +1,12 @@
+dde-file-manager (6.6.16-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.6.16 (translation updates, USB repair dialog
+    packaging and unit-test script fixes).
+  * Consume the 6.6.16 shared snapshot with the overlay patch series
+    merged; drop the build-time patch series.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 23:05:00 +0800
+
 dde-file-manager (6.6.15-0ubuntu1) resolute; urgency=medium
 
   * New upstream release 6.6.15.

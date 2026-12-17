@@ -4,7 +4,7 @@ Ubuntu packaging for DDE API, used by the `ubuntu-deepinde` APT repository on Ub
 26.04 (resolute).
 
 - Upstream: https://github.com/linuxdeepin/dde-api
-- Version: 6.3.0
+- Version: 6.3.1
 - APT: https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo
 
 The Go module tree is vendored into the source tarball, so Launchpad

@@ -1,15 +1,14 @@
 Source snapshot
 ---------------
-https://github.com/Gentoo-deepinDE/dde-tray-loader (tag 6.3.0)
+https://github.com/Gentoo-deepinDE/dde-tray-loader (tag 6.3.1)
 
-Contains upstream dde-tray-loader 6.3.0 with the overlay applet-size
-fallback patch already merged.  Patches remain in dde-overlay and are
-rebased there before a new snapshot is tagged.
+Contains upstream dde-tray-loader 6.3.1 with the overlay tray patches
+already merged:
+- recursive DBusMenu layout loading
+- submenu alignment, retraction and popup geometry sync
+- post-6.3.0 media/mail card sizing, remote-session switch-user hiding
+  and submenu/action lifetime fixes
 
-Build-time patches from dde-overlay applied on top of the snapshot:
-- 01-dbusmenu-recursive-layout.patch (dde-overlay
-  06-dbusmenu-recursive-layout.patch, 6.3.0-r1)
-- 02-tray-submenu-alignment-retract.patch (dde-overlay
-  07-tray-submenu-alignment-retract.patch, 6.3.0-r1)
-- 03-tray-post-6.3.0-fixes.patch (dde-overlay
-  08-tray-post-6.3.0-fixes.patch, 6.3.0-r2)
+Patches remain in dde-overlay and are rebased there before a new snapshot
+is tagged.  This package pulls the tagged merged snapshot and does not
+apply patches at build time.

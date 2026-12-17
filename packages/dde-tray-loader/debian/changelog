@@ -1,3 +1,12 @@
+dde-tray-loader (6.3.1-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.3.1 (tray submenu alignment, media/mail card
+    layout and remote-session switch-user fixes).
+  * Consume the 6.3.1 shared snapshot with DBusMenu and submenu-retraction
+    patches merged; drop the build-time patch series.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 23:05:00 +0800
+
 dde-tray-loader (6.3.0-0ubuntu3) resolute; urgency=medium
 
   * Apply post-6.3.0 upstream tray fixes: constrain media card layout and

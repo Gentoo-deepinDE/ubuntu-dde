@@ -1,8 +1,0 @@
-0001-dpf-centralize-event-converter.patch
-01-fedora-disable-appimage-qt611.patch
-02-pc-remove-libappimage.patch
-03-qt612-mutable-mutex.patch
-04-wait-valid-screens.patch
-04-wayland-non-grabbing-completer-popup.patch
-01-trash-script-executable.patch
-05-install-property-dialog.patch

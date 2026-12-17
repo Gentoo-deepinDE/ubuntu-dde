@@ -1,3 +1,11 @@
+gxde-ai-see (1.0.8~beta3-0ubuntu5) resolute; urgency=medium
+
+  * Disable the portal panel/overview WM blur on Wayland/Treeland as well;
+    it caused display glitches there too.  Consume snapshot
+    1.0.8-beta3-dtk6-r2.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 23:12:00 +0800
+
 gxde-ai-see (1.0.8~beta3-0ubuntu4) resolute; urgency=medium
 
   * Consume the 1.0.8-beta3-dtk6-r1 merged snapshot: the X11 portal fixes,

@@ -1,7 +1,7 @@
 # ubuntu-dde
 
-Debian/Ubuntu packaging for the **Deepin Desktop Environment (DDE) 6.3.x**
-stack on Ubuntu 26.04 LTS (`resolute`).
+Debian/Ubuntu packaging for the **Deepin 27 Desktop Environment (DDE)
+6.3.1.x** stack on Ubuntu 26.04 LTS (`resolute`).
 
 Packages are distributed from a signed APT repository hosted on this
 repository's GitHub Release assets. The old Launchpad PPA is no longer used;
@@ -20,110 +20,278 @@ or a source tree with patches already merged, the build-ready snapshot lives
 in a standalone per-package repository under
 https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
-## Latest update (2026-12-17)
+## Target stack
 
-- `dde-control-center` 6.3.0-0ubuntu7 fixes X11 settings visibility (`xcb`
-  platform name instead of `x11`), stops sibling avoidance switches from
-  toggling each other, asks KWin to reconfigure after `kwinrc` writes, and
-  enforces that Stacked window avoidance depends on Collision push.
-- `deepin-kwin` 6.1.69-0ubuntu3 adds `07-fallapart-over-scale-close.patch`
-  so the loaded Fall Apart effect owns the close animation instead of
-  `kwin4_effect_scale` stealing `WindowClosedGrabRole`, and
-  `08-multitask-portal.patch` exposing the X11 multitask view as
-  `org.gxde.Portal` for AI See: the view stays open during the drag,
-  highlights the hovered window, forwards Xdnd enter/position/drop with
-  mapped coordinates and the drag icon, and activates the target on mouse
-  release.
+| Component | Choice |
+|---|---|
+| Release line | Deepin 27 community DDE 6.3.1.x |
+| Distribution | Ubuntu 26.04 LTS (`resolute`) only |
+| Toolkit | Ubuntu archive Qt 6, DTK 6.7.57 |
+| X11 session | LightDM + `dde-session` + `dde-shell` + `deepin-kwin` |
+| Wayland session | `ddm` + `treeland` + `dde-shell` |
+
+## Features and how they work
+
+### Window effects (Control Center → Personalization → Window Effects)
+
+X11 uses `deepin-kwin`, Wayland uses `treeland`. The same Control Center page
+exposes the switches on both platforms, with translations for the shipped
+locales.
+
+| Feature | X11 (`deepin-kwin`) | Wayland/Treeland | Notes |
+|---|---|---|---|
+| Wobbly windows | Built-in `wobblywindows` KWin effect loaded/unloaded through `org.kde.kwin.Effects` | Compositor wobble effect; DConfig key `effectWindowWobble` | State reflects the real effect state |
+| Window close shatter (Fall Apart) | `07-fallapart-over-scale-close.patch` gives the loaded Fall Apart effect ownership of the close animation instead of `kwin4_effect_scale` grabbing `WindowClosedGrabRole` | Close-shatter effect; `15-disable-blur-during-close-shatter.patch` stops the full-size blurred backdrop lingering behind the shards | `effectWindowCloseShatter` on Treeland; X11 loads/unloads `fallapart` |
+| Collision push | `kwinrc` `[Windows]` `WindowCollisionPush` | DConfig `effectWindowCollisionPush` | Pushes overlapping windows during interactive move/resize |
+| Stacked window avoidance | `kwinrc` `[Windows]` `WindowStackedAvoidance` | DConfig `effectWindowStackedAvoidance` | Depends on Collision push |
+| Slide front | `kwinrc` `[Windows]` `WindowSlideFront` | DConfig `effectWindowSlideFront` | Back-to-front slide out-and-back |
+| Slide back | `kwinrc` `[Windows]` `WindowSlideBack` | DConfig `effectWindowSlideBack` | Front-to-back slide aside-and-back |
+| Per-window drag translucency | — | Treeland effect (`effectWindowDragTranslucency` in DConfig) | Applies only while a window is dragged |
+
+**Window avoidance and slide effects** are built on a bounded global
+candidate-grid planner shared by Treeland and deepin-kwin:
+
+- *Collision push* moves overlapping normal windows during an interactive
+  move/resize. Targets are clamped to the output work area, stop at pinned
+  edges, are restored when the dragged window moves away, and stay in place
+  when the drag is committed.
+- *Stacked window avoidance* depends on collision push. It slides only the
+  normal windows stacked above a raised window aside with a fast critically
+  damped spring, leaving the foreground window still.
+- *Slide front* slides the raised window out from under covering windows and
+  back to its original place; *slide back* slides covering windows aside and
+  back behind the raised window. Both use KWin Slide Back geometry (20 px
+  gap, nearest side) with a quick continuous out-and-back animation.
+- Slide front/back, stacked avoidance and collision push choose among all
+  four sides using the work area and other normal windows as obstacles, so
+  windows stay on screen (the top edge never leaves the display) and avoid
+  landing on each other when space permits.
+- Slide front and slide back are mutually exclusive with each other and with
+  the avoidance switches. The Control Center page enforces the dependency
+  (enabling Stacked avoidance also enables Collision push; disabling
+  Collision push disables Stacked avoidance) and ignores QML binding echo
+  events so one switch never toggles its sibling.
+- On X11 the switches write `kwinrc` and immediately call KWin's
+  `reconfigure` D-Bus method. On Treeland they write the DConfig keys and
+  Treeland matches the active workspace by workspace ID rather than list
+  index.
+- `deepin-kwin` and `treeland` binaries report `--version` with their
+  package version and carry the shared planner patches.
+
+**Close shatter:** on X11 the Fall Apart effect is selected from the effect
+page and `07-fallapart-over-scale-close.patch` guarantees it wins the
+close-animation grab over Scale. On Treeland the close-shatter effect is
+controlled by `effectWindowCloseShatter`; `15-disable-blur-during-close-shatter.patch`
+removes the leftover blurred backdrop while the shards animate.
+
+**Drag translucency and wobble on Treeland** are implemented in
+`treeland` 0.12.4-0ubuntu6 by `13-window-effects-and-gxde-portal.patch`,
+which also carries the AI See portal below.
+
+### GXDE AI See portal (“大爆炸” / big bang)
+
+The portal is a window overview opened by dragging content to the “传送门”
+zone of GXDE AI See (`gxde-ai-see`). Hovering a window tile and releasing
+performs a native drop into that window, not a clipboard paste. It is
+implemented for **both** compositors:
+
+- **Wayland / Treeland (primary):** `treeland` 0.12.4-0ubuntu6 carries the
+  portal in `13-window-effects-and-gxde-portal.patch`. `treeland-sd`
+  registers `org.gxde.Portal` on the desktop session bus and proxies it to
+  `org.deepin.Compositor1` on the system bus, exposing
+  `DragStarted`/`DragEnded`/`PortalDropped`/`PortalClosed`/
+  `FullscreenChanged`, `BeginPortal`/`CancelPortal`/`ListWindows`/
+  `GetLayout`. Treeland renders the exploded window overview, redirects
+  native drops to the hovered window, and filters synthesized Qt Quick
+  hover-leave events while the portal is active.
+- **X11 (`deepin-kwin`):** `deepin-kwin` 6.1.69-0ubuntu3 adds
+  `08-multitask-portal.patch`. It reuses KWin's multitask view and exposes
+  it as `org.gxde.Portal` on the session bus. While dragging, a full-screen
+  `InputOnly`/`XdndAware` overlay forwards `XdndEnter`/`XdndPosition`/
+  `XdndDrop` (with coordinates mapped from the tile to the target client
+  window and the original source ID) and highlights the hovered tile. The
+  view stays open until mouse release/drop; the drag icon stays visible
+  (unmanaged/override-redirect windows are painted, including the Qt drag
+  icon), `XdndFinished` is delayed by 250 ms so the target can fetch
+  selection data, and the target is activated on drop. A small start
+  movement gate (18 px) prevents selecting the tile under the AI See panel
+  by accident, and there is no hover-dwell auto-switch on X11.
+
+### GXDE AI See (“小埃同学”)
+
+`gxde-ai-see` 1.0.8~beta3-0ubuntu5 (with `gxde-ai-controller` and
+`gxde-ai-core` 1.0.3~beta2) is the DTK 6 port of GXDE AI See
+(`Gentoo-deepinDE/gxde-ai-see`). It provides the always-available panel,
+portal/big bang, staging area, content factory, todo list and chat/tray,
+plus the Java memory manager.
+
+- The portal panel and exploded overview use a crisp translucent background
+  on both X11 and Wayland/Treeland: the WM blur mask is disabled in
+  `PortalPanel::updateBlur()` on both platforms because it caused display
+  glitches on both.
+- The application, tray, portal desktop entry and Web UI use the new
+  rounded AI See logo (snapshot `1.0.8-beta3-dtk6-r2`).
+- The X11 portal fallback works even with no other open windows and excludes
+  `dde-shell` desktop/dock surfaces from the window grid; the portal window
+  grid uses larger tiles and elides long titles.
+- `gxde-k9` 2.0.0-0ubuntu1 keeps the daemon alive; the application toggle
+  can disable autostart/keep-alive. The Java memory manager is built in
+  `runtime` mode with OpenJDK 21 and no GraalVM download.
+
+### Dock modes, notification and tray behaviour
+
+The fourth dock mode, `DeepinV23Beta2 Fashion Mode` (`DockFashionAlignment`
+value 3; the three-island layout), is built into `dde-shell` 6.3.1-0ubuntu1:
+
+- Three separate rounded floating islands (left, center, right) replace the
+  single dock pill. Each island owns its blur region, content clipping,
+  hover spotlight and rounded border. The right island stacks the tray icons
+  above the clock; the datetime plugin is told to use a one-row height so
+  time and date share a line. Every task stays on the dock and icons shrink
+  to fit instead of moving to an overflow popup. Top and bottom positions
+  are supported.
+- Select it from Control Center → Personalization → Desktop and Taskbar →
+  Mode → `DeepinV23Beta2 Fashion Mode`, or from the dock context menu.
+  Restart `dde-shell@DDE.service` after changing `dde-shell` or
+  `dde-tray-loader`.
+- Notification bubbles are moved up by 8 px so they do not overlap the
+  floating dock; the bubble keeps its card background instead of enabling a
+  window-wide blur.
+- `dde-tray-loader` 6.3.1-0ubuntu1 and `dde-shell` 6.3.1-0ubuntu1 include the
+  recursive DBusMenu loader, action/submenu lifetime fixes, submenu
+  alignment and retraction, and popup geometry sync, plus post-6.3.0 tray
+  fixes (media card layout/fonts, hiding switch-user in remote sessions,
+  mail card metrics).
+- `dde-shell` 6.3.1-0ubuntu1 follows the Fedora Remix `fix/crash` branch and
+  retains layer-shell output-removal survival, wl_surface recreation on
+  Qt 6.12, solid dock background/keep-showing options, and the display-mode
+  OSD over wlr-output-management/Treeland output-group protocols
+  (`wlr-protocols` 0.0.1-0ubuntu2 provides the wlroots v4 protocol).
+
+### Ubuntu packaging details
+
+- `dde-control-center` 6.3.1-0ubuntu1 replaces the old patch series with the
+  merged `Gentoo-deepinDE/dde-control-center` `6.3.1` snapshot and adds
+  `dde-security-question-helper` (built with `libcrypt-dev` and DTK Gui).
+- `dde-daemon` 6.3.1-0ubuntu1 consumes the merged snapshot with accounts
+  security-question support, audio event fixes, the missing-`/etc/timezone`
+  fallback and the timezone/wallpaper/config fixes.
+- `dde-api` 6.3.1-0ubuntu1 consumes the merged snapshot (Gentoo `locale.gen`
+  matching and the go-lib gdk-pixbuf-xlib fix).
+- `dde-file-manager` 6.6.16-0ubuntu1 consumes the merged `6.6.16` snapshot
+  and installs `org.deepin.ds.folderprovider.filemanager.so`.
+- `dde-qtplatform-plugins` 6.7.57-0ubuntu1 uses an augmented orig tarball
+  that vendors the Qt 6.10.2 xcb private headers under
+  `xcb/libqt6xcbqpa-dev/6.10.2`.
+- Ubuntu-specific fixes already present: `deepin-pw-check` installs its
+  polkit policy and depends on `polkitd`; `deepin-compressor` adds its
+  plugin directory to `/etc/ld.so.conf.d`; `deepin-kwin` depends on
+  `kglobalacceld`; `dde-default-settings` installs DConfig overrides under
+  `/usr/share/dsg/configs/overrides/`; `dde-file-manager` includes the
+  wait-for-valid-screens desktop-frame fix; `deepin-image-viewer` restores
+  the libraw null-device guard; `dde-launchpad` depends on
+  `libappstreamqt3`.
+
+## Recent updates (last five days)
+
+### 2026-12-17 — Deepin 27 / DDE 6.3.1 sync
+
+- **Deepin 27 / DDE 6.3.1 sync:** `dde-api`, `dde-appearance`,
+  `dde-application-manager`, `dde-control-center`, `dde-daemon`,
+  `dde-launchpad`, `dde-network-core`, `dde-services`, `dde-session`,
+  `dde-shell`, `dde-tray-loader` and `deepin-service-manager` 6.3.1, plus
+  `dde-file-manager` 6.6.16, are packaged from the merged
+  `Gentoo-deepinDE` snapshot tags (`6.3.1` / `6.6.16`). All moved packages
+  build from the shared snapshots without a Debian patch series;
+  `dde-control-center` 6.3.1 adds `dde-security-question-helper` (with
+  `libcrypt-dev`); `dde-daemon` 6.3.1 adds accounts security-question
+  support and audio event fixes; `dde-shell` 6.3.1 is based on the Fedora
+  Remix `fix/crash` branch; `dde-services` 6.3.1 on the Fedora Remix
+  duplicate-trigger fix.
+- `gxde-ai-see` 1.0.8~beta3-0ubuntu5 (with `gxde-ai-controller`) consumes
+  the merged `1.0.8-beta3-dtk6-r2` snapshot and installs the new rounded
+  logo for the application, portal entry and Web UI; the portal panel and
+  exploded-overview WM blur is disabled on both X11 and Wayland/Treeland
+  (the prior X11 portal fixes, larger window grid and Gradle test skip are
+  merged in the snapshot).
+- The GXDE AI See big-bang portal is provided on both compositors:
+  Treeland 0.12.4-0ubuntu6 implements the Wayland/Treeland portal in
+  `treeland` (`13-window-effects-and-gxde-portal.patch`, proxied by
+  `treeland-sd` as `org.gxde.Portal`), while `deepin-kwin`
+  6.1.69-0ubuntu3 implements the X11-session path
+  (`08-multitask-portal.patch`).
+- `dde-control-center` 6.3.1-0ubuntu1 carries the X11 effect-switch fixes from
+  6.3.0-0ubuntu7 (`xcb` platform name instead of `x11`, no sibling-switch
+  toggling, immediate KWin `reconfigure`, Stacked avoidance depends on
+  Collision push).
+- `deepin-kwin` 6.1.69-0ubuntu3 adds
+  `07-fallapart-over-scale-close.patch` so the loaded Fall Apart effect owns
+  the close animation instead of `kwin4_effect_scale` stealing
+  `WindowClosedGrabRole`, and `08-multitask-portal.patch` exposing the X11
+  multitask view as `org.gxde.Portal` for AI See: the view stays open during
+  the drag, highlights the hovered window, forwards Xdnd enter/position/drop
+  with mapped coordinates and the drag icon, and activates the target on
+  mouse release.
 - New `gxde-k9` 2.0.0-0ubuntu1 supplies the service watchdog required by
   `gxde-ai-see`'s autostart switch; `gxde-ai-see` and `gxde-ai-controller`
-  1.0.8~beta3-0ubuntu3 add the `gxde-k9` dependency, apply
-  `01-x11-portal-fixes.patch` so the X11 portal fallback works with no open
-  windows and skips dde-shell desktop/dock surfaces, and apply
-  `02-disable-x11-portal-blur.patch` to turn off the glitchy WM blur mask on
-  X11; `03-larger-window-grid.patch` enlarges the portal window-grid tiles
-  and constrains/elides long titles.
-- `dde-tray-loader` 6.3.0-0ubuntu3 and `dde-shell` 6.3.0-0ubuntu7 carry the
-  overlay tray submenu fixes plus post-6.3.0 upstream fixes (media/mail card
-  sizing, remote-session switch-user hiding, Wayland display-mode OSD,
-  scoped EGL workaround, hover-edge activation and XIO teardown guard).
-- `deepin-kwin` 6.1.69-0ubuntu1 and `deepin-image-viewer` 6.1.9-0ubuntu1
-  sync the latest official releases; deepin-kwin carries the rebased
-  avoidance/slide planner patches.
-- `wlr-protocols` 0.0.1-0ubuntu2 updates wlr-output-management to the
-  wlroots v4 protocol required by the dde-shell Wayland display-mode OSD.
-- `dde-daemon` 6.3.0-0ubuntu6 applies the overlay timezone patch so a missing
-  `/etc/timezone` (normal on systemd systems) no longer leaves DConfig
-  `timeZone` empty after first start or login.
-- `treeland` 0.12.4-0ubuntu6 and `deepin-kwin` 6.1.61-0ubuntu4 carry the
-  multi-window avoidance planner: moved windows no longer overlap each other
-  when space permits, half/quarter tiled windows slide visibly, and targets
-  stay inside the work area with the top edge on-screen.
-- `dde-shell` 6.3.0-0ubuntu5 applies the tray popup lifecycle patch from
-  `dde-overlay` 6.3.0-r5 and fixes the dock disappearing after lock,
-  suspend/wake or a VT switch.  Layer-shell surfaces are rebound to the new
-  output instead of closing the panel window, the wl_surface is recreated
-  before `reinit()` on Qt 6.12, and the dock keeps `Screen.width` on the
-  Window so the three-island and fashion layouts no longer collapse to width
-  1 after the temporary placeholder screen.
+  depend on it.
+- `dde-tray-loader` 6.3.1-0ubuntu1 and `dde-shell` 6.3.1-0ubuntu1 carry the
+  merged tray submenu fixes, media/mail card sizing, remote-session
+  switch-user hiding, Wayland display-mode OSD, scoped EGL workaround,
+  hover-edge activation and XIO teardown guard.
+- `deepin-image-viewer` 6.1.9-0ubuntu1 syncs the latest official release.
 
-## Latest update (2026-12-16)
+### 2026-12-16
 
 - `deepin-kwin` 6.1.61-0ubuntu3, `treeland` 0.12.4-0ubuntu5 and
   `dde-control-center` 6.3.0-0ubuntu5 add window avoidance and slide effects
-  for normal windows on the same output.  **Tiling-like avoidance** (not
+  for normal windows on the same output. **Tiling-like avoidance** (not
   window tiling: no tiling/maximize state changes and no saved layout) is
   built on *collision push*: collision push pushes overlapping windows
   during interactive move/resize, restoring them when the dragged window
   moves away and keeping them in place on commit; *stacked window avoidance*
   depends on collision push and slides only the windows stacked above a
   raised window aside with a fast critically damped spring and leaves them
-  there while the foreground window stays still.  The two switches are
-  listed with collision push first and can be enabled together.  A separate
-  **Slide Effects** section provides mutually exclusive *slide front*
-  (back-to-front: the raised window slides out from under covering windows
-  and back) and *slide back* (front-to-back: covering windows slide aside
-  and back behind the raised window) modes using KWin Slide Back geometry
-  (20px gap, nearest side) with a quick continuous out-and-back animation;
-  slide front/back and stacked avoidance keep windows inside the work area
-  and avoid other normal windows, and slide effects are mutually exclusive
-  with both avoidance switches.  Control Center groups the avoidance
-  switches under a subpage with a master switch (collision push first) and
-  ships translations for every locale; the dde-daemon timezone patch is
-  applied accordingly on the Gentoo side; Treeland matches
-  the active workspace by workspace ID and its
+  there while the foreground window stays still.
+- A separate **Slide Effects** section provides mutually exclusive *slide
+  front* (back-to-front) and *slide back* (front-to-back) modes using KWin
+  Slide Back geometry (20 px gap, nearest side) with a quick continuous
+  out-and-back animation; slide front/back and stacked avoidance keep
+  windows inside the work area and avoid other normal windows, and slide
+  effects are mutually exclusive with both avoidance switches. Control
+  Center groups the avoidance switches under a subpage with a master switch
+  (collision push first) and ships translations for every locale. Treeland
+  matches the active workspace by workspace ID and
   `15-disable-blur-during-close-shatter.patch` removes the leftover blurred
-  backdrop during the close-shatter effect.  The displayed `--version`
-  string of both binaries is suffixed with `-halcyon_rain`, and `treeland`
-  now supports `--version`.
+  backdrop during the close-shatter effect.
 - New `gxde-ai-core` 1.0.3~beta2-0ubuntu1 and `gxde-ai-see`
   1.0.8~beta3-0ubuntu1 packages: GXDE AI Core plus the DTK 6 port of GXDE
-  AI See from `Gentoo-deepinDE/gxde-ai-see` tag `1.0.8-beta3-dtk6`.  The
-  UI is ported from GXTK 7 / GxdeBerneseQt6 / dtk2widget to DTK 6
-  (`org.deepin.dtk`, `D.DialogWindow`, `D.ApplicationWindow`,
-  `D.TitleBar`, `dtk6widget`, `DPlatformHandle`); the Java memory manager
-  is built in runtime mode with OpenJDK 21 and no GraalVM download.  With
-  thanks to the GXDE OS Team, whose GXDE desktop is a community Qt 6
-  implementation of the classic Deepin 15 (DDE 15) experience.
+  AI See from `Gentoo-deepinDE/gxde-ai-see` tag `1.0.8-beta3-dtk6`. The UI is
+  ported from GXTK 7 / GxdeBerneseQt6 / dtk2widget to DTK 6
+  (`org.deepin.dtk`, `D.DialogWindow`, `D.ApplicationWindow`, `D.TitleBar`,
+  `dtk6widget`, `DPlatformHandle`); the Java memory manager is built in
+  runtime mode with OpenJDK 21 and no GraalVM download. With thanks to the
+  GXDE OS Team, whose GXDE desktop is a community Qt 6 implementation of the
+  classic Deepin 15 (DDE 15) experience.
 - Official Deepin/DTK sync (all built and installed in the build chroot):
   `dtkcommon`, `dtklog`, `dtkcore`, `dtkgui`, `dtkwidget`,
   `dtkdeclarative`, `dde-qtplatform-plugins`, `deepin-qt6integration`
   6.7.57, `deepin-desktop-base` 2026.12.10, `dde-file-manager` 6.6.15,
   `deepin-camera` 6.5.52, `deepin-system-monitor` 6.5.53,
   `deepin-album` 6.0.72, `deepin-reader` 6.6.7 and
-  `deepin-image-viewer` 6.1.8.  `deepin-album` carries
-  `01-ffmpeg8-chlayout.patch`; obsolete image-viewer and
-  system-monitor patches were dropped.
-- `deepin-camera` 6.5.52-0ubuntu1 carries the same five overlay patches
-  for CMake 4, FFmpeg 8 removed symbols (without linking libavcodec),
-  C23 prototypes, `FF_PROFILE_*` aliases and `AVChannelLayout` plus
+  `deepin-image-viewer` 6.1.8 (`deepin-album` carries
+  `01-ffmpeg8-chlayout.patch`; obsolete image-viewer and system-monitor
+  patches were dropped).
+- `deepin-camera` 6.5.52-0ubuntu1 carries the same five overlay patches for
+  CMake 4, FFmpeg 8 removed symbols (without linking libavcodec), C23
+  prototypes, `FF_PROFILE_*` aliases and `AVChannelLayout` plus
   `va/va_x11.h`.
 - `dde-qtplatform-plugins` 6.7.57-0ubuntu1 uses an augmented orig tarball
   that vendors the Qt 6.10.2 xcb private headers under
-  `xcb/libqt6xcbqpa-dev/6.10.2`; see `debian/README.source` in that
-  package.
+  `xcb/libqt6xcbqpa-dev/6.10.2`; see `debian/README.source` in that package.
 - `dde-control-center` 6.3.0-0ubuntu4 adds `10-window-effect-switches.patch`:
-  Treeland effect switches for drag translucency, Wobbly Windows and
-  close shatter, X11 `fallapart` load/unload, QML switch page and
+  Treeland effect switches for drag translucency, Wobbly Windows and close
+  shatter, X11 `fallapart` load/unload, QML switch page and
   zh_CN/zh_TW/zh_HK translations.
 - `treeland` 0.12.4-0ubuntu4 carries the updated
   `13-window-effects-and-gxde-portal.patch`: drag translucency, Wobbly
@@ -132,86 +300,85 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
   redirection and Qt Quick hover-leave suppression so drops reach the
   hovered window.
 
-## Latest update (2026-12-15)
+### 2026-12-15
 
 - `treeland` 0.12.4-0ubuntu3 syncs Ubuntu to the treeland-enhanced 0.12.4
   snapshot from the Gentoo overlay and carries the blur-region rectangle
   cap fix (512 instead of 64, so the three rounded dock islands no longer
   fall back to a bounding-box blur across the gaps), plus
   `11-round-xwayland-undecorated-windows.patch` so managed frameless or
-  client-decorated X11 windows (such as QQ) get the compositor corner
-  radius even without a server-side decoration item, and
+  client-decorated X11 windows (such as QQ) get the compositor corner radius
+  even without a server-side decoration item, and
   `12-round-undecorated-wayland-toplevels.patch` so undecorated Wayland
   toplevels without client-side shadow margins (such as Clash Verge with
-  decorations disabled) are rounded as well.  Rebuilt against the patched
-  dde-wlroots below so the bundled wlroots accepts compressed Intel Xe
+  decorations disabled) are rounded as well. Rebuilt against the patched
+  `dde-wlroots` below so the bundled wlroots accepts compressed Intel Xe
   DMA-BUFs.
-- `dde-wlroots` 0.20.2-0ubuntu3 syncs to the 0.20.2-9bb37ab snapshot
-  (needed by treeland 0.12.4 for `wlr_output_cursor_in_fence_supported`)
-  with the Wayland floor relaxed for Ubuntu 26.04's wayland 1.24 /
-  wayland-protocols 1.47 and `02-dmabuf-allow-compressed-size.patch`.
-  The wlroots `lseek` stride * height check now only applies to linear or
-  implicit DMA-BUFs; with Intel Xe compressed modifiers on small buffers
-  the GEM allocation is smaller than stride * height, and rejecting the
-  valid Xwayland buffer produced a Wayland protocol error that exited
-  Xwayland and killed X11 clients such as QQ.
-- `dtkdeclarative` 6.7.56-0ubuntu5 carries the complete Gentoo overlay
-  patch set: per-region blur activation (`01-behind-window-blur-activate`),
+- `dde-wlroots` 0.20.2-0ubuntu3 syncs to the 0.20.2-9bb37ab snapshot (needed
+  by treeland 0.12.4 for `wlr_output_cursor_in_fence_supported`) with the
+  Wayland floor relaxed for Ubuntu 26.04's wayland 1.24 / wayland-protocols
+  1.47 and `02-dmabuf-allow-compressed-size.patch`. The wlroots
+  `lseek` stride * height check now only applies to linear or implicit
+  DMA-BUFs; with Intel Xe compressed modifiers on small buffers the GEM
+  allocation is smaller than stride * height, and rejecting the valid
+  Xwayland buffer produced a Wayland protocol error that exited Xwayland and
+  killed X11 clients such as QQ.
+- `dtkdeclarative` 6.7.56-0ubuntu5 carries the complete Gentoo overlay patch
+  set: per-region blur activation (`01-behind-window-blur-activate`),
   Qt 6.12 palette/vulkan-header fixes and the null scene-graph guard.
 - `dde-default-settings` 1.0.2 installs its DConfig overrides under
-  `/usr/share/dsg/configs/overrides/` where dde-dconfig actually reads
-  them, restoring the Macaron theme, dock and XSettings defaults.
-- `dde-api` 6.3.0-0ubuntu4 installs the `LocaleHelper1` D-Bus systemd
-  alias, `deepin-api-tmpfiles.conf`, and moves the device polkit rule to
+  `/usr/share/dsg/configs/overrides/` where dde-dconfig actually reads them,
+  restoring the Macaron theme, dock and XSettings defaults.
+- `dde-api` 6.3.0-0ubuntu4 installs the `LocaleHelper1` D-Bus systemd alias,
+  `deepin-api-tmpfiles.conf`, and moves the device polkit rule to
   `/usr/share/polkit-1/rules.d`.
 - `deepin-compressor` 6.5.43-0ubuntu2 adds
   `/etc/ld.so.conf.d/deepin-compressor.conf` for its plugin directory;
   `deepin-kwin` 6.1.61-0ubuntu2 depends on `kglobalacceld` so
   `dde-fakewm.service` can activate `plasma-kglobalaccel.service`;
-  `dtkdeclarative` 6.7.56-0ubuntu3 carries the null scene-graph context
-  blur guard.
+  `dtkdeclarative` 6.7.56-0ubuntu3 carries the null scene-graph context blur
+  guard.
 - `deepin-desktop` 6.3.1 adds `dde-calendar`,
   `dde-wirelesscasting-plugin`, `deepin-theme-macaron` and
-  `deepin-xdgicon-convert`; `ubuntudde-desktop` 6.3.8 also pulls in the
-  four optional live wallpapers, `treeland-wayland-session`,
-  `deepin-anything` and `deepin-fcitx5configtool-plugin`.
+  `deepin-xdgicon-convert`; `ubuntudde-desktop` 6.3.8 also pulls in the four
+  optional live wallpapers, `treeland-wayland-session`, `deepin-anything` and
+  `deepin-fcitx5configtool-plugin`.
 - New `deepin-anything` 7.1.3 (DKMS `vfs_monitor` module plus server and
   D-Bus index services, built against the Ubuntu 7.0 kernel headers) and
   `deepin-fcitx5configtool-plugin` 6.1.0.
 - `dde-daemon` 6.3.0-0ubuntu5 installs the polkit action files missing from
   the Ubuntu source snapshot: `backlight-helper`, `display`, `airplane`,
   `bluetooth`, `gesture`, `greeter`, `imageeffect`, `lockservice`,
-  `swapschedhelper`, `timedate` and `uadp`.  Without the backlight policy
+  `swapschedhelper`, `timedate` and `uadp`. Without the backlight policy
   polkitd returned "Action org.deepin.dde.backlight-helper.doAction is not
   registered" and the brightness slider had no effect.
 - `deepin-pw-check` 6.1.0-0ubuntu3 installs its polkit policy and depends on
   `polkitd` instead of the removed `policykit-1` package name.
-- `dde-file-manager` 6.6.13-0ubuntu7 syncs the remaining desktop-plugin
-  fixes from the Gentoo overlay, including `04-wait-valid-screens.patch`
-  so ddplugin-core waits for valid screens before building the desktop
-  frame (fixes missing desktop context menu and wallpaper updates), plus
-  the centralized DPF event converter, executable trash script and
+- `dde-file-manager` 6.6.13-0ubuntu7 syncs the remaining desktop-plugin fixes
+  from the Gentoo overlay, including `04-wait-valid-screens.patch` so
+  ddplugin-core waits for valid screens before building the desktop frame
+  (fixes missing desktop context menu and wallpaper updates), plus the
+  centralized DPF event converter, executable trash script and
   property-dialog helper fixes.
-- `dde-wallpaper` 1.0.0-0ubuntu2 no longer enables the static wallpaper
-  helper and masks it; the dde-shell desktop plugin owns the desktop
-  background and input, so the helper no longer swallows right-clicks.
-- `deepin-image-viewer` 6.1.7-0ubuntu2 restores the null-device guard in
-  the libraw QImageIOPlugin (`02-raw-plugin-null-device.patch` from the
-  Gentoo overlay).  Without it `QImageReader::supportedImageFormats()`
-  segfaults inside `QImageIOPlugin::capabilities()`, which took down
+- `dde-wallpaper` 1.0.0-0ubuntu2 no longer enables the static wallpaper helper
+  and masks it; the dde-shell desktop plugin owns the desktop background and
+  input, so the helper no longer swallows right-clicks.
+- `deepin-image-viewer` 6.1.7-0ubuntu2 restores the null-device guard in the
+  libraw QImageIOPlugin (`02-raw-plugin-null-device.patch` from the Gentoo
+  overlay). Without it `QImageReader::supportedImageFormats()` segfaults
+  inside `QImageIOPlugin::capabilities()`, which took down
   `dde-file-manager`'s clipboard handler and crash-looped `dde-shell`,
   leaving the dock and launcher missing.
 - `dde-launchpad` 6.3.0-0ubuntu3 depends on `libappstreamqt3`, fixing the
   launcher applet failing to load its shared library.
-- Re-signed repository index refreshed with both fixes.
 
-## Latest update (2026-12-14)
+### 2026-12-14
 
 - Rebuilt the 2026-12-13 Fedora DDE Remix and official Deepin 6.3 drop for
   Ubuntu 26.04: `dde-shell` 6.3.0-0ubuntu4, `dde-session-shell` 6.3.0,
   `dde-session-ui` 6.1.0, `dde-services` 6.3.0, `dde-control-center`
-  6.3.0-0ubuntu3, `dde-file-manager` 6.6.13-0ubuntu6 (Wayland completer
-  fix), `dde-calendar` 6.6.13, `deepin-screensaver` 6.6.0,
+  6.3.0-0ubuntu3, `dde-file-manager` 6.6.13-0ubuntu6 (Wayland completer fix),
+  `dde-calendar` 6.6.13, `deepin-screensaver` 6.6.0,
   `deepin-calculator` 6.6.1, `deepin-compressor` 6.5.43,
   `deepin-pw-check` 6.1.0, `deepin-image-viewer` 6.1.7,
   `deepin-icon-theme` 2026.12.10 and `deepin-desktop-theme` 1.2.0.
@@ -222,6 +389,11 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 - `deepin-reader` gains OFD support through the new `librofd-ffi` 0.4.0.
 - The APT repository is republished from the locally rebuilt binaries; the
   source packages keep the same patch and snapshot rules as `dde-overlay`.
+
+### 2026-12-13
+
+- Rebuilt the desktop `dde-shell` package on the shared snapshot and
+  refreshed the APT repository with the tray, launcher and wallpaper fixes.
 
 ## Install
 
@@ -250,6 +422,22 @@ installs need to re-run the key install command above once.
 
 Every publish replaces the assets in the rolling `repo` release. Do not
 delete that release; the URL above is the stable APT source.
+
+### Using the desktop
+
+- **Window effects:** open **Control Center → Personalization → Window
+  Effects** to toggle Wobbly windows, close shatter, the avoidance subpage
+  (Collision push, Stacked avoidance) and Slide Effects (Slide front, Slide
+  back). On X11 changes are written to `kwinrc` and KWin reconfigures
+  immediately; on Treeland they go through DConfig.
+- **AI See portal:** start `gxde-ai-see --daemon` (or log in with its
+  autostart entry), drag a file/text/image over the “传送门” zone, then move
+  over a window tile in the exploded overview and release to drop natively
+  into that window. Start `gxde-ai-see --show` / `--chat` for the main window.
+- **After updates:** restart `dde-shell@DDE.service` when changing
+  `dde-shell` or `dde-tray-loader`, and keep `fcitx5` running in the session.
+  Restart `treeland` (with `treeland-sd`) or `kwin_x11` when switching
+  compositor-side changes.
 
 ## Ubuntu release support
 
@@ -352,7 +540,7 @@ their Qt 6 and desktop dependencies are compatible. Qt 6 is taken from the
 Ubuntu archive, so the Qt 6 minor version follows the Ubuntu release.
 
 - X11 via LightDM: default, supported session.
-- Wayland/treeland: experimental, built from the same packaging chain.
+- Wayland/treeland: supported, built from the same packaging chain.
 - APT source: https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo
 - Gentoo overlay: https://github.com/Gentoo-deepinDE/dde-overlay
 

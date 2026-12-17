@@ -1,3 +1,9 @@
+dde-api (6.3.1-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.3.1 (source tree unchanged; refresh vendored snapshot).
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 23:05:00 +0800
+
 dde-api (6.3.0-0ubuntu4) resolute; urgency=medium
 
   * Install the dbus-org.deepin.dde.LocaleHelper1.service alias and the

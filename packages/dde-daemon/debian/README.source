@@ -2,17 +2,16 @@ Source snapshot
 ---------------
 This package uses the standalone source snapshot from
 
-  https://github.com/Gentoo-deepinDE/dde-daemon  (tag 6.3.0)
+  https://github.com/Gentoo-deepinDE/dde-daemon  (tag 6.3.1)
 
-It contains upstream dde-daemon 6.3.0, a complete Go vendor tree including
-dde-api 6.3.0, and the overlay patches already applied:
+It contains upstream dde-daemon 6.3.1, a complete Go vendor tree including
+dde-api/wayland, and the overlay patches already applied:
 
+  dde-base/dde-daemon/files/0001-remove-gdk-pixbuf-xlib.patch (vendored go-lib)
   dde-base/dde-daemon/files/01-wallpaper-dirs-mkdir.patch
   dde-base/dde-daemon/files/03-config-manager-optional.patch
+  dde-base/dde-daemon/files/04-timedate-missing-etc-timezone.patch
 
-Patch 02-ddcutil-2.x.patch is already part of upstream 6.3.0.  Patches are
+Patch 02-ddcutil-2.x.patch is already part of upstream.  Patches are
 maintained in dde-overlay; the snapshot is built with GO111MODULE=on,
 GOFLAGS=-mod=vendor and GOPROXY=off.
-
-Additional build-time patch from dde-overlay:
-- 04-timedate-missing-etc-timezone.patch (overlay 04-timedate-missing-etc-timezone.patch)

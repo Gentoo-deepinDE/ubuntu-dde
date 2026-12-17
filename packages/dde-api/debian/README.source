@@ -2,14 +2,17 @@ Source snapshot
 ---------------
 This package uses the standalone source snapshot from
 
-  https://github.com/Gentoo-deepinDE/dde-api  (tag 6.3.0)
+  https://github.com/Gentoo-deepinDE/dde-api  (tag 6.3.1)
 
-sha256: a2695d489bea54fe46e0f0e4a601e567fd093a1b8b6ada60231baa2c8b089a0d
+sha256: 44674a2e43d7698295e3cbb4664342258b1c6730504770b5ad3611822d8b6b2f (dde-api-6.3.1.tar.xz release asset)
 
-It contains upstream dde-api 6.3.0, a complete Go vendor tree, the packager
-README and the patch maintained in dde-overlay:
+It contains upstream dde-api 6.3.1, a complete Go vendor tree, the packager
+README and the patches maintained in dde-overlay already merged:
 
   dde-base/dde-api/files/0001-install-dev-module-mode.patch
+  dde-base/dde-api/files/0002-gentoo-locale-gen.patch (locale.gen bare names)
+  dde-base/dde-api/files/0001-remove-gdk-pixbuf-xlib.patch (vendored go-lib)
 
-The overlay remains the source of truth for the patch.  The snapshot is
-built with GO111MODULE=on, GOFLAGS=-mod=vendor and GOPROXY=off.
+The overlay remains the source of truth for the patches.  The snapshot is
+built with GO111MODULE=on, GOFLAGS=-mod=vendor and GOPROXY=off; the ebuild
+and Ubuntu packaging consume the merged tree without build-time patches.
