@@ -210,6 +210,10 @@ value 3; the three-island layout), is built into `dde-shell` 6.3.1-0ubuntu1:
   `9deff600` with the upstream 6.3.1 appearance sync, Wayland screenshot and
   PipeWire screencast fixes, native DDE appearance preference and persisted
   global-shortcuts fix.
+- `dde-session-shell` 6.3.1-0ubuntu1 syncs upstream 6.3.1 from the merged
+  shared snapshot: security-question password reset in the session shell and
+  auth-type switching after password expiry, keeping the LightDM Qt 6
+  visibility and greeter PAM fallback fixes.
 
 ### 2026-12-17 — Deepin 27 / DDE 6.3.1 sync
 

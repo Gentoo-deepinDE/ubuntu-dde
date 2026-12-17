@@ -25,7 +25,7 @@ over.
 | dtkcore | https://github.com/Gentoo-deepinDE/dtkcore | `6.7.56` | DTK core, neutral snapshot |
 | dtkgui | https://github.com/Gentoo-deepinDE/dtkgui | `6.7.56` | DTK GUI, neutral snapshot |
 | dtkwidget | https://github.com/Gentoo-deepinDE/dtkwidget | `6.7.56` | DTK widget, neutral snapshot |
-| dde-session-shell | https://github.com/Gentoo-deepinDE/dde-session-shell | `6.3.0` | LightDM Qt 6 and greeter PAM fallback fixes merged |
+| dde-session-shell | https://github.com/Gentoo-deepinDE/dde-session-shell | `6.3.1` | security-question reset/auth switching, LightDM Qt 6 and greeter PAM fallback fixes merged |
 | dde-session-ui | https://github.com/Gentoo-deepinDE/dde-session-ui | `6.1.0-r2` | tests disabled and Qt6 GuiPrivate lookup fixed |
 | dde-services | https://github.com/Gentoo-deepinDE/dde-services | `6.3.1` | Fedora Remix snapshot with GlobalShortcuts duplicate-trigger fix |
 | treeland | https://github.com/Gentoo-deepinDE/treeland | `0.12.5` | release asset: upstream 0.12.5 on Fedora enhanced base with the overlay patch series merged |

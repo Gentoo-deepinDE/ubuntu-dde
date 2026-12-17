@@ -1,3 +1,12 @@
+dde-session-shell (6.3.1-0ubuntu1) resolute; urgency=medium
+
+  * New upstream 6.3.1 from the merged shared snapshot: adds security
+    question password reset in the session shell and allows switching auth
+    type after password expiry.  LightDM Qt 6 visibility and greeter PAM
+    fallback fixes remain merged.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 18 Dec 2026 02:55:00 +0800
+
 dde-session-shell (6.3.0-0ubuntu1) resolute; urgency=medium
 
   * New upstream 6.3.0.
