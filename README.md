@@ -85,7 +85,7 @@ controlled by `effectWindowCloseShatter`; `15-disable-blur-during-close-shatter.
 removes the leftover blurred backdrop while the shards animate.
 
 **Drag translucency and wobble on Treeland** are implemented in
-`treeland` 0.12.4-0ubuntu6 by `13-window-effects-and-gxde-portal.patch`,
+`treeland` 0.12.5-0ubuntu1 by `13-window-effects-and-gxde-portal.patch`,
 which also carries the AI See portal below.
 
 ### GXDE AI See portal (“大爆炸” / big bang)
@@ -95,7 +95,7 @@ zone of GXDE AI See (`gxde-ai-see`). Hovering a window tile and releasing
 performs a native drop into that window, not a clipboard paste. It is
 implemented for **both** compositors:
 
-- **Wayland / Treeland (primary):** `treeland` 0.12.4-0ubuntu6 carries the
+- **Wayland / Treeland (primary):** `treeland` 0.12.5-0ubuntu1 carries the
   portal in `13-window-effects-and-gxde-portal.patch`. `treeland-sd`
   registers `org.gxde.Portal` on the desktop session bus and proxies it to
   `org.deepin.Compositor1` on the system bus, exposing
@@ -202,6 +202,14 @@ value 3; the three-island layout), is built into `dde-shell` 6.3.1-0ubuntu1:
   compiled out under `MPV_PLAYENGINE`), Qt 6.10 and Qt 6.12 compatible.
   Installs the editor, manual assets, translations, desktop entry and the
   `org.deepin.voicenote` D-Bus service.
+- `treeland` 0.12.5-0ubuntu1 syncs upstream 0.12.5 on the Fedora DDE Remix
+  enhanced base with the overlay window-effect, GXDE portal, close-shatter
+  and avoidance/slide-planner patches merged in the shared snapshot; the
+  Debian patch series is no longer applied at build time.
+- `xdg-desktop-portal-dde` 1.1.12-0ubuntu3 updates to Fedora DDE enhanced
+  `9deff600` with the upstream 6.3.1 appearance sync, Wayland screenshot and
+  PipeWire screencast fixes, native DDE appearance preference and persisted
+  global-shortcuts fix.
 
 ### 2026-12-17 — Deepin 27 / DDE 6.3.1 sync
 
@@ -224,7 +232,7 @@ value 3; the three-island layout), is built into `dde-shell` 6.3.1-0ubuntu1:
   (the prior X11 portal fixes, larger window grid and Gradle test skip are
   merged in the snapshot).
 - The GXDE AI See big-bang portal is provided on both compositors:
-  Treeland 0.12.4-0ubuntu6 implements the Wayland/Treeland portal in
+  Treeland 0.12.5-0ubuntu1 implements the Wayland/Treeland portal in
   `treeland` (`13-window-effects-and-gxde-portal.patch`, proxied by
   `treeland-sd` as `org.gxde.Portal`), while `deepin-kwin`
   6.1.69-0ubuntu3 implements the X11-session path

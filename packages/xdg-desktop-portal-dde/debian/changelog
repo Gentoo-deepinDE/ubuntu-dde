@@ -1,3 +1,11 @@
+xdg-desktop-portal-dde (1.1.12-0ubuntu3) resolute; urgency=medium
+
+  * Update to Fedora DDE enhanced 9deff600: upstream 6.3.1 appearance
+    sync, PipeWire screencast/screenshot fixes and the persisted
+    global-shortcuts fix.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 18 Dec 2026 00:35:00 +0800
+
 xdg-desktop-portal-dde (1.1.12-0ubuntu2) resolute; urgency=medium
 
   * Require DTK 6.7.x instead of Ubuntu's older DTK 6.0.x.
