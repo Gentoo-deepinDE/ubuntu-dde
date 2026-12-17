@@ -38,6 +38,7 @@ over.
 | dde-tray-loader | https://github.com/Gentoo-deepinDE/dde-tray-loader | `6.3.1` | clock, start-limit, system-monitor, translucency and DBusMenu/submenu patches merged |
 | dde-file-manager | https://github.com/Gentoo-deepinDE/dde-file-manager | `6.6.16` | event-converter, valid-screen retry, property-dialog and Wayland completer fixes merged |
 | dde-launchpad | https://github.com/Gentoo-deepinDE/dde-launchpad | `6.3.1` | neutral snapshot |
+| deepin-voice-note | https://github.com/Gentoo-deepinDE/deepin-voice-note | `6.6.10` | release asset: upstream 6.6.10 with Qt 6 / DTK 6 port fixes and libdmr backend |
 
 Packages without a downstream patch series may use the upstream release
 tarball directly; the table lists the shared mirrors kept for the two-target

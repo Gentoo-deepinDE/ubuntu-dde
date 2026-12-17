@@ -1,0 +1,56 @@
+Source: deepin-voice-note
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake,
+               pkg-config,
+               qt6-base-dev,
+               qt6-declarative-dev,
+               qt6-multimedia-dev,
+               qt6-svg-dev,
+               qt6-tools-dev-tools,
+               qt6-l10n-tools,
+               qt6-webchannel-dev,
+               qt6-webengine-dev,
+               libdtk6core-dev,
+               libdtk6core-bin,
+               libdtk6gui-dev,
+               libdtk6widget-dev,
+               libdtk6declarative-dev,
+               libdmr-dev,
+               libglib2.0-dev,
+               libgstreamer1.0-dev,
+               libgstreamer-plugins-base1.0-dev,
+               libsqlite3-dev,
+               libxml2-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-voice-note
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-voice-note
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         gstreamer1.0-plugins-good,
+         gstreamer1.0-pulseaudio,
+         libdmr,
+         libdtk6core,
+         libdtk6gui,
+         libdtk6widget,
+         libdtk6declarative,
+         libqt6sql6-sqlite,
+         libqt6webenginecore6-bin,
+         qml6-module-qtquick-dialogs,
+         qml6-module-qtquick-layouts,
+         qml6-module-qtquick-controls,
+         qml6-module-qtqml-models,
+         qml6-module-qt-labs-platform,
+         qml6-module-qtwebchannel,
+         qml6-module-qtwebengine,
+         qml6-module-qtwebengine-controlsdelegates
+Description: Voice Notes is a lightweight memo tool to make text notes and voice recordings
+ Deepin Voice Notes is a simple memo application with text notes and voice
+ recordings. You can save recordings as MP3 or text.

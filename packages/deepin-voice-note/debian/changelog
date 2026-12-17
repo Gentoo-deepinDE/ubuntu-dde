@@ -1,0 +1,7 @@
+deepin-voice-note (6.6.10-0ubuntu1) resolute; urgency=medium
+
+  * Initial packaging of deepin-voice-note 6.6.10 from the merged snapshot.
+  * Qt6/DTK6 port with the libdmr audio backend, compatible with Qt 6.10
+    and Qt 6.12.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 18 Dec 2026 00:30:00 +0800

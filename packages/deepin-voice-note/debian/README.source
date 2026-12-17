@@ -1,0 +1,17 @@
+Source snapshot
+---------------
+This package uses the standalone source snapshot from
+
+  https://github.com/Gentoo-deepinDE/deepin-voice-note  (tag 6.6.10)
+
+sha256: 788447febb8d1b45f5e32e458795dfff913c96a08e5c2a77ef48ebdd3bab4886 (deepin-voice-note-6.6.10.tar.xz release asset)
+
+It contains upstream deepin-voice-note 6.6.10 with the Qt6/DTK6 port
+completeness fixes already merged:
+- QJsonDocument/QJsonObject/QJsonArray/QJsonValue includes for Qt 6.10/6.12;
+- SUPPROT_DMR builds with pkg-config libdmr include/link flags;
+- VLC headers, typedefs and libvlc state are compiled out under MPV_PLAYENGINE;
+- VoicePlayerHandler uses the libdmr player directly when MPV_PLAYENGINE is set.
+
+The snapshot is built with Qt 6 and DTK 6 on both Ubuntu 26.04 (Qt 6.10) and
+Gentoo (Qt 6.12); no Debian patch series is applied.

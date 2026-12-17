@@ -194,6 +194,15 @@ value 3; the three-island layout), is built into `dde-shell` 6.3.1-0ubuntu1:
 
 ## Recent updates (last five days)
 
+### 2026-12-18 — Deepin Voice Notes 6.6.10
+
+- New `deepin-voice-note` 6.6.10-0ubuntu1 package consuming the merged
+  `Gentoo-deepinDE/deepin-voice-note` tag `6.6.10` snapshot: Qt 6 / DTK 6
+  port with the `libdmr` audio backend (VLC 3 headers and runtime code
+  compiled out under `MPV_PLAYENGINE`), Qt 6.10 and Qt 6.12 compatible.
+  Installs the editor, manual assets, translations, desktop entry and the
+  `org.deepin.voicenote` D-Bus service.
+
 ### 2026-12-17 — Deepin 27 / DDE 6.3.1 sync
 
 - **Deepin 27 / DDE 6.3.1 sync:** `dde-api`, `dde-appearance`,
