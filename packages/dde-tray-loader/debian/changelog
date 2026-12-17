@@ -1,3 +1,13 @@
+dde-tray-loader (6.3.0-0ubuntu2) resolute; urgency=medium
+
+  * Apply the overlay tray menu fixes:
+    Load complete nested DBusMenu layouts and reuse actions/submenus across
+    exporter id changes so QQ/nm-applet submenus are never blank or
+    unresponsive; align submenus with the active item and retract them
+    cleanly through the popup close path.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 13:05:00 +0800
+
 dde-tray-loader (6.3.0-0ubuntu1) resolute; urgency=medium
 
   * New upstream release 6.3.0 (Fedora DDE 6.3.0-1).

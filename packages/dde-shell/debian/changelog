@@ -1,3 +1,12 @@
+dde-shell (6.3.0-0ubuntu6) resolute; urgency=medium
+
+  * Apply the overlay tray submenu fixes:
+    Retract tray submenus when the pointer leaves the menu windows, and keep
+    popup plugin geometry synchronized with window moves so submenus align
+    with the active menu item.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 13:05:00 +0800
+
 dde-shell (6.3.0-0ubuntu5) resolute; urgency=medium
 
   * Apply the tray popup lifecycle patch from dde-overlay 6.3.0-r5.

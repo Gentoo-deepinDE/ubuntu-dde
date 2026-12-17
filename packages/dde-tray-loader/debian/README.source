@@ -1,9 +1,13 @@
 Source snapshot
 ---------------
-https://github.com/Gentoo-deepinDE/dde-tray-loader (tag 6.2.2)
+https://github.com/Gentoo-deepinDE/dde-tray-loader (tag 6.3.0)
 
-sha256: ce9235f85636e3f8cf382d228463c4634419e718b5a5104f9580d1769a0dfa7a
-
-Contains upstream dde-tray-loader 6.2.2 with the overlay applet-size
+Contains upstream dde-tray-loader 6.3.0 with the overlay applet-size
 fallback patch already merged.  Patches remain in dde-overlay and are
 rebased there before a new snapshot is tagged.
+
+Build-time patches from dde-overlay applied on top of the snapshot:
+- 01-dbusmenu-recursive-layout.patch (dde-overlay
+  06-dbusmenu-recursive-layout.patch, 6.3.0-r1)
+- 02-tray-submenu-alignment-retract.patch (dde-overlay
+  07-tray-submenu-alignment-retract.patch, 6.3.0-r1)

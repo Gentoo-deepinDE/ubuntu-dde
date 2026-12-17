@@ -22,6 +22,10 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
 ## Latest update (2026-12-17)
 
+- `dde-tray-loader` 6.3.0-0ubuntu2 and `dde-shell` 6.3.0-0ubuntu6 carry the
+  overlay tray submenu fixes: complete recursive DBusMenu loading with action
+  reuse across menu refreshes, submenu alignment with the active item, and
+  automatic submenu retraction when the pointer leaves the menu windows.
 - `dde-daemon` 6.3.0-0ubuntu6 applies the overlay timezone patch so a missing
   `/etc/timezone` (normal on systemd systems) no longer leaves DConfig
   `timeZone` empty after first start or login.
