@@ -1,0 +1,120 @@
+diff --git a/panels/dock/tray/SurfacePopup.qml b/panels/dock/tray/SurfacePopup.qml
+index c01475e..5ddb9bd 100644
+--- a/panels/dock/tray/SurfacePopup.qml
++++ b/panels/dock/tray/SurfacePopup.qml
+@@ -114,6 +114,20 @@ Item {
+         sizeFollowsWindow: false
+     }
+ 
++    Connections {
++        target: toolTip.shellSurface
++        function onAboutToDestroy() {
++            toolTip.close()
++        }
++    }
++
++    Connections {
++        target: menu.shellSurface
++        function onAboutToDestroy() {
++            menu.close()
++        }
++    }
++
+     Connections {
+         target: DockCompositor
+         function onPopupCreated(popupSurface) {
+diff --git a/panels/dock/tray/SurfaceSubPopup.qml b/panels/dock/tray/SurfaceSubPopup.qml
+index 1e768d1..29e7156 100644
+--- a/panels/dock/tray/SurfaceSubPopup.qml
++++ b/panels/dock/tray/SurfaceSubPopup.qml
+@@ -69,6 +69,13 @@ Item {
+         }
+     }
+ 
++    Connections {
++        target: popup.shellSurface
++        function onAboutToDestroy() {
++            popup.close()
++        }
++    }
++
+     Connections {
+         target: DockCompositor
+         function onPopupCreated(popupSurface) {
+diff --git a/panels/dock/tray/TrayItemSurfacePopup.qml b/panels/dock/tray/TrayItemSurfacePopup.qml
+index 1308cf3..42bd20d 100644
+--- a/panels/dock/tray/TrayItemSurfacePopup.qml
++++ b/panels/dock/tray/TrayItemSurfacePopup.qml
+@@ -144,6 +144,30 @@ Item {
+         }
+     }
+ 
++    // PluginPopup.aboutToDestroy is the authoritative teardown signal for a
++    // plugin popup.  ShellSurfaceItemProxy.onSurfaceDestroyed is not emitted
++    // for this path, so the hosts would otherwise stay visible with no content.
++    Connections {
++        target: popup.shellSurface
++        function onAboutToDestroy() {
++            popup.close()
++        }
++    }
++
++    Connections {
++        target: popupMenu.shellSurface
++        function onAboutToDestroy() {
++            popupMenu.close()
++        }
++    }
++
++    Connections {
++        target: toolTip.shellSurface
++        function onAboutToDestroy() {
++            toolTip.close()
++        }
++    }
++
+     Connections {
+         target: DockCompositor
+         function onPopupCreated(popupSurface) {
+diff --git a/panels/dock/tray/quickpanel/SubPluginPage.qml b/panels/dock/tray/quickpanel/SubPluginPage.qml
+index edc5517..5b8ccfc 100644
+--- a/panels/dock/tray/quickpanel/SubPluginPage.qml
++++ b/panels/dock/tray/quickpanel/SubPluginPage.qml
+@@ -22,6 +22,14 @@ Item {
+     signal requestBack()
+     property int subPluginMinHeight
+     property int headerMargin: 10
++    property bool backRequested: false
++
++    function requestBackOnce() {
++        if (backRequested)
++            return
++        backRequested = true
++        requestBack()
++    }
+ 
+     function takeFocus() {
+         surfaceLayer.takeFocus()
+@@ -97,10 +105,21 @@ Item {
+             Layout.fillWidth: true
+ 
+             onSurfaceDestroyed: {
+-                requestBack()
++                requestBackOnce()
+             }
+         }
+ 
+         Item { Layout.fillHeight: true; Layout.preferredWidth: 1 }
+     }
++
++    Connections {
++        target: surfaceLayer.shellSurface
++        function onAboutToDestroy() {
++            if (backRequested)
++                return
++            backRequested = true
++            // Pop the subpage after the current signal emission completes.
++            Qt.callLater(requestBack)
++        }
++    }
+ }

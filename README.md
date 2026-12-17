@@ -20,6 +20,16 @@ or a source tree with patches already merged, the build-ready snapshot lives
 in a standalone per-package repository under
 https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
+## Latest update (2026-12-17)
+
+- `dde-shell` 6.3.0-0ubuntu5 applies the tray popup lifecycle patch from
+  `dde-overlay` 6.3.0-r5 and fixes the dock disappearing after lock,
+  suspend/wake or a VT switch.  Layer-shell surfaces are rebound to the new
+  output instead of closing the panel window, the wl_surface is recreated
+  before `reinit()` on Qt 6.12, and the dock keeps `Screen.width` on the
+  Window so the three-island and fashion layouts no longer collapse to width
+  1 after the temporary placeholder screen.
+
 ## Latest update (2026-12-16)
 
 - `deepin-kwin` 6.1.61-0ubuntu3, `treeland` 0.12.4-0ubuntu5 and

@@ -8,3 +8,9 @@ Contains upstream dde-shell 6.3.0 with every overlay patch already merged
 (three-island dock, notification card/bubble, tray lifecycle, dock
 keep-showing/solid background and Qt 6.10 build fixes).  Patches remain in
 dde-overlay and are rebased there before a new snapshot is tagged.
+
+Build-time patches from dde-overlay applied on top of the snapshot:
+- 02-tray-popup-lifecycle.patch (dde-overlay 03-tray-popup-lifecycle.patch,
+  6.3.0-r5)
+- 03-layer-shell-screen-recreate-6.3.0.patch (dde-overlay
+  19-layer-shell-screen-recreate-6.3.0.patch, 6.3.0-r6)

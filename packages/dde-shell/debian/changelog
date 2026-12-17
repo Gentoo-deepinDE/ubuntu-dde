@@ -1,3 +1,14 @@
+dde-shell (6.3.0-0ubuntu5) resolute; urgency=medium
+
+  * Apply the tray popup lifecycle patch from dde-overlay 6.3.0-r5.
+  * Keep layer-shell panels alive across output removal (VT switch/suspend):
+    recreate the wl_surface before reinit on Qt 6.12, rebind the dock to the
+    new output instead of closing it, and track Screen.width on the dock
+    Window so the three-island and fashion docks do not collapse to width 1
+    after unlocking.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 10:05:00 +0800
+
 dde-shell (6.3.0-0ubuntu4) resolute; urgency=medium
 
   * Rebuild from source snapshot 6.3.0-r4.
