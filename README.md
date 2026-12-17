@@ -22,6 +22,9 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
 ## Latest update (2026-12-17)
 
+- `dde-daemon` 6.3.0-0ubuntu6 applies the overlay timezone patch so a missing
+  `/etc/timezone` (normal on systemd systems) no longer leaves DConfig
+  `timeZone` empty after first start or login.
 - `treeland` 0.12.4-0ubuntu6 and `deepin-kwin` 6.1.61-0ubuntu4 carry the
   multi-window avoidance planner: moved windows no longer overlap each other
   when space permits, half/quarter tiled windows slide visibly, and targets

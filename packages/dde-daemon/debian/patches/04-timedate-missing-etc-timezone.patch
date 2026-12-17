@@ -1,0 +1,56 @@
+--- a/timedate1/manager.go
++++ b/timedate1/manager.go
+@@ -17,6 +17,7 @@
+ 	"github.com/linuxdeepin/dde-daemon/common/dconfig"
+ 	ddbus "github.com/linuxdeepin/dde-daemon/dbus"
+ 	"github.com/linuxdeepin/dde-daemon/session/common"
++	"github.com/linuxdeepin/dde-daemon/timedate1/zoneinfo"
+ 	accounts "github.com/linuxdeepin/go-dbus-factory/system/org.deepin.dde.accounts1"
+ 	timedate "github.com/linuxdeepin/go-dbus-factory/system/org.deepin.dde.timedate1"
+ 	timedate1 "github.com/linuxdeepin/go-dbus-factory/system/org.freedesktop.timedate1"
+@@ -473,20 +474,36 @@
+ 			timezone = actualZone
+ 		}
+ 	}
++	if ok, _ := zoneinfo.IsZoneValid(timezone); !ok {
++		// systemd-timedated and /etc/localtime were both unavailable; fall
++		// back to the installer file if it contains a valid zone.
++		if installerZone, zoneErr := m.getSystemTimeZoneFromInstaller(); zoneErr == nil {
++			if valid, _ := zoneinfo.IsZoneValid(installerZone); valid {
++				timezone = installerZone
++			}
++		}
++	}
+ 	// 如果系统时区是Asia/Shanghai且和用户设置的时区不一样，不需要去更新用户时区，以用户设置的时区为准
+-	if !(timezone == "Asia/Shanghai" && timezone != m.Timezone) {
+-		m.setPropTimezone(timezone)
+-		err = m.dConfigManager.SetValue(dbus.Flags(0), dSettingsTimeZone, dbus.MakeVariant(timezone))
+-		if err != nil {
+-			logger.Warning(err)
++	// （但配置为空或无效时必须写入系统时区，否则设置界面没有有效时区）
++	validSystemZone, _ := zoneinfo.IsZoneValid(timezone)
++	if validSystemZone {
++		validUserZone, _ := zoneinfo.IsZoneValid(m.Timezone)
++		if !validUserZone || !(timezone == "Asia/Shanghai" && timezone != m.Timezone) {
++			m.setPropTimezone(timezone)
++			err = m.dConfigManager.SetValue(dbus.Flags(0), dSettingsTimeZone, dbus.MakeVariant(timezone))
++			if err != nil {
++				logger.Warning(err)
++			}
+ 		}
+ 	}
+-	// 如果安装器设置的时区和系统时区不一样，以安装器设置的时区为准
++	// 如果安装器设置的时区和系统时区不一样，以安装器设置的时区为准。
++	// Gentoo/systemd systems normally keep the timezone in /etc/localtime and
++	// do not create /etc/timezone; a missing or empty file must not wipe the
++	// configured timezone.
+ 	installerTimeZone, err := m.getSystemTimeZoneFromInstaller()
+ 	if err != nil {
+-		logger.Warning(err)
+-	}
+-	if installerTimeZone != timezone {
++		logger.Debug("no installer timezone file:", err)
++	} else if ok, _ := zoneinfo.IsZoneValid(installerTimeZone); ok && installerTimeZone != timezone {
+ 		m.setPropTimezone(installerTimeZone)
+ 		err = m.dConfigManager.SetValue(dbus.Flags(0), dSettingsTimeZone, dbus.MakeVariant(installerTimeZone))
+ 		if err != nil {

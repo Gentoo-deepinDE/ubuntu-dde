@@ -1,3 +1,12 @@
+dde-daemon (6.3.0-0ubuntu6) resolute; urgency=medium
+
+  * Add 04-timedate-missing-etc-timezone.patch from dde-overlay 6.3.0:
+    do not treat a missing /etc/timezone as an empty timezone, fall back to
+    /etc/localtime or the installer zone, and always persist a valid system
+    timezone to DConfig when the user setting is empty or invalid.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 10:50:00 +0800
+
 dde-daemon (6.3.0-0ubuntu5) resolute; urgency=medium
 
   * Install the polkit action files dropped from the Ubuntu source snapshot:

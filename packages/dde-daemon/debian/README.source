@@ -13,3 +13,6 @@ dde-api 6.3.0, and the overlay patches already applied:
 Patch 02-ddcutil-2.x.patch is already part of upstream 6.3.0.  Patches are
 maintained in dde-overlay; the snapshot is built with GO111MODULE=on,
 GOFLAGS=-mod=vendor and GOPROXY=off.
+
+Additional build-time patch from dde-overlay:
+- 04-timedate-missing-etc-timezone.patch (overlay 04-timedate-missing-etc-timezone.patch)
