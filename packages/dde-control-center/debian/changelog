@@ -1,3 +1,12 @@
+dde-control-center (6.3.0-0ubuntu7) resolute; urgency=medium
+
+  * Restore the stacked-avoidance dependency on collision push while keeping
+    the sibling toggle guards: enabling Stacked window avoidance also enables
+    Collision push and disabling Collision push disables stacked avoidance,
+    but enabling Collision push does not turn on stacked avoidance.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 19:20:00 +0800
+
 dde-control-center (6.3.0-0ubuntu6) resolute; urgency=medium
 
   * Fix X11 window settings visibility and independent avoidance toggles:

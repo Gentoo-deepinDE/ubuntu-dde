@@ -1,0 +1,14 @@
+--- a/src/ui/portalpanel.cpp	2026-12-17 19:18:24.286447733 +0800
++++ b/src/ui/portalpanel.cpp	2026-12-17 19:18:24.358404433 +0800
+@@ -435,6 +435,11 @@
+ 
+ void PortalPanel::updateBlur()
+ {
++    // The X11 WM blur mask for the resizing portal panel/overview causes
++    // display glitches; keep X11 crisp and translucent without compositor blur.
++    if (!isWayland()) {
++        return;
++    }
+     if (!m_window || !m_window->isVisible() || m_blurAreas.isEmpty()) {
+         return;
+     }

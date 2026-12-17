@@ -1,6 +1,6 @@
 diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/personalizationmodel.cpp dcc-edit/src/plugin-personalization/operation/personalizationmodel.cpp
 --- dcc-base/src/plugin-personalization/operation/personalizationmodel.cpp	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/src/plugin-personalization/operation/personalizationmodel.cpp	2026-12-17 17:56:35.347714597 +0800
++++ dcc-edit/src/plugin-personalization/operation/personalizationmodel.cpp	2026-12-17 19:16:12.630269592 +0800
 @@ -150,6 +150,44 @@
      }
  }
@@ -48,7 +48,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/perso
      if (m_windowEffectType == windowEffectType)
 diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/personalizationmodel.h dcc-edit/src/plugin-personalization/operation/personalizationmodel.h
 --- dcc-base/src/plugin-personalization/operation/personalizationmodel.h	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/src/plugin-personalization/operation/personalizationmodel.h	2026-12-17 17:56:35.347771117 +0800
++++ dcc-edit/src/plugin-personalization/operation/personalizationmodel.h	2026-12-17 19:16:12.630328199 +0800
 @@ -29,6 +29,11 @@
      Q_PROPERTY(bool isMoveWindow READ getIsMoveWindow WRITE setIsMoveWindow NOTIFY moveWindowChanged)
      Q_PROPERTY(bool isWobblyWindows READ getIsWobblyWindows WRITE setIsWobblyWindows NOTIFY wobblyWindowsChanged)
@@ -107,7 +107,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/perso
      QString m_activeColor;
 diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/personalizationworker.cpp dcc-edit/src/plugin-personalization/operation/personalizationworker.cpp
 --- dcc-base/src/plugin-personalization/operation/personalizationworker.cpp	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/src/plugin-personalization/operation/personalizationworker.cpp	2026-12-17 17:56:35.347829186 +0800
++++ dcc-edit/src/plugin-personalization/operation/personalizationworker.cpp	2026-12-17 19:16:12.630379212 +0800
 @@ -509,6 +509,31 @@
  
  }
@@ -142,7 +142,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/perso
      m_personalizationDBusProxy->setOpacity(sliderValutToOpacity(opacity));
 diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/personalizationworker.h dcc-edit/src/plugin-personalization/operation/personalizationworker.h
 --- dcc-base/src/plugin-personalization/operation/personalizationworker.h	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/src/plugin-personalization/operation/personalizationworker.h	2026-12-17 17:56:35.347872780 +0800
++++ dcc-edit/src/plugin-personalization/operation/personalizationworker.h	2026-12-17 19:16:12.630413725 +0800
 @@ -67,6 +67,11 @@
      virtual void setMovedWindowOpacity(bool value);
      virtual void setWobblyWindows(bool value);
@@ -157,7 +157,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/perso
      virtual void setTitleBarHeight(int value);
 diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/treelandworker.cpp dcc-edit/src/plugin-personalization/operation/treelandworker.cpp
 --- dcc-base/src/plugin-personalization/operation/treelandworker.cpp	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/src/plugin-personalization/operation/treelandworker.cpp	2026-12-17 17:58:08.560864352 +0800
++++ dcc-edit/src/plugin-personalization/operation/treelandworker.cpp	2026-12-17 19:16:37.674440564 +0800
 @@ -10,6 +10,7 @@
  #include <QJsonObject>
  #include <QJsonArray>
@@ -185,7 +185,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/treel
  
      connect(m_treelandUserConfig, &Dtk::Core::DConfig::valueChanged, this,
              [this](const QString &key) {
-@@ -127,10 +133,49 @@
+@@ -127,10 +133,54 @@
                  } else if (key == QLatin1String(EffectWindowCloseShatterKey)) {
                      m_model->setIsCloseShatter(
                          m_treelandUserConfig->value(key, true).toBool());
@@ -212,6 +212,11 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/treel
 +        stacked = false;
 +        push = false;
 +    }
++    // Stacked-window avoidance depends on collision push.
++    if (stacked && !push) {
++        push = true;
++        writeWindowAvoidanceConfig(stacked, push, front, back);
++    }
 +    m_model->setIsWindowStackedAvoidance(stacked);
 +    m_model->setIsWindowCollisionPush(push);
 +    m_model->setIsWindowSlideFront(front);
@@ -235,7 +240,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/treel
  void TreeLandWorker::setMovedWindowOpacity(bool value)
  {
      if (m_model->getIsMoveWindow() == value)
-@@ -161,6 +206,106 @@
+@@ -161,6 +211,109 @@
      m_model->setIsCloseShatter(value);
  }
  
@@ -273,6 +278,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/treel
 +    bool front = m_model->getIsWindowSlideFront();
 +    bool back = m_model->getIsWindowSlideBack();
 +    if (value) {
++        push = true;
 +        front = false;
 +        back = false;
 +    }
@@ -293,6 +299,8 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/treel
 +    if (value) {
 +        front = false;
 +        back = false;
++    } else {
++        stacked = false;
 +    }
 +    writeWindowAvoidanceConfig(stacked, value, front, back);
 +    m_model->setIsWindowStackedAvoidance(stacked);
@@ -344,7 +352,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/treel
      if (m_desktopWallpaperCustomized == customized) {
 diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/treelandworker.h dcc-edit/src/plugin-personalization/operation/treelandworker.h
 --- dcc-base/src/plugin-personalization/operation/treelandworker.h	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/src/plugin-personalization/operation/treelandworker.h	2026-12-17 17:56:35.347990810 +0800
++++ dcc-edit/src/plugin-personalization/operation/treelandworker.h	2026-12-17 19:16:12.630505462 +0800
 @@ -82,6 +82,11 @@
      void setMovedWindowOpacity(bool value) override;
      void setWobblyWindows(bool value) override;
@@ -369,7 +377,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/treel
  private:
 diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/x11worker.cpp dcc-edit/src/plugin-personalization/operation/x11worker.cpp
 --- dcc-base/src/plugin-personalization/operation/x11worker.cpp	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/src/plugin-personalization/operation/x11worker.cpp	2026-12-17 17:58:08.560953448 +0800
++++ dcc-edit/src/plugin-personalization/operation/x11worker.cpp	2026-12-17 19:16:37.674500509 +0800
 @@ -10,6 +10,10 @@
  #include <QDBusPendingCallWatcher>
  #include <QDBusPendingReply>
@@ -381,7 +389,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/x11wo
  #include <DConfig>
  
  DCORE_USE_NAMESPACE
-@@ -48,10 +52,155 @@
+@@ -48,10 +52,163 @@
      m_model->setIsMoveWindow(m_personalizationDBusProxy->isEffectLoaded(EffectMoveWindowArg));
      m_model->setIsWobblyWindows(m_personalizationDBusProxy->isEffectLoaded(EffectWobblyWindowsArg));
      m_model->setIsCloseShatter(m_personalizationDBusProxy->isEffectLoaded(EffectCloseShatterArg));
@@ -406,6 +414,11 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/x11wo
 +    if (front || back) {
 +        stacked = false;
 +        push = false;
++    }
++    // Stacked-window avoidance depends on collision push.
++    if (stacked && !push) {
++        push = true;
++        writeWindowAvoidanceConfig(stacked, push, front, back);
 +    }
 +    m_model->setIsWindowStackedAvoidance(stacked);
 +    m_model->setIsWindowCollisionPush(push);
@@ -468,6 +481,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/x11wo
 +    bool front = m_model->getIsWindowSlideFront();
 +    bool back = m_model->getIsWindowSlideBack();
 +    if (value) {
++        push = true;
 +        front = false;
 +        back = false;
 +    }
@@ -488,6 +502,8 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/x11wo
 +    if (value) {
 +        front = false;
 +        back = false;
++    } else {
++        stacked = false;
 +    }
 +    writeWindowAvoidanceConfig(stacked, value, front, back);
 +    m_model->setIsWindowStackedAvoidance(stacked);
@@ -539,7 +555,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/x11wo
      const QStringList effectNames = {EffectMiniLampArg, EffectMiniScaleArg, EffectMoveWindowArg, EffectWobblyWindowsArg, EffectCloseShatterArg};
 diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/x11worker.h dcc-edit/src/plugin-personalization/operation/x11worker.h
 --- dcc-base/src/plugin-personalization/operation/x11worker.h	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/src/plugin-personalization/operation/x11worker.h	2026-12-17 17:56:35.348067637 +0800
++++ dcc-edit/src/plugin-personalization/operation/x11worker.h	2026-12-17 19:16:12.630567845 +0800
 @@ -20,6 +20,11 @@
      void setMovedWindowOpacity(bool value) override;
      void setWobblyWindows(bool value) override;
@@ -564,7 +580,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/operation/x11wo
      Dtk::Core::DConfig *m_kwinTitleBarConfig = nullptr;
 diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/qml/WindowEffectPage.qml dcc-edit/src/plugin-personalization/qml/WindowEffectPage.qml
 --- dcc-base/src/plugin-personalization/qml/WindowEffectPage.qml	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/src/plugin-personalization/qml/WindowEffectPage.qml	2026-12-17 17:58:08.560723984 +0800
++++ dcc-edit/src/plugin-personalization/qml/WindowEffectPage.qml	2026-12-17 19:16:12.630591827 +0800
 @@ -191,7 +191,7 @@
              visible: dccData.model.windowEffectType <= InterfaceEffectListview.WindowEffectType.Best 
                      && dccData.platformName() !== "wayland"
@@ -713,7 +729,7 @@ diff -ruN '--exclude=debian' dcc-base/src/plugin-personalization/qml/WindowEffec
      DccObject {
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ady.ts dcc-edit/translations/dde-control-center_ady.ts
 --- dcc-base/translations/dde-control-center_ady.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ady.ts	2026-12-17 17:56:35.348260457 +0800
++++ dcc-edit/translations/dde-control-center_ady.ts	2026-12-17 19:16:12.630727646 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -771,7 +787,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ady.ts dcc
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_af.ts dcc-edit/translations/dde-control-center_af.ts
 --- dcc-base/translations/dde-control-center_af.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_af.ts	2026-12-17 17:56:35.348478339 +0800
++++ dcc-edit/translations/dde-control-center_af.ts	2026-12-17 19:16:12.630918690 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -829,7 +845,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_af.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_af_ZA.ts dcc-edit/translations/dde-control-center_af_ZA.ts
 --- dcc-base/translations/dde-control-center_af_ZA.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_af_ZA.ts	2026-12-17 17:56:35.348645088 +0800
++++ dcc-edit/translations/dde-control-center_af_ZA.ts	2026-12-17 19:16:12.631055518 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -887,7 +903,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_af_ZA.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ak.ts dcc-edit/translations/dde-control-center_ak.ts
 --- dcc-base/translations/dde-control-center_ak.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ak.ts	2026-12-17 17:56:35.348799436 +0800
++++ dcc-edit/translations/dde-control-center_ak.ts	2026-12-17 19:16:12.631184224 +0800
 @@ -3199,6 +3199,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -945,7 +961,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ak.ts dcc-
      <name>Accounts</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_am_ET.ts dcc-edit/translations/dde-control-center_am_ET.ts
 --- dcc-base/translations/dde-control-center_am_ET.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_am_ET.ts	2026-12-17 17:56:35.348958996 +0800
++++ dcc-edit/translations/dde-control-center_am_ET.ts	2026-12-17 19:16:12.631315473 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -1003,7 +1019,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_am_ET.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_am.ts dcc-edit/translations/dde-control-center_am.ts
 --- dcc-base/translations/dde-control-center_am.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_am.ts	2026-12-17 17:56:35.349116846 +0800
++++ dcc-edit/translations/dde-control-center_am.ts	2026-12-17 19:16:12.631452931 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -1061,7 +1077,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_am.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ar.ts dcc-edit/translations/dde-control-center_ar.ts
 --- dcc-base/translations/dde-control-center_ar.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ar.ts	2026-12-17 17:56:35.349287182 +0800
++++ dcc-edit/translations/dde-control-center_ar.ts	2026-12-17 19:16:12.631595863 +0800
 @@ -4187,6 +4187,54 @@
          <comment>describe height of window title bar</comment>
          <translation>متوسط</translation>
@@ -1119,7 +1135,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ar.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ast.ts dcc-edit/translations/dde-control-center_ast.ts
 --- dcc-base/translations/dde-control-center_ast.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ast.ts	2026-12-17 17:56:35.349460332 +0800
++++ dcc-edit/translations/dde-control-center_ast.ts	2026-12-17 19:16:12.631740308 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -1177,7 +1193,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ast.ts dcc
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_az.ts dcc-edit/translations/dde-control-center_az.ts
 --- dcc-base/translations/dde-control-center_az.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_az.ts	2026-12-17 17:56:35.349625568 +0800
++++ dcc-edit/translations/dde-control-center_az.ts	2026-12-17 19:16:12.631876733 +0800
 @@ -4174,6 +4174,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Orta</translation>
@@ -1235,7 +1251,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_az.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_bg.ts dcc-edit/translations/dde-control-center_bg.ts
 --- dcc-base/translations/dde-control-center_bg.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_bg.ts	2026-12-17 17:56:35.349789443 +0800
++++ dcc-edit/translations/dde-control-center_bg.ts	2026-12-17 19:16:12.632028680 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -1293,7 +1309,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_bg.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_bn.ts dcc-edit/translations/dde-control-center_bn.ts
 --- dcc-base/translations/dde-control-center_bn.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_bn.ts	2026-12-17 17:56:35.349960177 +0800
++++ dcc-edit/translations/dde-control-center_bn.ts	2026-12-17 19:16:12.632184051 +0800
 @@ -4193,6 +4193,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -1351,7 +1367,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_bn.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_bo.ts dcc-edit/translations/dde-control-center_bo.ts
 --- dcc-base/translations/dde-control-center_bo.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_bo.ts	2026-12-17 17:56:35.350127382 +0800
++++ dcc-edit/translations/dde-control-center_bo.ts	2026-12-17 19:16:12.632321371 +0800
 @@ -4164,6 +4164,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -1409,7 +1425,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_bo.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_bqi.ts dcc-edit/translations/dde-control-center_bqi.ts
 --- dcc-base/translations/dde-control-center_bqi.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_bqi.ts	2026-12-17 17:56:35.350281696 +0800
++++ dcc-edit/translations/dde-control-center_bqi.ts	2026-12-17 19:16:12.632448227 +0800
 @@ -4142,6 +4142,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -1467,7 +1483,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_bqi.ts dcc
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_br.ts dcc-edit/translations/dde-control-center_br.ts
 --- dcc-base/translations/dde-control-center_br.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_br.ts	2026-12-17 17:56:35.350444815 +0800
++++ dcc-edit/translations/dde-control-center_br.ts	2026-12-17 19:16:12.632577714 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -1525,7 +1541,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_br.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ca.ts dcc-edit/translations/dde-control-center_ca.ts
 --- dcc-base/translations/dde-control-center_ca.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ca.ts	2026-12-17 17:56:35.350622985 +0800
++++ dcc-edit/translations/dde-control-center_ca.ts	2026-12-17 19:16:12.632716350 +0800
 @@ -4180,6 +4180,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Mitjana</translation>
@@ -1583,7 +1599,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ca.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_cgg.ts dcc-edit/translations/dde-control-center_cgg.ts
 --- dcc-base/translations/dde-control-center_cgg.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_cgg.ts	2026-12-17 17:56:35.350796805 +0800
++++ dcc-edit/translations/dde-control-center_cgg.ts	2026-12-17 19:16:12.632850660 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -1641,7 +1657,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_cgg.ts dcc
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_cs.ts dcc-edit/translations/dde-control-center_cs.ts
 --- dcc-base/translations/dde-control-center_cs.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_cs.ts	2026-12-17 17:56:35.350959742 +0800
++++ dcc-edit/translations/dde-control-center_cs.ts	2026-12-17 19:16:12.632980908 +0800
 @@ -4164,6 +4164,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -1699,7 +1715,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_cs.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_da.ts dcc-edit/translations/dde-control-center_da.ts
 --- dcc-base/translations/dde-control-center_da.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_da.ts	2026-12-17 17:56:35.351125867 +0800
++++ dcc-edit/translations/dde-control-center_da.ts	2026-12-17 19:16:12.633110399 +0800
 @@ -4164,6 +4164,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -1757,7 +1773,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_da.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_de.ts dcc-edit/translations/dde-control-center_de.ts
 --- dcc-base/translations/dde-control-center_de.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_de.ts	2026-12-17 17:56:35.351308080 +0800
++++ dcc-edit/translations/dde-control-center_de.ts	2026-12-17 19:16:12.633244050 +0800
 @@ -4164,6 +4164,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Mittel</translation>
@@ -1815,7 +1831,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_de.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_el_GR.ts dcc-edit/translations/dde-control-center_el_GR.ts
 --- dcc-base/translations/dde-control-center_el_GR.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_el_GR.ts	2026-12-17 17:56:35.351481614 +0800
++++ dcc-edit/translations/dde-control-center_el_GR.ts	2026-12-17 19:16:12.633379167 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -1873,7 +1889,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_el_GR.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_el.ts dcc-edit/translations/dde-control-center_el.ts
 --- dcc-base/translations/dde-control-center_el.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_el.ts	2026-12-17 17:56:35.351663687 +0800
++++ dcc-edit/translations/dde-control-center_el.ts	2026-12-17 19:16:12.633512174 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -1931,7 +1947,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_el.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_en_AU.ts dcc-edit/translations/dde-control-center_en_AU.ts
 --- dcc-base/translations/dde-control-center_en_AU.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_en_AU.ts	2026-12-17 17:56:35.351829978 +0800
++++ dcc-edit/translations/dde-control-center_en_AU.ts	2026-12-17 19:16:12.633653580 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -1989,7 +2005,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_en_AU.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_en_GB.ts dcc-edit/translations/dde-control-center_en_GB.ts
 --- dcc-base/translations/dde-control-center_en_GB.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_en_GB.ts	2026-12-17 17:56:35.351989010 +0800
++++ dcc-edit/translations/dde-control-center_en_GB.ts	2026-12-17 19:16:12.633786126 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -2047,7 +2063,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_en_GB.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_en_NO.ts dcc-edit/translations/dde-control-center_en_NO.ts
 --- dcc-base/translations/dde-control-center_en_NO.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_en_NO.ts	2026-12-17 17:56:35.352145964 +0800
++++ dcc-edit/translations/dde-control-center_en_NO.ts	2026-12-17 19:16:12.633914694 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -2105,7 +2121,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_en_NO.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_en.ts dcc-edit/translations/dde-control-center_en.ts
 --- dcc-base/translations/dde-control-center_en.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_en.ts	2026-12-17 17:56:35.352299783 +0800
++++ dcc-edit/translations/dde-control-center_en.ts	2026-12-17 19:16:12.634047118 +0800
 @@ -4171,6 +4171,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -2163,7 +2179,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_en.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_en_US.ts dcc-edit/translations/dde-control-center_en_US.ts
 --- dcc-base/translations/dde-control-center_en_US.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_en_US.ts	2026-12-17 17:56:35.352452850 +0800
++++ dcc-edit/translations/dde-control-center_en_US.ts	2026-12-17 19:16:12.634178971 +0800
 @@ -4164,6 +4164,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -2221,7 +2237,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_en_US.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_eo.ts dcc-edit/translations/dde-control-center_eo.ts
 --- dcc-base/translations/dde-control-center_eo.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_eo.ts	2026-12-17 17:56:35.352607135 +0800
++++ dcc-edit/translations/dde-control-center_eo.ts	2026-12-17 19:16:12.634308583 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -2279,7 +2295,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_eo.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_es.ts dcc-edit/translations/dde-control-center_es.ts
 --- dcc-base/translations/dde-control-center_es.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_es.ts	2026-12-17 17:56:35.352767889 +0800
++++ dcc-edit/translations/dde-control-center_es.ts	2026-12-17 19:16:12.634445799 +0800
 @@ -4182,6 +4182,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Mediano</translation>
@@ -2337,7 +2353,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_es.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_et.ts dcc-edit/translations/dde-control-center_et.ts
 --- dcc-base/translations/dde-control-center_et.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_et.ts	2026-12-17 17:56:35.352932424 +0800
++++ dcc-edit/translations/dde-control-center_et.ts	2026-12-17 19:16:12.634582163 +0800
 @@ -4169,6 +4169,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -2395,7 +2411,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_et.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_eu.ts dcc-edit/translations/dde-control-center_eu.ts
 --- dcc-base/translations/dde-control-center_eu.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_eu.ts	2026-12-17 17:56:35.353093801 +0800
++++ dcc-edit/translations/dde-control-center_eu.ts	2026-12-17 19:16:12.634712710 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -2453,7 +2469,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_eu.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_fa.ts dcc-edit/translations/dde-control-center_fa.ts
 --- dcc-base/translations/dde-control-center_fa.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_fa.ts	2026-12-17 17:56:35.353258171 +0800
++++ dcc-edit/translations/dde-control-center_fa.ts	2026-12-17 19:16:12.634845342 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -2511,7 +2527,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_fa.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_fil.ts dcc-edit/translations/dde-control-center_fil.ts
 --- dcc-base/translations/dde-control-center_fil.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_fil.ts	2026-12-17 17:56:35.353419480 +0800
++++ dcc-edit/translations/dde-control-center_fil.ts	2026-12-17 19:16:12.634985048 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -2569,7 +2585,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_fil.ts dcc
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_fi.ts dcc-edit/translations/dde-control-center_fi.ts
 --- dcc-base/translations/dde-control-center_fi.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_fi.ts	2026-12-17 17:56:35.353598029 +0800
++++ dcc-edit/translations/dde-control-center_fi.ts	2026-12-17 19:16:12.635122129 +0800
 @@ -4173,6 +4173,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Keskitaso</translation>
@@ -2627,7 +2643,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_fi.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_fr.ts dcc-edit/translations/dde-control-center_fr.ts
 --- dcc-base/translations/dde-control-center_fr.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_fr.ts	2026-12-17 17:56:35.353771000 +0800
++++ dcc-edit/translations/dde-control-center_fr.ts	2026-12-17 19:16:12.635262217 +0800
 @@ -4182,6 +4182,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Moyen</translation>
@@ -2685,7 +2701,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_fr.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_gl_ES.ts dcc-edit/translations/dde-control-center_gl_ES.ts
 --- dcc-base/translations/dde-control-center_gl_ES.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_gl_ES.ts	2026-12-17 17:56:35.353933495 +0800
++++ dcc-edit/translations/dde-control-center_gl_ES.ts	2026-12-17 19:16:12.635398891 +0800
 @@ -4193,6 +4193,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -2743,7 +2759,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_gl_ES.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_gl.ts dcc-edit/translations/dde-control-center_gl.ts
 --- dcc-base/translations/dde-control-center_gl.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_gl.ts	2026-12-17 17:56:35.354090390 +0800
++++ dcc-edit/translations/dde-control-center_gl.ts	2026-12-17 19:16:12.635531634 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -2801,7 +2817,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_gl.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_he.ts dcc-edit/translations/dde-control-center_he.ts
 --- dcc-base/translations/dde-control-center_he.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_he.ts	2026-12-17 17:56:35.354250247 +0800
++++ dcc-edit/translations/dde-control-center_he.ts	2026-12-17 19:16:12.635665491 +0800
 @@ -4164,6 +4164,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -2859,7 +2875,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_he.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_hi_IN.ts dcc-edit/translations/dde-control-center_hi_IN.ts
 --- dcc-base/translations/dde-control-center_hi_IN.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_hi_IN.ts	2026-12-17 17:56:35.354416425 +0800
++++ dcc-edit/translations/dde-control-center_hi_IN.ts	2026-12-17 19:16:12.635799075 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -2917,7 +2933,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_hi_IN.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_hr.ts dcc-edit/translations/dde-control-center_hr.ts
 --- dcc-base/translations/dde-control-center_hr.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_hr.ts	2026-12-17 17:56:35.354581249 +0800
++++ dcc-edit/translations/dde-control-center_hr.ts	2026-12-17 19:16:12.635932657 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -2975,7 +2991,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_hr.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_hu.ts dcc-edit/translations/dde-control-center_hu.ts
 --- dcc-base/translations/dde-control-center_hu.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_hu.ts	2026-12-17 17:56:35.354745448 +0800
++++ dcc-edit/translations/dde-control-center_hu.ts	2026-12-17 19:16:12.636067780 +0800
 @@ -4188,6 +4188,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -3033,7 +3049,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_hu.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_hy.ts dcc-edit/translations/dde-control-center_hy.ts
 --- dcc-base/translations/dde-control-center_hy.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_hy.ts	2026-12-17 17:56:35.354904655 +0800
++++ dcc-edit/translations/dde-control-center_hy.ts	2026-12-17 19:16:12.636206813 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -3091,7 +3107,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_hy.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_id_ID.ts dcc-edit/translations/dde-control-center_id_ID.ts
 --- dcc-base/translations/dde-control-center_id_ID.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_id_ID.ts	2026-12-17 17:56:35.355068962 +0800
++++ dcc-edit/translations/dde-control-center_id_ID.ts	2026-12-17 19:16:12.636338881 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -3149,7 +3165,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_id_ID.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_id.ts dcc-edit/translations/dde-control-center_id.ts
 --- dcc-base/translations/dde-control-center_id.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_id.ts	2026-12-17 17:56:35.355226162 +0800
++++ dcc-edit/translations/dde-control-center_id.ts	2026-12-17 19:16:12.636470382 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -3207,7 +3223,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_id.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_it.ts dcc-edit/translations/dde-control-center_it.ts
 --- dcc-base/translations/dde-control-center_it.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_it.ts	2026-12-17 17:56:35.355385383 +0800
++++ dcc-edit/translations/dde-control-center_it.ts	2026-12-17 19:16:12.636599609 +0800
 @@ -4164,6 +4164,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -3265,7 +3281,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_it.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ja.ts dcc-edit/translations/dde-control-center_ja.ts
 --- dcc-base/translations/dde-control-center_ja.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ja.ts	2026-12-17 17:56:35.355552599 +0800
++++ dcc-edit/translations/dde-control-center_ja.ts	2026-12-17 19:16:12.636735073 +0800
 @@ -4177,6 +4177,54 @@
          <comment>describe height of window title bar</comment>
          <translation>中</translation>
@@ -3323,7 +3339,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ja.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_kab.ts dcc-edit/translations/dde-control-center_kab.ts
 --- dcc-base/translations/dde-control-center_kab.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_kab.ts	2026-12-17 17:56:35.355724125 +0800
++++ dcc-edit/translations/dde-control-center_kab.ts	2026-12-17 19:16:12.636870753 +0800
 @@ -4168,6 +4168,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -3381,7 +3397,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_kab.ts dcc
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ka.ts dcc-edit/translations/dde-control-center_ka.ts
 --- dcc-base/translations/dde-control-center_ka.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ka.ts	2026-12-17 17:56:35.355882241 +0800
++++ dcc-edit/translations/dde-control-center_ka.ts	2026-12-17 19:16:12.637003825 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -3439,7 +3455,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ka.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_kk.ts dcc-edit/translations/dde-control-center_kk.ts
 --- dcc-base/translations/dde-control-center_kk.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_kk.ts	2026-12-17 17:56:35.356040605 +0800
++++ dcc-edit/translations/dde-control-center_kk.ts	2026-12-17 19:16:12.637144677 +0800
 @@ -4165,6 +4165,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -3497,7 +3513,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_kk.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_km_KH.ts dcc-edit/translations/dde-control-center_km_KH.ts
 --- dcc-base/translations/dde-control-center_km_KH.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_km_KH.ts	2026-12-17 17:56:35.356203428 +0800
++++ dcc-edit/translations/dde-control-center_km_KH.ts	2026-12-17 19:16:12.637280049 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -3555,7 +3571,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_km_KH.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_kn_IN.ts dcc-edit/translations/dde-control-center_kn_IN.ts
 --- dcc-base/translations/dde-control-center_kn_IN.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_kn_IN.ts	2026-12-17 17:56:35.356358464 +0800
++++ dcc-edit/translations/dde-control-center_kn_IN.ts	2026-12-17 19:16:12.637411154 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -3613,7 +3629,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_kn_IN.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ko.ts dcc-edit/translations/dde-control-center_ko.ts
 --- dcc-base/translations/dde-control-center_ko.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ko.ts	2026-12-17 17:56:35.356518773 +0800
++++ dcc-edit/translations/dde-control-center_ko.ts	2026-12-17 19:16:12.637542766 +0800
 @@ -4192,6 +4192,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -3671,7 +3687,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ko.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_krl.ts dcc-edit/translations/dde-control-center_krl.ts
 --- dcc-base/translations/dde-control-center_krl.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_krl.ts	2026-12-17 17:56:35.356699582 +0800
++++ dcc-edit/translations/dde-control-center_krl.ts	2026-12-17 19:16:12.637674276 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -3729,7 +3745,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_krl.ts dcc
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ku_IQ.ts dcc-edit/translations/dde-control-center_ku_IQ.ts
 --- dcc-base/translations/dde-control-center_ku_IQ.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ku_IQ.ts	2026-12-17 17:56:35.356859405 +0800
++++ dcc-edit/translations/dde-control-center_ku_IQ.ts	2026-12-17 19:16:12.637816850 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -3787,7 +3803,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ku_IQ.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ku.ts dcc-edit/translations/dde-control-center_ku.ts
 --- dcc-base/translations/dde-control-center_ku.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ku.ts	2026-12-17 17:56:35.357016836 +0800
++++ dcc-edit/translations/dde-control-center_ku.ts	2026-12-17 19:16:12.637949961 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -3845,7 +3861,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ku.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ky@Arab.ts dcc-edit/translations/dde-control-center_ky@Arab.ts
 --- dcc-base/translations/dde-control-center_ky@Arab.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ky@Arab.ts	2026-12-17 17:56:35.357180234 +0800
++++ dcc-edit/translations/dde-control-center_ky@Arab.ts	2026-12-17 19:16:12.638082564 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -3903,7 +3919,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ky@Arab.ts
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ky.ts dcc-edit/translations/dde-control-center_ky.ts
 --- dcc-base/translations/dde-control-center_ky.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ky.ts	2026-12-17 17:56:35.357337067 +0800
++++ dcc-edit/translations/dde-control-center_ky.ts	2026-12-17 19:16:12.638214021 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -3961,7 +3977,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ky.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_la.ts dcc-edit/translations/dde-control-center_la.ts
 --- dcc-base/translations/dde-control-center_la.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_la.ts	2026-12-17 17:56:35.357493875 +0800
++++ dcc-edit/translations/dde-control-center_la.ts	2026-12-17 19:16:12.638344372 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -4019,7 +4035,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_la.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_lo.ts dcc-edit/translations/dde-control-center_lo.ts
 --- dcc-base/translations/dde-control-center_lo.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_lo.ts	2026-12-17 17:56:35.357665739 +0800
++++ dcc-edit/translations/dde-control-center_lo.ts	2026-12-17 19:16:12.638483394 +0800
 @@ -4168,6 +4168,54 @@
          <comment>describe height of window title bar</comment>
          <translation>ກາງ</translation>
@@ -4077,7 +4093,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_lo.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_lt.ts dcc-edit/translations/dde-control-center_lt.ts
 --- dcc-base/translations/dde-control-center_lt.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_lt.ts	2026-12-17 17:56:35.357839649 +0800
++++ dcc-edit/translations/dde-control-center_lt.ts	2026-12-17 19:16:12.638624982 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -4135,7 +4151,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_lt.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_lv.ts dcc-edit/translations/dde-control-center_lv.ts
 --- dcc-base/translations/dde-control-center_lv.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_lv.ts	2026-12-17 17:56:35.357997581 +0800
++++ dcc-edit/translations/dde-control-center_lv.ts	2026-12-17 19:16:12.638757919 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -4193,7 +4209,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_lv.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ml.ts dcc-edit/translations/dde-control-center_ml.ts
 --- dcc-base/translations/dde-control-center_ml.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ml.ts	2026-12-17 17:56:35.358159511 +0800
++++ dcc-edit/translations/dde-control-center_ml.ts	2026-12-17 19:16:12.638891736 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -4251,7 +4267,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ml.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_mn.ts dcc-edit/translations/dde-control-center_mn.ts
 --- dcc-base/translations/dde-control-center_mn.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_mn.ts	2026-12-17 17:56:35.358331596 +0800
++++ dcc-edit/translations/dde-control-center_mn.ts	2026-12-17 19:16:12.639036803 +0800
 @@ -4184,6 +4184,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Дунд</translation>
@@ -4309,7 +4325,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_mn.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_mr.ts dcc-edit/translations/dde-control-center_mr.ts
 --- dcc-base/translations/dde-control-center_mr.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_mr.ts	2026-12-17 17:56:35.358496008 +0800
++++ dcc-edit/translations/dde-control-center_mr.ts	2026-12-17 19:16:12.639177436 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -4367,7 +4383,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_mr.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ms.ts dcc-edit/translations/dde-control-center_ms.ts
 --- dcc-base/translations/dde-control-center_ms.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ms.ts	2026-12-17 17:56:35.358659265 +0800
++++ dcc-edit/translations/dde-control-center_ms.ts	2026-12-17 19:16:12.639311628 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -4425,7 +4441,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ms.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_nb_NO.ts dcc-edit/translations/dde-control-center_nb_NO.ts
 --- dcc-base/translations/dde-control-center_nb_NO.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_nb_NO.ts	2026-12-17 17:56:35.358819422 +0800
++++ dcc-edit/translations/dde-control-center_nb_NO.ts	2026-12-17 19:16:12.639445738 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -4483,7 +4499,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_nb_NO.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_nb.ts dcc-edit/translations/dde-control-center_nb.ts
 --- dcc-base/translations/dde-control-center_nb.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_nb.ts	2026-12-17 17:56:35.358978159 +0800
++++ dcc-edit/translations/dde-control-center_nb.ts	2026-12-17 19:16:12.639577110 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -4541,7 +4557,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_nb.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ne.ts dcc-edit/translations/dde-control-center_ne.ts
 --- dcc-base/translations/dde-control-center_ne.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ne.ts	2026-12-17 17:56:35.359151296 +0800
++++ dcc-edit/translations/dde-control-center_ne.ts	2026-12-17 19:16:12.639717155 +0800
 @@ -4169,6 +4169,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -4599,7 +4615,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ne.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_nl.ts dcc-edit/translations/dde-control-center_nl.ts
 --- dcc-base/translations/dde-control-center_nl.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_nl.ts	2026-12-17 17:56:35.359310069 +0800
++++ dcc-edit/translations/dde-control-center_nl.ts	2026-12-17 19:16:12.639852544 +0800
 @@ -4167,6 +4167,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -4657,7 +4673,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_nl.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_pam.ts dcc-edit/translations/dde-control-center_pam.ts
 --- dcc-base/translations/dde-control-center_pam.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_pam.ts	2026-12-17 17:56:35.359477184 +0800
++++ dcc-edit/translations/dde-control-center_pam.ts	2026-12-17 19:16:12.639992349 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -4715,7 +4731,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_pam.ts dcc
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_pa.ts dcc-edit/translations/dde-control-center_pa.ts
 --- dcc-base/translations/dde-control-center_pa.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_pa.ts	2026-12-17 17:56:35.359654582 +0800
++++ dcc-edit/translations/dde-control-center_pa.ts	2026-12-17 19:16:12.640128150 +0800
 @@ -4430,6 +4430,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -4773,7 +4789,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_pa.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_pl.ts dcc-edit/translations/dde-control-center_pl.ts
 --- dcc-base/translations/dde-control-center_pl.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_pl.ts	2026-12-17 17:56:35.359836810 +0800
++++ dcc-edit/translations/dde-control-center_pl.ts	2026-12-17 19:16:12.640264956 +0800
 @@ -4180,6 +4180,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Średnia</translation>
@@ -4831,7 +4847,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_pl.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ps.ts dcc-edit/translations/dde-control-center_ps.ts
 --- dcc-base/translations/dde-control-center_ps.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ps.ts	2026-12-17 17:56:35.360010507 +0800
++++ dcc-edit/translations/dde-control-center_ps.ts	2026-12-17 19:16:12.640397927 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -4889,7 +4905,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ps.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_pt_BR.ts dcc-edit/translations/dde-control-center_pt_BR.ts
 --- dcc-base/translations/dde-control-center_pt_BR.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_pt_BR.ts	2026-12-17 17:56:35.360181596 +0800
++++ dcc-edit/translations/dde-control-center_pt_BR.ts	2026-12-17 19:16:12.640532834 +0800
 @@ -4175,6 +4175,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Médio</translation>
@@ -4947,7 +4963,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_pt_BR.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_pt.ts dcc-edit/translations/dde-control-center_pt.ts
 --- dcc-base/translations/dde-control-center_pt.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_pt.ts	2026-12-17 17:56:35.360368519 +0800
++++ dcc-edit/translations/dde-control-center_pt.ts	2026-12-17 19:16:12.640671636 +0800
 @@ -4182,6 +4182,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Médio</translation>
@@ -5005,7 +5021,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_pt.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_qu.ts dcc-edit/translations/dde-control-center_qu.ts
 --- dcc-base/translations/dde-control-center_qu.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_qu.ts	2026-12-17 17:56:35.360545513 +0800
++++ dcc-edit/translations/dde-control-center_qu.ts	2026-12-17 19:16:12.640802021 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -5063,7 +5079,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_qu.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ro.ts dcc-edit/translations/dde-control-center_ro.ts
 --- dcc-base/translations/dde-control-center_ro.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ro.ts	2026-12-17 17:56:35.360714617 +0800
++++ dcc-edit/translations/dde-control-center_ro.ts	2026-12-17 19:16:12.640933043 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -5121,7 +5137,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ro.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ru.ts dcc-edit/translations/dde-control-center_ru.ts
 --- dcc-base/translations/dde-control-center_ru.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ru.ts	2026-12-17 17:56:35.360900587 +0800
++++ dcc-edit/translations/dde-control-center_ru.ts	2026-12-17 19:16:12.641109416 +0800
 @@ -4180,6 +4180,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Средний</translation>
@@ -5179,7 +5195,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ru.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ru_UA.ts dcc-edit/translations/dde-control-center_ru_UA.ts
 --- dcc-base/translations/dde-control-center_ru_UA.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ru_UA.ts	2026-12-17 17:56:35.361076460 +0800
++++ dcc-edit/translations/dde-control-center_ru_UA.ts	2026-12-17 19:16:12.641267686 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -5237,7 +5253,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ru_UA.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sc.ts dcc-edit/translations/dde-control-center_sc.ts
 --- dcc-base/translations/dde-control-center_sc.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_sc.ts	2026-12-17 17:56:35.361244732 +0800
++++ dcc-edit/translations/dde-control-center_sc.ts	2026-12-17 19:16:12.641394544 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -5295,7 +5311,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sc.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_si.ts dcc-edit/translations/dde-control-center_si.ts
 --- dcc-base/translations/dde-control-center_si.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_si.ts	2026-12-17 17:56:35.361424809 +0800
++++ dcc-edit/translations/dde-control-center_si.ts	2026-12-17 19:16:12.641553281 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -5353,7 +5369,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_si.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sk.ts dcc-edit/translations/dde-control-center_sk.ts
 --- dcc-base/translations/dde-control-center_sk.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_sk.ts	2026-12-17 17:56:35.361602637 +0800
++++ dcc-edit/translations/dde-control-center_sk.ts	2026-12-17 19:16:12.641690791 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -5411,7 +5427,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sk.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sl.ts dcc-edit/translations/dde-control-center_sl.ts
 --- dcc-base/translations/dde-control-center_sl.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_sl.ts	2026-12-17 17:56:35.361779235 +0800
++++ dcc-edit/translations/dde-control-center_sl.ts	2026-12-17 19:16:12.641825220 +0800
 @@ -4168,6 +4168,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -5469,7 +5485,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sl.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sq.ts dcc-edit/translations/dde-control-center_sq.ts
 --- dcc-base/translations/dde-control-center_sq.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_sq.ts	2026-12-17 17:56:35.361961332 +0800
++++ dcc-edit/translations/dde-control-center_sq.ts	2026-12-17 19:16:12.641968401 +0800
 @@ -4180,6 +4180,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Mesatare</translation>
@@ -5527,7 +5543,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sq.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sr.ts dcc-edit/translations/dde-control-center_sr.ts
 --- dcc-base/translations/dde-control-center_sr.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_sr.ts	2026-12-17 17:56:35.362130811 +0800
++++ dcc-edit/translations/dde-control-center_sr.ts	2026-12-17 19:16:12.642110153 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -5585,7 +5601,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sr.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sv_SE.ts dcc-edit/translations/dde-control-center_sv_SE.ts
 --- dcc-base/translations/dde-control-center_sv_SE.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_sv_SE.ts	2026-12-17 17:56:35.362286229 +0800
++++ dcc-edit/translations/dde-control-center_sv_SE.ts	2026-12-17 19:16:12.642242279 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -5643,7 +5659,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sv_SE.ts d
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sv.ts dcc-edit/translations/dde-control-center_sv.ts
 --- dcc-base/translations/dde-control-center_sv.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_sv.ts	2026-12-17 17:56:35.362443284 +0800
++++ dcc-edit/translations/dde-control-center_sv.ts	2026-12-17 19:16:12.642372096 +0800
 @@ -4168,6 +4168,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -5701,7 +5717,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sv.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sw.ts dcc-edit/translations/dde-control-center_sw.ts
 --- dcc-base/translations/dde-control-center_sw.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_sw.ts	2026-12-17 17:56:35.362629867 +0800
++++ dcc-edit/translations/dde-control-center_sw.ts	2026-12-17 19:16:12.642505263 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -5759,7 +5775,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_sw.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ta.ts dcc-edit/translations/dde-control-center_ta.ts
 --- dcc-base/translations/dde-control-center_ta.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ta.ts	2026-12-17 17:56:35.362794646 +0800
++++ dcc-edit/translations/dde-control-center_ta.ts	2026-12-17 19:16:12.642638411 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -5817,7 +5833,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ta.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_te.ts dcc-edit/translations/dde-control-center_te.ts
 --- dcc-base/translations/dde-control-center_te.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_te.ts	2026-12-17 17:56:35.362947456 +0800
++++ dcc-edit/translations/dde-control-center_te.ts	2026-12-17 19:16:12.642768681 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -5875,7 +5891,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_te.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_th.ts dcc-edit/translations/dde-control-center_th.ts
 --- dcc-base/translations/dde-control-center_th.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_th.ts	2026-12-17 17:56:35.363109520 +0800
++++ dcc-edit/translations/dde-control-center_th.ts	2026-12-17 19:16:12.642905629 +0800
 @@ -4167,6 +4167,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -5933,7 +5949,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_th.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_tr.ts dcc-edit/translations/dde-control-center_tr.ts
 --- dcc-base/translations/dde-control-center_tr.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_tr.ts	2026-12-17 17:56:35.363279805 +0800
++++ dcc-edit/translations/dde-control-center_tr.ts	2026-12-17 19:16:12.643049072 +0800
 @@ -4179,6 +4179,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Orta</translation>
@@ -5991,7 +6007,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_tr.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_tzm.ts dcc-edit/translations/dde-control-center_tzm.ts
 --- dcc-base/translations/dde-control-center_tzm.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_tzm.ts	2026-12-17 17:56:35.363436335 +0800
++++ dcc-edit/translations/dde-control-center_tzm.ts	2026-12-17 19:16:12.643181076 +0800
 @@ -3199,6 +3199,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -6049,7 +6065,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_tzm.ts dcc
      <name>Accounts</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ug.ts dcc-edit/translations/dde-control-center_ug.ts
 --- dcc-base/translations/dde-control-center_ug.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ug.ts	2026-12-17 17:56:35.363591748 +0800
++++ dcc-edit/translations/dde-control-center_ug.ts	2026-12-17 19:16:12.643307588 +0800
 @@ -4164,6 +4164,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -6107,7 +6123,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ug.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_uk.ts dcc-edit/translations/dde-control-center_uk.ts
 --- dcc-base/translations/dde-control-center_uk.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_uk.ts	2026-12-17 17:56:35.363760339 +0800
++++ dcc-edit/translations/dde-control-center_uk.ts	2026-12-17 19:16:12.643451138 +0800
 @@ -4174,6 +4174,54 @@
          <comment>describe height of window title bar</comment>
          <translation>Середня</translation>
@@ -6165,7 +6181,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_uk.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ur.ts dcc-edit/translations/dde-control-center_ur.ts
 --- dcc-base/translations/dde-control-center_ur.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_ur.ts	2026-12-17 17:56:35.363934183 +0800
++++ dcc-edit/translations/dde-control-center_ur.ts	2026-12-17 19:16:12.643593461 +0800
 @@ -4414,6 +4414,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -6223,7 +6239,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_ur.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_uz.ts dcc-edit/translations/dde-control-center_uz.ts
 --- dcc-base/translations/dde-control-center_uz.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_uz.ts	2026-12-17 17:56:35.364092431 +0800
++++ dcc-edit/translations/dde-control-center_uz.ts	2026-12-17 19:16:12.643724901 +0800
 @@ -4140,6 +4140,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"></translation>
@@ -6281,7 +6297,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_uz.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_vi.ts dcc-edit/translations/dde-control-center_vi.ts
 --- dcc-base/translations/dde-control-center_vi.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_vi.ts	2026-12-17 17:56:35.364252189 +0800
++++ dcc-edit/translations/dde-control-center_vi.ts	2026-12-17 19:16:12.643858747 +0800
 @@ -4171,6 +4171,54 @@
          <comment>describe height of window title bar</comment>
          <translation type="unfinished"/>
@@ -6339,7 +6355,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_vi.ts dcc-
      <name>dcc::Locale::dialectNames</name>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_zh_CN.ts dcc-edit/translations/dde-control-center_zh_CN.ts
 --- dcc-base/translations/dde-control-center_zh_CN.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_zh_CN.ts	2026-12-17 17:56:35.364412117 +0800
++++ dcc-edit/translations/dde-control-center_zh_CN.ts	2026-12-17 19:16:12.644009730 +0800
 @@ -4124,6 +4124,54 @@
          <translation>移动窗口时产生惯性晃动效果</translation>
      </message>
@@ -6397,7 +6413,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_zh_CN.ts d
      </message>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_zh_HK.ts dcc-edit/translations/dde-control-center_zh_HK.ts
 --- dcc-base/translations/dde-control-center_zh_HK.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_zh_HK.ts	2026-12-17 17:56:35.364574258 +0800
++++ dcc-edit/translations/dde-control-center_zh_HK.ts	2026-12-17 19:16:12.644145837 +0800
 @@ -4121,6 +4121,54 @@
          <translation>移動視窗時產生慣性晃動效果</translation>
      </message>
@@ -6455,7 +6471,7 @@ diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_zh_HK.ts d
      </message>
 diff -ruN '--exclude=debian' dcc-base/translations/dde-control-center_zh_TW.ts dcc-edit/translations/dde-control-center_zh_TW.ts
 --- dcc-base/translations/dde-control-center_zh_TW.ts	2026-12-16 03:06:03.000000000 +0800
-+++ dcc-edit/translations/dde-control-center_zh_TW.ts	2026-12-17 17:56:35.364742819 +0800
++++ dcc-edit/translations/dde-control-center_zh_TW.ts	2026-12-17 19:16:12.644281193 +0800
 @@ -4121,6 +4121,54 @@
          <translation>移動視窗時產生慣性晃動效果</translation>
      </message>

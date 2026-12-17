@@ -1,3 +1,12 @@
+gxde-ai-see (1.0.8~beta3-0ubuntu3) resolute; urgency=medium
+
+  * Disable the WM blur mask on X11 for the portal panel/overview, where it
+    causes display glitches; blur remains enabled on Wayland/Treeland.
+  * Enlarge the portal window-grid tiles and constrain/elide the header and
+    titles so long window names no longer overflow the panel.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 19:35:00 +0800
+
 gxde-ai-see (1.0.8~beta3-0ubuntu2) resolute; urgency=medium
 
   * Depend on gxde-k9 so the built-in autostart and keep-alive switch is

@@ -1,1 +1,3 @@
 01-x11-portal-fixes.patch
+02-disable-x11-portal-blur.patch
+03-larger-window-grid.patch
