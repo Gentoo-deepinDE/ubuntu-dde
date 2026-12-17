@@ -1,0 +1,21 @@
+Source: gxde-k9
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/GXDE-OS/gxde-k9
+
+Package: gxde-k9
+Architecture: all
+Multi-Arch: foreign
+Depends: ${misc:Depends},
+         bash,
+         coreutils,
+         procps,
+         whiptail | dialog
+Description: user-space script watchdog and timer runner for GXDE
+ GXDE K9 monitors .slimy, .shot, .edging and .timer task files and keeps
+ user services alive without requiring systemd. It provides the gxde-k9
+ daemon and the gxde-k9-chocker management tool.

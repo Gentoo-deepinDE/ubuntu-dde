@@ -1,3 +1,11 @@
+deepin-kwin (6.1.69-0ubuntu2) resolute; urgency=medium
+
+  * Add 07-fallapart-over-scale-close.patch from dde-overlay: let the
+    loaded Fall Apart (close shatter) effect take the close animation
+    instead of kwin4_effect_scale grabbing WindowClosedGrabRole first.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 18:20:00 +0800
+
 deepin-kwin (6.1.69-0ubuntu1) resolute; urgency=medium
 
   * New upstream release 6.1.69: restore and center titlebar application

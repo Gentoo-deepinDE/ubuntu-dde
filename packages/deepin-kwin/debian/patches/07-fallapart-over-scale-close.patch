@@ -1,0 +1,16 @@
+--- a/src/effects/scale/package/contents/code/main.js	2026-12-17 17:59:09.179247732 +0800
++++ b/src/effects/scale/package/contents/code/main.js	2026-12-17 17:59:09.191700226 +0800
+@@ -194,6 +194,13 @@
+         if (effects.hasActiveFullScreenEffect) {
+             return;
+         }
++        // Let the Fall Apart (close shatter) effect claim the close
++        // animation when it is loaded, otherwise Scale wins the grab role
++        // and the shatter setting never animates.
++        if (typeof effects.isEffectLoaded === "function"
++            && effects.isEffectLoaded("fallapart")) {
++            return;
++        }
+         if (window.skipsCloseAnimation || !scaleEffect.isScaleWindow(window)) {
+             return;
+         }

@@ -1,3 +1,13 @@
+gxde-ai-see (1.0.8~beta3-0ubuntu2) resolute; urgency=medium
+
+  * Depend on gxde-k9 so the built-in autostart and keep-alive switch is
+    available instead of reporting that the k9 service is missing.
+  * Fix the X11 portal fallback so it is supported even when no other
+    window is currently open, and exclude dde-shell desktop/dock surfaces
+    from the window grid (01-x11-portal-fixes.patch from dde-overlay).
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 18:30:00 +0800
+
 gxde-ai-see (1.0.8~beta3-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu 26.04 packaging of the DTK 6 port of GXDE AI See

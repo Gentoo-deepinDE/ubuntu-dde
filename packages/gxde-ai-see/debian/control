@@ -45,6 +45,7 @@ Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends},
          gxde-ai-core (>= 1.0.3~beta2),
          gxde-ai-controller (= ${binary:Version}),
+         gxde-k9 (>= 2.0.0),
          libdtk6declarative (>= 6.7.56),
          qml6-module-qtqml,
          qml6-module-qtqml-models,

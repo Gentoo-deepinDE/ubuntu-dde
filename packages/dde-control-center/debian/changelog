@@ -1,3 +1,14 @@
+dde-control-center (6.3.0-0ubuntu6) resolute; urgency=medium
+
+  * Fix X11 window settings visibility and independent avoidance toggles:
+    Qt reports the X11 platform name as "xcb" (not "x11"), which hid the
+    tiling-like avoidance and slide effect sections; use the real platform
+    name and guard QML switch echo callbacks so enabling one avoidance switch
+    never forces a sibling switch on.  X11 kwinrc writes now ask KWin to
+    reconfigure so changes apply immediately.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 18:20:00 +0800
+
 dde-control-center (6.3.0-0ubuntu5) resolute; urgency=medium
 
   * Add 11-window-avoidance-switches.patch: add a "Tiling-like avoidance"

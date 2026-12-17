@@ -22,6 +22,17 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
 ## Latest update (2026-12-17)
 
+- `dde-control-center` 6.3.0-0ubuntu6 fixes X11 settings visibility (`xcb`
+  platform name instead of `x11`), stops sibling avoidance switches from
+  toggling each other, and asks KWin to reconfigure after `kwinrc` writes.
+- `deepin-kwin` 6.1.69-0ubuntu2 adds `07-fallapart-over-scale-close.patch`
+  so the loaded Fall Apart effect owns the close animation instead of
+  `kwin4_effect_scale` stealing `WindowClosedGrabRole`.
+- New `gxde-k9` 2.0.0-0ubuntu1 supplies the service watchdog required by
+  `gxde-ai-see`'s autostart switch; `gxde-ai-see` and `gxde-ai-controller`
+  1.0.8~beta3-0ubuntu2 add the `gxde-k9` dependency and apply
+  `01-x11-portal-fixes.patch` so the X11 portal fallback works with no open
+  windows and skips dde-shell desktop/dock surfaces.
 - `dde-tray-loader` 6.3.0-0ubuntu3 and `dde-shell` 6.3.0-0ubuntu7 carry the
   overlay tray submenu fixes plus post-6.3.0 upstream fixes (media/mail card
   sizing, remote-session switch-user hiding, Wayland display-mode OSD,

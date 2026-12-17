@@ -1,0 +1,7 @@
+gxde-k9 (2.0.0-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu 26.04 packaging of GXDE K9 2.0.0, the user-space
+    slimy/shot/edging/timer service runner required by gxde-ai-see's
+    autostart and keep-alive support.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 18:30:00 +0800
