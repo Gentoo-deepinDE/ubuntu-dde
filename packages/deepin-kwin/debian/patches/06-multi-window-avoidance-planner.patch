@@ -1,0 +1,843 @@
+--- a/src/workspace.cpp	2026-12-17 10:40:11.388056391 +0800
++++ b/src/workspace.cpp	2026-12-17 10:37:59.524901403 +0800
+@@ -96,6 +96,7 @@
+ // std
+ #include <algorithm>
+ #include <cmath>
++#include <functional>
+ 
+ // xcb
+ #include <xcb/xinerama.h>
+@@ -133,8 +134,6 @@
+         QPointer<Window> window;
+         QRectF originalGeometry;
+         QRectF targetGeometry;
+-        int axis = 0; // 0: horizontal, 1: vertical
+-        int sign = 1; // +1: right/down, -1: left/up
+     };
+     struct AvoidanceAnimation {
+         QPointer<Window> window;
+@@ -193,116 +192,392 @@
+ // `revealed`, leaving a 20px gap, while keeping the whole window inside the
+ // work area.  Among the four sides, prefer a non-overlapping placement and
+ // then the smallest movement.
+-QRectF slideAsideTarget(const QList<QRectF> &revealedRects, const QRectF &moving,
+-                        const QRectF &area, const QList<QRectF> &obstacles)
++struct AvoidanceCost
+ {
+-    constexpr qreal gap = 20.0;
+-    if (revealedRects.isEmpty())
+-        return moving;
++    qreal movedOverlap = 0;
++    qreal revealedOverlap = 0;
++    qreal obstacleOverlap = 0;
++    qreal movement = 0;
++    qreal preference = 0;
++};
++
++int compareAvoidanceValue(qreal a, qreal b, qreal epsilon = 0.5)
++{
++    if (a < b - epsilon)
++        return -1;
++    if (a > b + epsilon)
++        return 1;
++    return 0;
++}
++
++int compareAvoidanceCost(const AvoidanceCost &a, const AvoidanceCost &b)
++{
++    if (int c = compareAvoidanceValue(a.movedOverlap, b.movedOverlap))
++        return c;
++    if (int c = compareAvoidanceValue(a.revealedOverlap, b.revealedOverlap))
++        return c;
++    if (int c = compareAvoidanceValue(a.obstacleOverlap, b.obstacleOverlap))
++        return c;
++    if (int c = compareAvoidanceValue(a.movement, b.movement))
++        return c;
++    return compareAvoidanceValue(a.preference, b.preference, 0.25);
++}
++
++bool avoidanceCostBetter(const AvoidanceCost &a, const AvoidanceCost &b)
++{
++    return compareAvoidanceCost(a, b) < 0;
++}
++
++bool avoidanceCostCanBeat(const AvoidanceCost &partial, const AvoidanceCost &best)
++{
++    int c = compareAvoidanceValue(partial.movedOverlap, best.movedOverlap);
++    if (c > 0)
++        return false;
++    if (c < 0)
++        return true;
++    c = compareAvoidanceValue(partial.revealedOverlap, best.revealedOverlap);
++    if (c > 0)
++        return false;
++    if (c < 0)
++        return true;
++    c = compareAvoidanceValue(partial.obstacleOverlap, best.obstacleOverlap);
++    if (c > 0)
++        return false;
++    if (c < 0)
++        return true;
++    c = compareAvoidanceValue(partial.movement, best.movement);
++    if (c > 0)
++        return false;
++    if (c < 0)
++        return true;
++    return partial.preference <= best.preference + 0.25;
++}
++
++AvoidanceCost addAvoidanceCost(const AvoidanceCost &a, const AvoidanceCost &b)
++{
++    return { a.movedOverlap + b.movedOverlap,
++             a.revealedOverlap + b.revealedOverlap,
++             a.obstacleOverlap + b.obstacleOverlap,
++             a.movement + b.movement,
++             a.preference + b.preference };
++}
++
++struct AvoidanceCandidate
++{
++    QRectF rect;
++    AvoidanceCost local;
++};
++
++struct AvoidancePlan
++{
++    QList<QRectF> targets;
++    AvoidanceCost cost;
++    bool valid = false;
++};
++
++AvoidancePlan planAvoidanceSetOnce(const QRectF &area, const QList<QRectF> &revealed,
++                                   const QList<QRectF> &obstacles,
++                                   const QList<QRectF> &movers, qreal gap)
++{
++    const int count = movers.size();
++    if (count == 0 || !area.isValid() || area.isEmpty())
++        return {};
+ 
+     QRectF revealedUnion;
+-    for (const QRectF &rect : revealedRects)
++    for (const QRectF &rect : revealed)
+         revealedUnion = revealedUnion.isNull() ? rect : revealedUnion.united(rect);
+ 
+-    struct Choice {
+-        QRectF target;
+-        qreal overlap = 0;
+-        qreal otherOverlap = 0;
+-        qreal movement = 0;
+-        int preference = 0;
++    constexpr int nodeBudget = 8000;
++    constexpr int candidateCap = 96;
++    constexpr int beamWidth = 32;
++
++    auto clampInsideArea = [&area](int index, const QList<QRectF> &originals, QPointF pos) {
++        const QSizeF size = originals.at(index).size();
++        if (size.width() <= area.width())
++            pos.setX(qBound(area.left(), pos.x(), area.right() - size.width()));
++        else
++            pos.setX(area.left());
++        if (size.height() <= area.height())
++            pos.setY(qBound(area.top(), pos.y(), area.bottom() - size.height()));
++        else
++            pos.setY(area.top());
++        pos.setX(std::round(pos.x()));
++        pos.setY(std::round(pos.y()));
++        return QRectF(pos, size);
+     };
+-    QList<Choice> choices;
+-    const QPointF delta = moving.center() - revealedUnion.center();
+ 
+-    auto clampToArea = [&](QRectF target) {
+-        if (area.isValid() && !area.isEmpty()) {
+-            qreal x = target.left();
+-            qreal y = target.top();
+-            if (target.width() <= area.width())
+-                x = qBound(area.left(), x, area.right() - target.width());
++    QList<QList<AvoidanceCandidate>> candidates(count);
++    for (int i = 0; i < count; ++i) {
++        const QRectF original = movers.at(i);
++        const qreal width = original.width();
++        const qreal height = original.height();
++        QList<qreal> xs;
++        QList<qreal> ys;
++        auto addX = [&](qreal x) {
++            if (width <= area.width())
++                x = qBound(area.left(), x, area.right() - width);
+             else
+                 x = area.left();
+-            if (target.height() <= area.height())
+-                y = qBound(area.top(), y, area.bottom() - target.height());
++            xs.append(std::round(x));
++        };
++        auto addY = [&](qreal y) {
++            if (height <= area.height())
++                y = qBound(area.top(), y, area.bottom() - height);
+             else
+                 y = area.top();
+-            target.moveTopLeft(QPointF(std::round(x), std::round(y)));
++            ys.append(std::round(y));
++        };
++        for (qreal fraction : { 0.0, 0.5, 1.0 }) {
++            addX(area.left() + (area.width() - width) * fraction);
++            addY(area.top() + (area.height() - height) * fraction);
++        }
++        for (const QRectF &rect : revealed) {
++            addX(rect.left() - gap - width);
++            addX(rect.right() + gap);
++            addX(rect.left());
++            addX(rect.right() - width);
++            addX(rect.center().x() - width / 2);
++            addY(rect.top() - gap - height);
++            addY(rect.bottom() + gap);
++            addY(rect.top());
++            addY(rect.bottom() - height);
++            addY(rect.center().y() - height / 2);
++        }
++        for (const QRectF &rect : obstacles) {
++            addX(rect.left() - gap - width);
++            addX(rect.right() + gap);
++            addX(rect.left());
++            addX(rect.right() - width);
++            addY(rect.top() - gap - height);
++            addY(rect.bottom() + gap);
++            addY(rect.top());
++            addY(rect.bottom() - height);
+         }
+-        return target;
+-    };
++        for (int j = 0; j < count; ++j) {
++            if (j == i)
++                continue;
++            const QRectF &other = movers.at(j);
++            addX(other.left() - gap - width);
++            addX(other.right() + gap);
++            addX(other.left());
++            addX(other.right() - width);
++            addY(other.top() - gap - height);
++            addY(other.bottom() + gap);
++            addY(other.top());
++            addY(other.bottom() - height);
++        }
++        auto sortUnique = [](QList<qreal> values) {
++            std::sort(values.begin(), values.end());
++            values.erase(std::unique(values.begin(), values.end(),
++                                     [](qreal a, qreal b) { return std::abs(a - b) < 0.5; }),
++                         values.end());
++            return values;
++        };
++        xs = sortUnique(xs);
++        ys = sortUnique(ys);
+ 
+-    auto addChoice = [&](QRectF target, int axis, int sign) {
+-        target = clampToArea(target);
+-        Choice choice;
+-        choice.target = target;
+-        for (const QRectF &rect : revealedRects)
+-            choice.overlap += windowRectsOverlapArea(rect, target);
+-        for (const QRectF &obstacle : obstacles)
+-            choice.otherOverlap += windowRectsOverlapArea(obstacle, target);
+-        choice.movement = qAbs(target.left() - moving.left())
+-            + qAbs(target.top() - moving.top());
+-        if (axis >= 0) {
+-            const bool natural = axis == 0 ? ((sign > 0) == (delta.x() >= 0))
+-                                           : ((sign > 0) == (delta.y() >= 0));
+-            choice.preference = natural ? 0 : 1;
+-        } else {
+-            choice.preference = 1;
++        const QPointF centerDelta =
++            original.center() - (revealedUnion.isNull() ? original.center() : revealedUnion.center());
++        const int preferredAxis = std::abs(centerDelta.x()) >= std::abs(centerDelta.y()) ? 0 : 1;
++        const qreal preferredSign =
++            preferredAxis == 0 ? (centerDelta.x() >= 0 ? 1.0 : -1.0)
++                               : (centerDelta.y() >= 0 ? 1.0 : -1.0);
++
++        QList<AvoidanceCandidate> list;
++        for (qreal x : xs) {
++            for (qreal y : ys) {
++                const QRectF rect = clampInsideArea(i, movers, QPointF(x, y));
++                if (std::abs(rect.left() - original.left()) < 0.5
++                    && std::abs(rect.top() - original.top()) < 0.5) {
++                    continue;
++                }
++                qreal revealedOverlap = 0;
++                qreal obstacleOverlap = 0;
++                for (const QRectF &revealedRect : revealed)
++                    revealedOverlap += windowRectsOverlapArea(rect, revealedRect);
++                for (const QRectF &obstacle : obstacles)
++                    obstacleOverlap += windowRectsOverlapArea(rect, obstacle);
++                const qreal dx = rect.left() - original.left();
++                const qreal dy = rect.top() - original.top();
++                const qreal movement = std::abs(dx) + std::abs(dy);
++                const int axis = std::abs(dx) >= std::abs(dy) ? 0 : 1;
++                const qreal sign = axis == 0 ? (dx >= 0 ? 1.0 : -1.0) : (dy >= 0 ? 1.0 : -1.0);
++                qreal preference = (axis == preferredAxis && sign == preferredSign) ? 0.0 : 1.0;
++                if (axis != preferredAxis)
++                    preference += 0.1;
++                AvoidanceCandidate candidate;
++                candidate.rect = rect;
++                candidate.local = { 0, revealedOverlap, obstacleOverlap, movement, preference };
++                list.append(candidate);
++            }
+         }
+-        choices.append(choice);
++        std::sort(list.begin(), list.end(), [](const AvoidanceCandidate &a, const AvoidanceCandidate &b) {
++            return avoidanceCostBetter(a.local, b.local);
++        });
++        QList<AvoidanceCandidate> unique;
++        for (const AvoidanceCandidate &candidate : list) {
++            bool duplicate = false;
++            for (const AvoidanceCandidate &kept : unique) {
++                if (std::abs(kept.rect.left() - candidate.rect.left()) < 0.5
++                    && std::abs(kept.rect.top() - candidate.rect.top()) < 0.5) {
++                    duplicate = true;
++                    break;
++                }
++            }
++            if (!duplicate)
++                unique.append(candidate);
++            if (unique.size() >= candidateCap)
++                break;
++        }
++        if (unique.isEmpty()) {
++            // A window that fills the whole area has no other position.
++            AvoidanceCandidate candidate;
++            candidate.rect = original;
++            qreal revealedOverlap = 0;
++            qreal obstacleOverlap = 0;
++            for (const QRectF &revealedRect : revealed)
++                revealedOverlap += windowRectsOverlapArea(original, revealedRect);
++            for (const QRectF &obstacle : obstacles)
++                obstacleOverlap += windowRectsOverlapArea(original, obstacle);
++            candidate.local = { 0, revealedOverlap, obstacleOverlap, 0, 0 };
++            unique.append(candidate);
++        }
++        candidates[i] = unique;
++    }
++
++    QList<int> order;
++    for (int i = 0; i < count; ++i)
++        order.append(i);
++    auto zeroOverlapCount = [&candidates](int index) {
++        int result = 0;
++        for (const AvoidanceCandidate &candidate : candidates.at(index)) {
++            if (candidate.local.revealedOverlap <= 0.5
++                && candidate.local.obstacleOverlap <= 0.5) {
++                ++result;
++            }
++        }
++        return result;
+     };
++    std::sort(order.begin(), order.end(), [&](int a, int b) {
++        const int zeroA = zeroOverlapCount(a);
++        const int zeroB = zeroOverlapCount(b);
++        if (zeroA != zeroB)
++            return zeroA < zeroB;
++        return movers.at(a).width() * movers.at(a).height()
++            > movers.at(b).width() * movers.at(b).height();
++    });
+ 
+-    for (const QRectF &revealed : revealedRects) {
+-        for (int axis = 0; axis < 2; ++axis) {
+-            for (int sign : { 1, -1 }) {
+-                QRectF target = moving;
+-                if (axis == 0) {
+-                    if (sign > 0)
+-                        target.moveLeft(revealed.right() + gap);
+-                    else
+-                        target.moveRight(revealed.left() - gap);
+-                } else {
+-                    if (sign > 0)
+-                        target.moveTop(revealed.bottom() + gap);
+-                    else
+-                        target.moveBottom(revealed.top() - gap);
++    struct BeamState
++    {
++        QList<QRectF> rects;
++        AvoidanceCost cost;
++    };
++
++    QList<QRectF> bestRects;
++    AvoidanceCost bestCost;
++    bool hasBest = false;
++
++    if (count <= 4) {
++        QList<QRectF> chosen(count);
++        int nodes = 0;
++        std::function<void(int, const AvoidanceCost &)> dfs =
++            [&](int depth, const AvoidanceCost &cost) {
++                if (nodes++ > nodeBudget)
++                    return;
++                if (depth == count) {
++                    if (!hasBest || avoidanceCostBetter(cost, bestCost)) {
++                        bestCost = cost;
++                        bestRects = chosen;
++                        hasBest = true;
++                    }
++                    return;
++                }
++                const int index = order.at(depth);
++                for (const AvoidanceCandidate &candidate : candidates.at(index)) {
++                    if (nodes > nodeBudget)
++                        return;
++                    AvoidanceCost add = candidate.local;
++                    for (int placed = 0; placed < depth; ++placed) {
++                        const int otherIndex = order.at(placed);
++                        add.movedOverlap += windowRectsOverlapArea(candidate.rect,
++                                                                  chosen.at(otherIndex));
++                    }
++                    const AvoidanceCost next = addAvoidanceCost(cost, add);
++                    if (hasBest && !avoidanceCostCanBeat(next, bestCost))
++                        continue;
++                    chosen[index] = candidate.rect;
++                    dfs(depth + 1, next);
++                }
++            };
++        dfs(0, AvoidanceCost{});
++    } else {
++        QList<BeamState> beam;
++        beam.append(BeamState{});
++        for (int depth = 0; depth < count; ++depth) {
++            const int index = order.at(depth);
++            QList<BeamState> next;
++            for (const BeamState &state : beam) {
++                for (const AvoidanceCandidate &candidate : candidates.at(index)) {
++                    AvoidanceCost add = candidate.local;
++                    for (const QRectF &placed : state.rects)
++                        add.movedOverlap += windowRectsOverlapArea(candidate.rect, placed);
++                    BeamState expanded;
++                    expanded.rects = state.rects;
++                    expanded.rects.append(candidate.rect);
++                    expanded.cost = addAvoidanceCost(state.cost, add);
++                    next.append(std::move(expanded));
+                 }
+-                addChoice(target, axis, sign);
+             }
++            std::sort(next.begin(), next.end(), [](const BeamState &a, const BeamState &b) {
++                return avoidanceCostBetter(a.cost, b.cost);
++            });
++            if (next.size() > beamWidth)
++                next.resize(beamWidth);
++            beam = std::move(next);
++        }
++        if (!beam.isEmpty()) {
++            const BeamState &best = beam.constFirst();
++            bestRects.resize(count);
++            for (int depth = 0; depth < count; ++depth)
++                bestRects[order.at(depth)] = best.rects.at(depth);
++            bestCost = best.cost;
++            hasBest = true;
+         }
+     }
+ 
+-    if (area.isValid() && !area.isEmpty()) {
+-        const QRectF base = moving;
+-        auto cornerTarget = [&](qreal x, qreal y) {
+-            QRectF target = base;
+-            target.moveTopLeft(QPointF(x, y));
+-            return target;
+-        };
+-        addChoice(cornerTarget(area.left(), area.top()), -1, 0);
+-        addChoice(cornerTarget(area.right() - base.width(), area.top()), -1, 0);
+-        addChoice(cornerTarget(area.left(), area.bottom() - base.height()), -1, 0);
+-        addChoice(cornerTarget(area.right() - base.width(),
+-                               area.bottom() - base.height()), -1, 0);
+-    }
+-
+-    std::stable_sort(choices.begin(), choices.end(), [](const Choice &a, const Choice &b) {
+-        const qreal ao = qRound(a.overlap * 100.0) / 100.0;
+-        const qreal bo = qRound(b.overlap * 100.0) / 100.0;
+-        if (ao != bo)
+-            return ao < bo;
+-        const qreal aoo = qRound(a.otherOverlap * 100.0) / 100.0;
+-        const qreal boo = qRound(b.otherOverlap * 100.0) / 100.0;
+-        if (aoo != boo)
+-            return aoo < boo;
+-        if (qAbs(a.movement - b.movement) > 0.5)
+-            return a.movement < b.movement;
+-        if (a.preference != b.preference)
+-            return a.preference < b.preference;
+-        return a.movement < b.movement;
+-    });
+-    if (choices.isEmpty())
+-        return moving;
+-    return choices.first().target;
++    if (!hasBest)
++        return {};
++    AvoidancePlan plan;
++    plan.targets = bestRects;
++    plan.cost = bestCost;
++    plan.valid = true;
++    return plan;
++}
++
++AvoidancePlan planAvoidanceTargets(const QRectF &area, const QList<QRectF> &revealed,
++                                   const QList<QRectF> &obstacles,
++                                   const QList<QRectF> &movers, qreal gap)
++{
++    AvoidancePlan plan = planAvoidanceSetOnce(area, revealed, obstacles, movers, gap);
++    const bool perfect = plan.valid && plan.cost.movedOverlap <= 0.5
++        && plan.cost.revealedOverlap <= 0.5 && plan.cost.obstacleOverlap <= 0.5;
++    if (perfect || gap <= 0.0)
++        return plan;
++
++    AvoidancePlan packed = planAvoidanceSetOnce(area, revealed, obstacles, movers, 0.0);
++    if (!packed.valid)
++        return plan;
++    if (!plan.valid)
++        return packed;
++    if (compareAvoidanceValue(packed.cost.movedOverlap, plan.cost.movedOverlap) < 0
++        || (compareAvoidanceValue(packed.cost.movedOverlap, plan.cost.movedOverlap) == 0
++            && compareAvoidanceValue(packed.cost.revealedOverlap, plan.cost.revealedOverlap) < 0)
++        || (compareAvoidanceValue(packed.cost.movedOverlap, plan.cost.movedOverlap) == 0
++            && compareAvoidanceValue(packed.cost.revealedOverlap, plan.cost.revealedOverlap) == 0
++            && compareAvoidanceValue(packed.cost.obstacleOverlap, plan.cost.obstacleOverlap) < 0)) {
++        return packed;
++    }
++    return plan;
+ }
+ 
+ bool isWindowAvoidanceTarget(Window *window)
+@@ -4950,15 +5225,21 @@
+         staticObstacles.append(other->frameGeometry());
+     }
+ 
++    const QRectF area = activeOutput ? clientArea(MaximizeArea, window, activeOutput)
++                                     : clientArea(MaximizeArea, window);
++
+     if (windowSlideFrontEnabled()) {
+         QList<QRectF> coverRects;
+         for (Window *other : covering)
+             coverRects.append(other->frameGeometry());
+         const QRectF original = window->frameGeometry();
+-        const QRectF area = window->output()
+-            ? clientArea(MaximizeArea, window, window->output())
+-            : clientArea(MaximizeArea, window);
+-        const QRectF target = slideAsideTarget(coverRects, original, area, staticObstacles);
++        QRectF target = original;
++        if (area.isValid() && !area.isEmpty()) {
++            const AvoidancePlan plan = planAvoidanceTargets(
++                area, coverRects, staticObstacles, { original }, 20.0);
++            if (plan.valid && !plan.targets.isEmpty())
++                target = plan.targets.constFirst();
++        }
+         // Slide front (back -> front): start behind the covering window(s),
+         // slide out from under them, then move above them at the midpoint and
+         // slide back over them to the original place.
+@@ -4974,16 +5255,20 @@
+     const bool slideBack = windowSlideBackEnabled();
+     if (slideBack)
+         prepareSlideStacking(window, covering, false);
+-    const QList<QRectF> activeRects{ window->frameGeometry() };
+-    QList<QRectF> placedObstacles = staticObstacles;
+-    for (Window *other : covering) {
++    QList<QRectF> moverRects;
++    for (Window *other : covering)
++        moverRects.append(other->frameGeometry());
++    AvoidancePlan plan;
++    if (area.isValid() && !area.isEmpty()) {
++        plan = planAvoidanceTargets(area, { window->frameGeometry() }, staticObstacles,
++                                    moverRects, 20.0);
++    }
++    for (int i = 0; i < covering.size(); ++i) {
++        Window *other = covering.at(i);
+         const QRectF original = other->frameGeometry();
+-        const QRectF area = other->output()
+-            ? clientArea(MaximizeArea, other, other->output())
+-            : clientArea(MaximizeArea, other);
+-        const QRectF target = slideAsideTarget(activeRects, original, area,
+-                                               placedObstacles);
+-        placedObstacles.append(target);
++        const QRectF target = (plan.valid && i < plan.targets.size())
++            ? plan.targets.at(i)
++            : original;
+         if (slideBack)
+             animateSlideWindow(other, target, original, window);
+         else
+@@ -5002,10 +5287,20 @@
+     const Output *activeOutput = outputAt(proposed.center());
+     if (!activeOutput)
+         activeOutput = active->output();
++    const QRectF area = activeOutput ? clientArea(MaximizeArea, active, activeOutput)
++                                     : clientArea(MaximizeArea, active);
+ 
+     auto &avoided = state.avoidedWindows;
+     avoided.removeIf([](const auto &entry) { return !entry.window; });
+ 
++    auto findAvoided = [&avoided](Window *candidate) {
++        for (int i = 0; i < avoided.size(); ++i) {
++            if (avoided.at(i).window == candidate)
++                return i;
++        }
++        return -1;
++    };
++
+     for (auto it = avoided.begin(); it != avoided.end();) {
+         Window *other = it->window;
+         if (!isWindowAvoidanceCandidate(other, active, activeOutput)
+@@ -5018,165 +5313,132 @@
+         }
+     }
+ 
+-    auto targetFor = [&](Window *other, const QRectF &original, int axis, int sign) {
+-        QRectF target = original;
+-        if (axis == 0) {
+-            if (sign > 0)
+-                target.moveLeft(proposed.right());
+-            else
+-                target.moveRight(proposed.left());
+-        } else {
+-            if (sign > 0)
+-                target.moveTop(proposed.bottom());
+-            else
+-                target.moveBottom(proposed.top());
+-        }
+-        if (other) {
+-            const QRectF area = other->output()
+-                ? clientArea(MaximizeArea, other, other->output())
+-                : clientArea(MaximizeArea, other);
+-            if (area.isValid() && !area.isEmpty()) {
+-                qreal x = target.left();
+-                qreal y = target.top();
+-                if (target.width() <= area.width())
+-                    x = qBound(area.left(), x, area.right() - target.width());
+-                else
+-                    x = area.left();
+-                if (target.height() <= area.height())
+-                    y = qBound(area.top(), y, area.bottom() - target.height());
+-                else
+-                    y = area.top();
+-                target.moveTopLeft(QPointF(std::round(x), std::round(y)));
+-            }
+-        }
+-        return target;
+-    };
+-
+-    auto overlapArea = [](const QRectF &a, const QRectF &b) {
+-        const qreal w = std::max<qreal>(0.0, std::min(a.right(), b.right()) - std::max(a.left(), b.left()));
+-        const qreal h = std::max<qreal>(0.0, std::min(a.bottom(), b.bottom()) - std::max(a.top(), b.top()));
+-        return w * h;
+-    };
+-
+-    auto findAvoided = [&avoided](Window *candidate) {
+-        for (int i = 0; i < avoided.size(); ++i) {
+-            if (avoided[i].window == candidate)
+-                return i;
+-        }
+-        return -1;
+-    };
+-
+     const QList<Window *> clients = m_allClients;
+     for (Window *other : clients) {
+         if (!isWindowAvoidanceCandidate(other, active, activeOutput))
+             continue;
+-        const QRectF original = other->frameGeometry();
+-        if (!windowRectsOverlap(proposed, original))
+-            continue;
+         if (findAvoided(other) >= 0)
+             continue;
+-
+-        struct Choice {
+-            int axis = 0;
+-            int sign = 1;
+-            qreal overlap = 0;
+-            qreal movement = 0;
+-            int preference = 0;
+-        };
+-        QList<Choice> choices;
+-        const QPointF delta = original.center() - proposed.center();
+-        for (int axis = 0; axis < 2; ++axis) {
+-            for (int sign : { 1, -1 }) {
+-                const QRectF target = targetFor(other, original, axis, sign);
+-                Choice choice;
+-                choice.axis = axis;
+-                choice.sign = sign;
+-                choice.overlap = overlapArea(proposed, target);
+-                choice.movement = qAbs(target.left() - original.left())
+-                    + qAbs(target.top() - original.top());
+-                const bool natural = axis == 0 ? ((sign > 0) == (delta.x() >= 0))
+-                                               : ((sign > 0) == (delta.y() >= 0));
+-                choice.preference = natural ? 0 : 1;
+-                choices.append(choice);
+-            }
+-        }
+-        std::stable_sort(choices.begin(), choices.end(), [](const Choice &a, const Choice &b) {
+-            const qreal ao = qRound(a.overlap * 100.0) / 100.0;
+-            const qreal bo = qRound(b.overlap * 100.0) / 100.0;
+-            if (ao != bo)
+-                return ao < bo;
+-            if (a.preference != b.preference)
+-                return a.preference < b.preference;
+-            return a.movement < b.movement;
+-        });
+-        if (choices.isEmpty())
++        const QRectF original = other->frameGeometry();
++        if (!windowRectsOverlap(proposed, original))
+             continue;
+-
+         WindowAvoidanceState::AvoidedWindow entry;
+         entry.window = other;
+         entry.originalGeometry = original;
+-        entry.axis = choices.first().axis;
+-        entry.sign = choices.first().sign;
++        entry.targetGeometry = original;
+         avoided.append(entry);
+     }
+ 
+-    auto applyTargets = [&]() {
+-        for (auto &entry : avoided) {
+-            if (Window *other = entry.window) {
+-                const QRectF target = targetFor(other, entry.originalGeometry,
+-                                                entry.axis, entry.sign);
+-                entry.targetGeometry = target;
+-                animateAvoidedWindow(other, target);
+-            }
+-        }
+-    };
+-    applyTargets();
++    if (avoided.isEmpty()) {
++        state.lastGeometry = proposed;
++        return proposed;
++    }
+ 
+-    if (clampActive) {
+-        for (int pass = 0; pass < 3; ++pass) {
+-            bool changed = false;
+-            for (const auto &entry : avoided) {
+-                Window *other = entry.window;
+-                if (!other)
++    auto planCurrent = [&]() -> AvoidancePlan {
++        QRectF planArea = area;
++        if (!planArea.isValid() || planArea.isEmpty()) {
++            planArea = proposed;
++            for (const auto &entry : std::as_const(avoided))
++                planArea = planArea.united(entry.originalGeometry);
++            for (Window *other : clients) {
++                if (!other || other == active || findAvoided(other) >= 0)
+                     continue;
+-                const QRectF otherGeometry =
+-                    entry.targetGeometry.isValid() ? entry.targetGeometry : other->frameGeometry();
+-                if (!windowRectsOverlap(proposed, otherGeometry))
++                if (!isWindowAvoidanceCandidate(other, active, activeOutput))
+                     continue;
+-
+-                QRectF adjusted = proposed;
+-                if (entry.axis == 0) {
+-                    if (entry.sign > 0)
+-                        adjusted.moveLeft(adjusted.left() - (adjusted.right() - otherGeometry.left()));
+-                    else
+-                        adjusted.moveLeft(adjusted.left() + (otherGeometry.right() - adjusted.left()));
+-                } else {
+-                    if (entry.sign > 0)
+-                        adjusted.moveTop(adjusted.top() - (adjusted.bottom() - otherGeometry.top()));
+-                    else
+-                        adjusted.moveTop(adjusted.top() + (otherGeometry.bottom() - adjusted.top()));
+-                }
+-                adjusted.moveTopLeft(QPointF(std::round(adjusted.x()), std::round(adjusted.y())));
+-                if (adjusted.topLeft() != proposed.topLeft()) {
+-                    proposed = adjusted;
+-                    changed = true;
+-                }
++                planArea = planArea.united(other->frameGeometry());
+             }
+-            applyTargets();
+-            if (!changed)
+-                break;
++            planArea = planArea.adjusted(-1, -1, 1, 1);
+         }
++        QList<QRectF> movers;
++        movers.reserve(avoided.size());
++        for (const auto &entry : std::as_const(avoided))
++            movers.append(entry.originalGeometry);
++        QList<QRectF> obstacles;
++        for (Window *other : clients) {
++            if (!other || other == active || findAvoided(other) >= 0)
++                continue;
++            if (!isWindowAvoidanceCandidate(other, active, activeOutput))
++                continue;
++            obstacles.append(other->frameGeometry());
++        }
++        return planAvoidanceTargets(planArea, { proposed }, obstacles, movers, 0.0);
++    };
+ 
++    AvoidancePlan lastPlan;
++    for (int pass = 0; pass < 4; ++pass) {
+         for (auto it = avoided.begin(); it != avoided.end();) {
+-            if (!windowRectsOverlap(proposed, it->originalGeometry)) {
+-                animateAvoidedWindow(it->window, it->originalGeometry);
++            Window *other = it->window;
++            if (!other
++                || !isWindowAvoidanceCandidate(other, active, activeOutput)
++                || !windowRectsOverlap(proposed, it->originalGeometry)) {
++                if (other)
++                    animateAvoidedWindow(other, it->originalGeometry);
+                 it = avoided.erase(it);
+             } else {
+                 ++it;
+             }
+         }
++        if (avoided.isEmpty())
++            return proposed;
++
++        const AvoidancePlan plan = planCurrent();
++        lastPlan = plan;
++        if (!plan.valid || plan.targets.size() != avoided.size())
++            break;
++
++        if (clampActive) {
++            bool adjusted = false;
++            for (int i = 0; i < avoided.size(); ++i) {
++                const QRectF &target = plan.targets.at(i);
++                if (!windowRectsOverlap(proposed, target))
++                    continue;
++                const qreal leftShift = proposed.right() - target.left();
++                const qreal rightShift = target.right() - proposed.left();
++                const qreal upShift = proposed.bottom() - target.top();
++                const qreal downShift = target.bottom() - proposed.top();
++                QRectF adjustedRect = proposed;
++                if (leftShift <= rightShift && leftShift <= upShift && leftShift <= downShift)
++                    adjustedRect.moveLeft(proposed.left() - leftShift);
++                else if (rightShift <= upShift && rightShift <= downShift)
++                    adjustedRect.moveLeft(proposed.left() + rightShift);
++                else if (upShift <= downShift)
++                    adjustedRect.moveTop(proposed.top() - upShift);
++                else
++                    adjustedRect.moveTop(proposed.top() + downShift);
++                adjustedRect.moveTopLeft(QPointF(std::round(adjustedRect.x()),
++                                                 std::round(adjustedRect.y())));
++                if (adjustedRect.topLeft() != proposed.topLeft()) {
++                    proposed = adjustedRect;
++                    adjusted = true;
++                    break;
++                }
++            }
++            if (adjusted)
++                continue;
++        }
++
++        for (int i = 0; i < avoided.size(); ++i) {
++            Window *other = avoided.at(i).window;
++            if (!other)
++                continue;
++            const QRectF target = plan.targets.at(i);
++            avoided[i].targetGeometry = target;
++            animateAvoidedWindow(other, target);
++        }
++        state.lastGeometry = proposed;
++        return proposed;
+     }
+ 
++    if (lastPlan.valid && lastPlan.targets.size() == avoided.size()) {
++        for (int i = 0; i < avoided.size(); ++i) {
++            Window *other = avoided.at(i).window;
++            if (!other)
++                continue;
++            const QRectF target = lastPlan.targets.at(i);
++            avoided[i].targetGeometry = target;
++            animateAvoidedWindow(other, target);
++        }
++    }
+     state.lastGeometry = proposed;
+     return proposed;
+ }

@@ -1,3 +1,14 @@
+deepin-kwin (6.1.61-0ubuntu4) resolute; urgency=medium
+
+  * Add 06-multi-window-avoidance-planner.patch from dde-overlay 6.1.61-r2:
+    replace pairwise displacement with a bounded global candidate-grid
+    planner for collision push, stacked avoidance and slide effects.  Moved
+    windows avoid each other when space permits, half/quarter quick-tiled
+    windows participate and slide visibly, and all targets stay inside the
+    work area with the top edge on-screen even when windows cannot all fit.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 10:45:00 +0800
+
 deepin-kwin (6.1.61-0ubuntu3) resolute; urgency=medium
 
   * Add 05-window-avoidance-and-version.patch: append -halcyon_rain to the

@@ -1,3 +1,14 @@
+treeland (0.12.4-0ubuntu6) resolute; urgency=medium
+
+  * Add 17-multi-window-avoidance-planner.patch from dde-overlay 0.12.4-r7:
+    replace pairwise displacement with a bounded global candidate-grid
+    planner for collision push, stacked avoidance and slide effects.  Moved
+    windows avoid each other when space permits, half/quarter tiled windows
+    participate and slide visibly, and all targets stay inside the work area
+    with the top edge on-screen even when windows cannot all fit.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 10:45:00 +0800
+
 treeland (0.12.4-0ubuntu5) resolute; urgency=medium
 
   * Add 14-window-avoidance-and-version.patch: expose --version with the

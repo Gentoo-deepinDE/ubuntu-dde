@@ -22,6 +22,10 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
 ## Latest update (2026-12-17)
 
+- `treeland` 0.12.4-0ubuntu6 and `deepin-kwin` 6.1.61-0ubuntu4 carry the
+  multi-window avoidance planner: moved windows no longer overlap each other
+  when space permits, half/quarter tiled windows slide visibly, and targets
+  stay inside the work area with the top edge on-screen.
 - `dde-shell` 6.3.0-0ubuntu5 applies the tray popup lifecycle patch from
   `dde-overlay` 6.3.0-r5 and fixes the dock disappearing after lock,
   suspend/wake or a VT switch.  Layer-shell surfaces are rebound to the new
