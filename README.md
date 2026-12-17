@@ -26,9 +26,14 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
   platform name instead of `x11`), stops sibling avoidance switches from
   toggling each other, asks KWin to reconfigure after `kwinrc` writes, and
   enforces that Stacked window avoidance depends on Collision push.
-- `deepin-kwin` 6.1.69-0ubuntu2 adds `07-fallapart-over-scale-close.patch`
+- `deepin-kwin` 6.1.69-0ubuntu3 adds `07-fallapart-over-scale-close.patch`
   so the loaded Fall Apart effect owns the close animation instead of
-  `kwin4_effect_scale` stealing `WindowClosedGrabRole`.
+  `kwin4_effect_scale` stealing `WindowClosedGrabRole`, and
+  `08-multitask-portal.patch` exposing the X11 multitask view as
+  `org.gxde.Portal` for AI See: the view stays open during the drag,
+  highlights the hovered window, forwards Xdnd enter/position/drop with
+  mapped coordinates and the drag icon, and activates the target on mouse
+  release.
 - New `gxde-k9` 2.0.0-0ubuntu1 supplies the service watchdog required by
   `gxde-ai-see`'s autostart switch; `gxde-ai-see` and `gxde-ai-controller`
   1.0.8~beta3-0ubuntu3 add the `gxde-k9` dependency, apply

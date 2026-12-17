@@ -1,0 +1,895 @@
+--- a/src/effects/multitaskview/multitaskview.h
++++ b/src/effects/multitaskview/multitaskview.h
+@@ -30,13 +30,18 @@
+ #include <QHash>
+ //#include <utils.h>
+ #include <QMutex>
++#include <QElapsedTimer>
++#include <QVariantList>
+ #include <map>
+ #include <QSettings>
+ #include <QThread>
++#include <xcb/xcb.h>
+ 
+ namespace KWin
+ {
+ 
++class PortalXdndFilter;
++
+ enum workspaceMoveDirection {
+     mvNone      = 0x00,
+     mvLeft      = 0x01,
+@@ -471,6 +476,10 @@
+     void setMotionEffect(bool enable) { m_motionEffectEnable = enable; }
+     bool motionEffectEnable() const { return m_motionEffectEnable; }
+ 
++public Q_SLOTS:
++    Q_SCRIPTABLE bool BeginPortal(int x, int y, int width, int height);
++    Q_SCRIPTABLE void CancelPortal();
++
+ private Q_SLOTS:
+     void toggle();
+ 
+@@ -549,6 +558,29 @@
+     void updateShowWholeStatusPrivate();
+     void updateShowWholeStatus(const QString& type);
+ 
++    // Portal mode: the compositor side of org.gxde.Portal used by gxde-ai-see
++    // to reuse the multitask view as a drag-and-drop window chooser.
++    bool portalHasWindows() const;
++    EffectWindow *portalWindowAt(const QPoint &pos) const;
++    QRectF portalWindowTile(EffectWindow *target) const;
++    QPoint portalMappedPoint(EffectWindow *target, const QPoint &pos) const;
++    bool portalQueryPointer(QPoint *pos, uint16_t *mask) const;
++    void ensurePortalAtoms();
++    bool createPortalOverlay();
++    void destroyPortalOverlay();
++    void cleanupPortalXdnd(bool sendLeave);
++    void portalUpdateHover(const QPoint &pos);
++    void portalForwardEnter(EffectWindow *target);
++    void portalForwardPosition(EffectWindow *target, const QPoint &pos, bool force = false,
++                               quint32 timestamp = 0);
++    void portalForwardLeave();
++    void portalSendOverlayStatus(xcb_atom_t action);
++    void portalCompleteToTarget(EffectWindow *target, const QPoint &warp, const QString &uuid);
++    void portalPoll();
++    bool handlePortalClientMessage(xcb_client_message_event_t *event);
++    void emitPortalSignal(const QString &name, const QVariantList &arguments = QVariantList());
++    friend class PortalXdndFilter;
++
+ private:
+     MultiViewWorkspace *getWorkspaceObject(EffectScreen *screen, int secindex);
+     MultiViewWinManager *getWinManagerObject(int index);
+@@ -692,6 +724,38 @@
+ 
+     QString m_fontFamily;
+     Qt::MouseButton m_sendButton = Qt::NoButton; // send to outside dock or osd pointer button
++
++    bool m_portalRegistered = false;
++    bool m_portalMode = false;
++    bool m_portalClosing = false;
++    QTimer m_portalPollTimer;
++    EffectWindow *m_portalHover = nullptr;
++    QPoint m_portalStartPos;
++    QPoint m_portalLastXdndPos{-1, -1};
++    bool m_portalArmed = false;
++    bool m_portalXdndStarted = false;
++    bool m_portalButtonUp = false;
++    QElapsedTimer m_portalReleaseTimer;
++    PortalXdndFilter *m_portalFilter = nullptr;
++    xcb_window_t m_portalOverlay = XCB_WINDOW_NONE;
++    xcb_window_t m_portalSource = XCB_WINDOW_NONE;
++    xcb_window_t m_portalForwardTarget = XCB_WINDOW_NONE;
++    QPoint m_portalLastForwardPos{-100000, -100000};
++    quint32 m_portalXdndFlags = 0;
++    quint32 m_portalEnterTypes[3] = {0, 0, 0};
++    quint32 m_portalTimestamp = 0;
++    xcb_atom_t m_portalAction = XCB_ATOM_NONE;
++    xcb_atom_t m_atomXdndAware = XCB_ATOM_NONE;
++    xcb_atom_t m_atomXdndEnter = XCB_ATOM_NONE;
++    xcb_atom_t m_atomXdndPosition = XCB_ATOM_NONE;
++    xcb_atom_t m_atomXdndLeave = XCB_ATOM_NONE;
++    xcb_atom_t m_atomXdndDrop = XCB_ATOM_NONE;
++    xcb_atom_t m_atomXdndStatus = XCB_ATOM_NONE;
++    xcb_atom_t m_atomXdndFinished = XCB_ATOM_NONE;
++    xcb_atom_t m_atomXdndActionCopy = XCB_ATOM_NONE;
++    xcb_atom_t m_atomXdndActionMove = XCB_ATOM_NONE;
++    xcb_atom_t m_atomXdndActionLink = XCB_ATOM_NONE;
++    xcb_atom_t m_atomXdndActionAsk = XCB_ATOM_NONE;
+ };
+ 
+ } // namespace KWin
+--- a/src/effects/multitaskview/multitaskview.cpp
++++ b/src/effects/multitaskview/multitaskview.cpp
+@@ -31,12 +31,15 @@
+ #include <private/qtx11extras_p.h>
+ #endif
+ #include <QDBusConnection>
++#include <QDBusMessage>
+ #include <QFontMetrics>
+ #include <QSet>
+ #include <QTranslator>
+ 
+ #include "workspace.h"
+ #include "eventlog.h"
++#include "x11eventfilter.h"
++#include <cstring>
+ #include <QGSettings>
+ #include <QImageReader>
+ #include <QtConcurrent>
+@@ -126,6 +129,25 @@
+ 
+ namespace KWin
+ {
++
++class PortalXdndFilter : public X11EventFilter
++{
++public:
++    explicit PortalXdndFilter(MultitaskViewEffect *effect)
++        : X11EventFilter(QVector<int>{XCB_CLIENT_MESSAGE})
++        , m_effect(effect)
++    {
++    }
++
++    bool event(xcb_generic_event_t *event) override
++    {
++        auto *message = reinterpret_cast<xcb_client_message_event_t *>(event);
++        return m_effect && m_effect->handlePortalClientMessage(message);
++    }
++
++private:
++    MultitaskViewEffect *m_effect = nullptr;
++};
+ QPoint calculateOffSet(const QRect& rect, const QRect &screenArea, const int maxHeight)
+ {
+     QPoint point;
+@@ -786,10 +808,39 @@
+     m_addingDesktopTimer.setInterval(200);
+     m_addingDesktopTimer.setSingleShot(true);
+     connect(&m_addingDesktopTimer, &QTimer::timeout, this, &MultitaskViewEffect::addNewDesktop);
++
++    m_portalPollTimer.setInterval(16);
++    connect(&m_portalPollTimer, &QTimer::timeout, this, &MultitaskViewEffect::portalPoll);
++
++    auto bus = QDBusConnection::sessionBus();
++    if (bus.isConnected() && bus.registerService(QStringLiteral("org.gxde.Portal"))) {
++        m_portalRegistered = bus.registerObject(QStringLiteral("/org/gxde/Portal"),
++                                                QStringLiteral("org.gxde.Portal"),
++                                                this, QDBusConnection::ExportScriptableSlots);
++        if (!m_portalRegistered) {
++            bus.unregisterService(QStringLiteral("org.gxde.Portal"));
++        }
++    }
+ }
+ 
+ MultitaskViewEffect::~MultitaskViewEffect()
+ {
++    m_portalPollTimer.stop();
++    if (m_portalMode || m_portalOverlay != XCB_WINDOW_NONE) {
++        cleanupPortalXdnd(true);
++    } else {
++        destroyPortalOverlay();
++    }
++    m_portalMode = false;
++    delete m_portalFilter;
++    m_portalFilter = nullptr;
++    if (m_portalRegistered) {
++        auto bus = QDBusConnection::sessionBus();
++        bus.unregisterObject(QStringLiteral("/org/gxde/Portal"));
++        bus.unregisterService(QStringLiteral("org.gxde.Portal"));
++        m_portalRegistered = false;
++    }
++
+     // The pooled frames and their render targets are destroyed here. Unloading
+     // the effect does not run inside a paint pass, so make the GL context
+     // current first to ensure the texture objects are really deleted instead
+@@ -1181,6 +1232,11 @@
+         return;
+     }
+ 
++    if ((m_portalMode || m_portalClosing) && (!w->isManaged() || w->isDNDIcon())) {
++        effects->paintWindow(w, mask, region, data);
++        return;
++    }
++
+     if (m_effectFlyingBack.animating()) {
+         if (w->isWaterMark() || w->windowClass() == notification_tips) {
+             effects->paintWindow(w, mask, region, data);
+@@ -1801,6 +1857,15 @@
+     if (m_hoverWin == w) {
+         m_hoverWin = nullptr;
+     }
++    if (m_portalHover == w) {
++        m_portalHover = nullptr;
++        m_hoverWin = nullptr;
++    }
++    if (m_portalForwardTarget != XCB_WINDOW_NONE
++        && m_portalForwardTarget == xcb_window_t(w->windowId())) {
++        m_portalForwardTarget = XCB_WINDOW_NONE;
++        m_portalLastForwardPos = QPoint(-100000, -100000);
++    }
+     if (m_hoverWinBtn == w) {
+         m_hoverWinBtn = nullptr;
+         m_winBtnArea.clear();
+@@ -1981,6 +2046,9 @@
+     if (!isReceiveEvent()) {
+         return;
+     }
++    if (m_portalMode) {
++        return;
++    }
+ 
+     switch (e->type()) {
+     case QEvent::MouseMove:
+@@ -2248,6 +2316,10 @@
+ #endif
+         switch (e->key()) {
+         case Qt::Key_Escape:
++            if (m_portalMode) {
++                CancelPortal();
++                break;
++            }
+             m_effectFlyingBack.begin();
+             effects->addRepaintFull();
+             break;
+@@ -2509,6 +2581,11 @@
+ {
+     const bool reportMultitaskView = sender() == m_showActions && !m_activated;
+ 
++    if (m_portalMode) {
++        CancelPortal();
++        return;
++    }
++
+     if (!QX11Info::isPlatformX11()) { // MultitaskView cannot be opened without login in Wayland mode
+         if(qgetenv("DISPLAY").isEmpty()) {
+             return;
+@@ -2531,6 +2608,613 @@
+     }
+ }
+ 
++void MultitaskViewEffect::emitPortalSignal(const QString &name, const QVariantList &arguments)
++{
++    QDBusMessage message = QDBusMessage::createSignal(QStringLiteral("/org/gxde/Portal"),
++                                                      QStringLiteral("org.gxde.Portal"), name);
++    message.setArguments(arguments);
++    QDBusConnection::sessionBus().send(message);
++}
++
++bool MultitaskViewEffect::portalHasWindows() const
++{
++    const int desktop = effects->currentDesktop();
++    for (EffectWindow *w : effects->stackingOrder()) {
++        if (!w || w->isDeleted()) {
++            continue;
++        }
++        if (!w->isOnDesktop(desktop) || !isRelevantWithPresentWindows(w)) {
++            continue;
++        }
++        if (!const_cast<MultitaskViewEffect *>(this)->checkConfig(w)) {
++            continue;
++        }
++        return true;
++    }
++    return false;
++}
++
++void MultitaskViewEffect::ensurePortalAtoms()
++{
++    if (!connection() || m_atomXdndAware != XCB_ATOM_NONE) {
++        return;
++    }
++    auto intern = [this](const char *name) -> xcb_atom_t {
++        const xcb_intern_atom_reply_t *reply = xcb_intern_atom_reply(
++            connection(),
++            xcb_intern_atom(connection(), false, static_cast<uint16_t>(std::strlen(name)), name),
++            nullptr);
++        const xcb_atom_t atom = reply ? reply->atom : XCB_ATOM_NONE;
++        free(const_cast<xcb_intern_atom_reply_t *>(reply));
++        return atom;
++    };
++    m_atomXdndAware = intern("XdndAware");
++    m_atomXdndEnter = intern("XdndEnter");
++    m_atomXdndPosition = intern("XdndPosition");
++    m_atomXdndLeave = intern("XdndLeave");
++    m_atomXdndDrop = intern("XdndDrop");
++    m_atomXdndStatus = intern("XdndStatus");
++    m_atomXdndFinished = intern("XdndFinished");
++    m_atomXdndActionCopy = intern("XdndActionCopy");
++    m_atomXdndActionMove = intern("XdndActionMove");
++    m_atomXdndActionLink = intern("XdndActionLink");
++    m_atomXdndActionAsk = intern("XdndActionAsk");
++}
++
++bool MultitaskViewEffect::portalQueryPointer(QPoint *pos, uint16_t *mask) const
++{
++    if (!connection()) {
++        return false;
++    }
++    xcb_query_pointer_reply_t *reply = xcb_query_pointer_reply(
++        connection(), xcb_query_pointer(connection(), rootWindow()), nullptr);
++    if (!reply) {
++        return false;
++    }
++    if (pos) {
++        *pos = QPoint(reply->root_x, reply->root_y);
++    }
++    if (mask) {
++        *mask = reply->mask;
++    }
++    free(reply);
++    return true;
++}
++
++bool MultitaskViewEffect::createPortalOverlay()
++{
++    if (!connection()) {
++        return false;
++    }
++    ensurePortalAtoms();
++    destroyPortalOverlay();
++    xcb_screen_t *screen = xcb_setup_roots_iterator(xcb_get_setup(connection())).data;
++    if (!screen) {
++        return false;
++    }
++    const xcb_window_t win = xcb_generate_id(connection());
++    const uint32_t values[] = { 1u, XCB_EVENT_MASK_NO_EVENT };
++    const uint32_t mask = XCB_CW_OVERRIDE_REDIRECT | XCB_CW_EVENT_MASK;
++    xcb_create_window(connection(), 0, win, rootWindow(), 0, 0,
++                      screen->width_in_pixels, screen->height_in_pixels, 0,
++                      XCB_WINDOW_CLASS_INPUT_ONLY, XCB_COPY_FROM_PARENT, mask, values);
++    const uint32_t version = 5;
++    xcb_change_property(connection(), XCB_PROP_MODE_REPLACE, win, m_atomXdndAware,
++                        XCB_ATOM_ATOM, 32, 1, &version);
++    xcb_map_window(connection(), win);
++    const uint32_t stackValues[] = { XCB_STACK_MODE_ABOVE };
++    xcb_configure_window(connection(), win, XCB_CONFIG_WINDOW_STACK_MODE, stackValues);
++    xcb_flush(connection());
++    m_portalOverlay = win;
++    if (!m_portalFilter) {
++        m_portalFilter = new PortalXdndFilter(this);
++    }
++    return true;
++}
++
++void MultitaskViewEffect::destroyPortalOverlay()
++{
++    if (m_portalOverlay == XCB_WINDOW_NONE) {
++        return;
++    }
++    if (connection()) {
++        xcb_destroy_window(connection(), m_portalOverlay);
++        xcb_flush(connection());
++    }
++    m_portalOverlay = XCB_WINDOW_NONE;
++}
++
++void MultitaskViewEffect::portalForwardLeave()
++{
++    if (m_portalForwardTarget != XCB_WINDOW_NONE && m_portalSource != XCB_WINDOW_NONE && connection()) {
++        xcb_client_message_event_t leave{};
++        leave.response_type = XCB_CLIENT_MESSAGE;
++        leave.format = 32;
++        leave.window = m_portalForwardTarget;
++        leave.type = m_atomXdndLeave;
++        leave.data.data32[0] = m_portalSource;
++        xcb_send_event(connection(), false, m_portalForwardTarget,
++                       XCB_EVENT_MASK_NO_EVENT, reinterpret_cast<const char *>(&leave));
++        xcb_flush(connection());
++    }
++    m_portalForwardTarget = XCB_WINDOW_NONE;
++    m_portalLastForwardPos = QPoint(-100000, -100000);
++}
++
++void MultitaskViewEffect::portalForwardEnter(EffectWindow *target)
++{
++    if (!target || !connection() || m_portalSource == XCB_WINDOW_NONE) {
++        return;
++    }
++    const xcb_window_t tw = xcb_window_t(target->windowId());
++    if (tw == XCB_WINDOW_NONE) {
++        return;
++    }
++    if (m_portalForwardTarget == tw) {
++        return;
++    }
++    if (m_portalForwardTarget != XCB_WINDOW_NONE) {
++        portalForwardLeave();
++    }
++    xcb_client_message_event_t enter{};
++    enter.response_type = XCB_CLIENT_MESSAGE;
++    enter.format = 32;
++    enter.window = tw;
++    enter.type = m_atomXdndEnter;
++    enter.data.data32[0] = m_portalSource;
++    enter.data.data32[1] = m_portalXdndFlags;
++    for (int i = 0; i < 3; ++i) {
++        enter.data.data32[2 + i] = m_portalEnterTypes[i];
++    }
++    xcb_send_event(connection(), false, tw, XCB_EVENT_MASK_NO_EVENT,
++                   reinterpret_cast<const char *>(&enter));
++    xcb_flush(connection());
++    m_portalForwardTarget = tw;
++    m_portalLastForwardPos = QPoint(-100000, -100000);
++}
++
++QRectF MultitaskViewEffect::portalWindowTile(EffectWindow *target) const
++{
++    if (!target) {
++        return {};
++    }
++    const int desktop = effects->currentDesktop();
++    MultiViewWinManager *wmobj = const_cast<MultitaskViewEffect *>(this)->getWinManagerObject(desktop - 1);
++    if (wmobj) {
++        for (EffectScreen *screen : effects->screens()) {
++            WindowMotionManager *wmm = nullptr;
++            if (!wmobj->getMotion(desktop, screen, wmm) || !wmm || !wmm->isManaging(target)) {
++                continue;
++            }
++            QRectF geo = wmm->targetGeometry(target);
++            if (wmm->isWindowFill(target) && wmobj->isHaveWinFill(target)) {
++                if (MultiViewWinFill *fill = wmobj->getWinFill(target)) {
++                    geo = fill->getRect();
++                }
++            }
++            return geo;
++        }
++    }
++    return target->frameGeometry();
++}
++
++QPoint MultitaskViewEffect::portalMappedPoint(EffectWindow *target, const QPoint &pos) const
++{
++    if (!target) {
++        return pos;
++    }
++    QRectF client = target->clientGeometry();
++    if (client.isEmpty()) {
++        client = target->frameGeometry();
++    }
++    if (client.width() < 1 || client.height() < 1) {
++        return client.center().toPoint();
++    }
++    const QRectF tile = portalWindowTile(target);
++    qreal nx = 0.5;
++    qreal ny = 0.5;
++    if (tile.width() > 1 && tile.height() > 1) {
++        nx = qBound(0.0, (pos.x() - tile.x()) / tile.width(), 1.0);
++        ny = qBound(0.0, (pos.y() - tile.y()) / tile.height(), 1.0);
++    }
++    const qreal w = qMax(1.0, client.width() - 3.0);
++    const qreal h = qMax(1.0, client.height() - 3.0);
++    int x = qRound(client.x() + 1.0 + nx * w);
++    int y = qRound(client.y() + 1.0 + ny * h);
++    x = qBound(int(client.x()), x, int(client.x() + client.width() - 1));
++    y = qBound(int(client.y()), y, int(client.y() + client.height() - 1));
++    return QPoint(x, y);
++}
++
++void MultitaskViewEffect::portalForwardPosition(EffectWindow *target, const QPoint &pos,
++                                                bool force, quint32 timestamp)
++{
++    if (!target || !connection() || m_portalSource == XCB_WINDOW_NONE) {
++        return;
++    }
++    const xcb_window_t tw = xcb_window_t(target->windowId());
++    if (tw == XCB_WINDOW_NONE) {
++        return;
++    }
++    if (m_portalForwardTarget != tw) {
++        portalForwardEnter(target);
++    }
++    if (m_portalForwardTarget != tw) {
++        return;
++    }
++    if (!force && pos == m_portalLastForwardPos) {
++        return;
++    }
++    const QPoint mapped = portalMappedPoint(target, pos);
++    const quint32 ts = timestamp ? timestamp : (m_portalTimestamp ? m_portalTimestamp : xTime());
++    const xcb_atom_t action = m_portalAction != XCB_ATOM_NONE ? m_portalAction : m_atomXdndActionCopy;
++    xcb_client_message_event_t position{};
++    position.response_type = XCB_CLIENT_MESSAGE;
++    position.format = 32;
++    position.window = tw;
++    position.type = m_atomXdndPosition;
++    position.data.data32[0] = m_portalSource;
++    position.data.data32[1] = 0;
++    position.data.data32[2] = (quint32(mapped.x() & 0xffff) << 16) | quint32(mapped.y() & 0xffff);
++    position.data.data32[3] = ts;
++    position.data.data32[4] = action;
++    xcb_send_event(connection(), false, tw, XCB_EVENT_MASK_NO_EVENT,
++                   reinterpret_cast<const char *>(&position));
++    xcb_flush(connection());
++    m_portalLastForwardPos = pos;
++}
++
++void MultitaskViewEffect::portalSendOverlayStatus(xcb_atom_t action)
++{
++    if (!connection() || m_portalSource == XCB_WINDOW_NONE || m_portalOverlay == XCB_WINDOW_NONE) {
++        return;
++    }
++    xcb_client_message_event_t status{};
++    status.response_type = XCB_CLIENT_MESSAGE;
++    status.format = 32;
++    status.window = m_portalSource;
++    status.type = m_atomXdndStatus;
++    status.data.data32[0] = m_portalOverlay;
++    status.data.data32[1] = 1 | 2;
++    status.data.data32[2] = 0;
++    status.data.data32[3] = 0;
++    status.data.data32[4] = action != XCB_ATOM_NONE ? action : m_atomXdndActionCopy;
++    xcb_send_event(connection(), false, m_portalSource, XCB_EVENT_MASK_NO_EVENT,
++                   reinterpret_cast<const char *>(&status));
++    xcb_flush(connection());
++}
++
++bool MultitaskViewEffect::BeginPortal(int x, int y, int width, int height)
++{
++    Q_UNUSED(x)
++    Q_UNUSED(y)
++    Q_UNUSED(width)
++    Q_UNUSED(height)
++    if (!QX11Info::isPlatformX11() || !effects || effects->isScreenLocked()) {
++        return false;
++    }
++    if (m_portalMode) {
++        return true;
++    }
++    if (!portalHasWindows()) {
++        return false;
++    }
++
++    // Mark portal mode before setActive(): the pointer is held by the drag
++    // source, so the overview must not raise its full screen mouse input
++    // window (it would hide every real window from Xdnd target lookup).
++    m_portalMode = true;
++    m_portalClosing = false;
++    m_portalArmed = false;
++    m_portalHover = nullptr;
++    m_hoverWin = nullptr;
++    m_hoverWinBtn = nullptr;
++    m_portalSource = XCB_WINDOW_NONE;
++    m_portalForwardTarget = XCB_WINDOW_NONE;
++    m_portalLastForwardPos = QPoint(-100000, -100000);
++    m_portalXdndStarted = false;
++    m_portalButtonUp = false;
++    m_portalReleaseTimer.invalidate();
++    m_portalXdndFlags = 0;
++    m_portalTimestamp = 0;
++    m_portalAction = XCB_ATOM_NONE;
++    for (int i = 0; i < 3; ++i) {
++        m_portalEnterTypes[i] = 0;
++    }
++    if (portalQueryPointer(&m_portalStartPos, nullptr)) {
++        m_portalLastXdndPos = m_portalStartPos;
++    } else {
++        m_portalStartPos = pointerPos();
++        m_portalLastXdndPos = m_portalStartPos;
++    }
++
++    if (!m_activated) {
++        setActive(true);
++        if (!m_activated) {
++            m_portalMode = false;
++            return false;
++        }
++    }
++    effects->stopMouseInterception(this);
++    if (!createPortalOverlay()) {
++        CancelPortal();
++        return false;
++    }
++    m_portalPollTimer.start();
++    return true;
++}
++
++void MultitaskViewEffect::cleanupPortalXdnd(bool sendLeave)
++{
++    if (sendLeave) {
++        portalForwardLeave();
++    }
++    m_portalForwardTarget = XCB_WINDOW_NONE;
++    m_portalLastForwardPos = QPoint(-100000, -100000);
++    m_portalSource = XCB_WINDOW_NONE;
++    m_portalXdndStarted = false;
++    m_portalButtonUp = false;
++    m_portalReleaseTimer.invalidate();
++    destroyPortalOverlay();
++}
++
++void MultitaskViewEffect::CancelPortal()
++{
++    if (!m_portalMode) {
++        return;
++    }
++    m_portalMode = false;
++    m_portalPollTimer.stop();
++    m_portalHover = nullptr;
++    m_hoverWin = nullptr;
++    m_hoverWinBtn = nullptr;
++    cleanupPortalXdnd(true);
++
++    emitPortalSignal(QStringLiteral("PortalDropped"), { QString(), false });
++    emitPortalSignal(QStringLiteral("PortalClosed"));
++
++    if (m_activated) {
++        m_portalClosing = true;
++        m_effectFlyingBack.begin();
++        effects->addRepaintFull();
++    }
++}
++
++EffectWindow *MultitaskViewEffect::portalWindowAt(const QPoint &pos) const
++{
++    const int desktop = effects->currentDesktop();
++    MultiViewWinManager *wmobj = const_cast<MultitaskViewEffect *>(this)->getWinManagerObject(desktop - 1);
++    if (!wmobj) {
++        return nullptr;
++    }
++    for (EffectScreen *screen : effects->screens()) {
++        WindowMotionManager *wmm = nullptr;
++        if (!wmobj->getMotion(desktop, screen, wmm) || !wmm) {
++            continue;
++        }
++        const EffectWindowList windows = wmm->managedWindows();
++        for (EffectWindow *w : windows) {
++            if (!w || w->isDeleted()) {
++                continue;
++            }
++            QRectF geo = wmm->targetGeometry(w);
++            if (wmm->isWindowFill(w) && wmobj->isHaveWinFill(w)) {
++                if (MultiViewWinFill *fill = wmobj->getWinFill(w)) {
++                    geo = fill->getRect();
++                }
++            }
++            geo.adjust(-4, -4, 4, 4);
++            if (geo.contains(pos)) {
++                return w;
++            }
++        }
++    }
++    return nullptr;
++}
++
++void MultitaskViewEffect::portalUpdateHover(const QPoint &pos)
++{
++    if (!m_portalMode) {
++        return;
++    }
++    if (!m_portalArmed) {
++        // The pointer starts on the portal panel.  Do not select the window
++        // tile that happens to sit under the panel until the user actually
++        // drags away from the opening position.
++        const QPoint delta = pos - m_portalStartPos;
++        if (delta.x() * delta.x() + delta.y() * delta.y() < 18 * 18) {
++            return;
++        }
++        m_portalArmed = true;
++    }
++    EffectWindow *hovered = portalWindowAt(pos);
++    if (hovered != m_portalHover) {
++        if (m_portalForwardTarget != XCB_WINDOW_NONE) {
++            portalForwardLeave();
++        }
++        m_portalHover = hovered;
++        m_hoverWin = hovered;
++        m_hoverWinBtn = nullptr;
++        effects->addRepaintFull();
++    }
++    if (hovered) {
++        portalForwardPosition(hovered, pos, false);
++    }
++}
++
++void MultitaskViewEffect::portalCompleteToTarget(EffectWindow *target, const QPoint &warp,
++                                                 const QString &uuid)
++{
++    if (!m_portalMode || !target || !target->screen()) {
++        return;
++    }
++    m_portalMode = false;
++    m_portalPollTimer.stop();
++    m_portalHover = nullptr;
++    m_hoverWin = nullptr;
++    m_hoverWinBtn = nullptr;
++    m_portalClosing = true;
++    cleanupPortalXdnd(false);
++
++    effects->defineCursor(Qt::PointingHandCursor);
++    effects->setElevatedWindow(target, false);
++    effects->activateWindow(target);
++    if (connection()) {
++        xcb_warp_pointer(connection(), XCB_NONE, rootWindow(), 0, 0, 0, 0, warp.x(), warp.y());
++        xcb_flush(connection());
++    }
++    m_effectFlyingBack.setSelecedWindow(target);
++    m_effectFlyingBack.begin();
++    effects->addRepaintFull();
++
++    emitPortalSignal(QStringLiteral("PortalDropped"), { uuid, true });
++    emitPortalSignal(QStringLiteral("PortalClosed"));
++}
++
++bool MultitaskViewEffect::handlePortalClientMessage(xcb_client_message_event_t *event)
++{
++    if (!event || !m_portalMode || m_portalOverlay == XCB_WINDOW_NONE || event->format != 32) {
++        return false;
++    }
++    if (event->window != m_portalOverlay) {
++        return false;
++    }
++    if (event->type == m_atomXdndEnter) {
++        m_portalSource = event->data.data32[0];
++        m_portalXdndFlags = event->data.data32[1];
++        for (int i = 0; i < 3; ++i) {
++            m_portalEnterTypes[i] = event->data.data32[2 + i];
++        }
++        m_portalXdndStarted = true;
++        m_portalTimestamp = 0;
++        m_portalAction = XCB_ATOM_NONE;
++        portalForwardLeave();
++        return true;
++    }
++    if (event->type == m_atomXdndPosition) {
++        if (event->data.data32[0] != 0) {
++            m_portalSource = event->data.data32[0];
++        }
++        m_portalXdndStarted = true;
++        const quint32 coords = event->data.data32[2];
++        const QPoint pos(int((coords >> 16) & 0xffff), int(coords & 0xffff));
++        m_portalLastXdndPos = pos;
++        if (event->data.data32[3] != XCB_CURRENT_TIME) {
++            m_portalTimestamp = event->data.data32[3];
++        }
++        xcb_atom_t action = event->data.data32[4];
++        if (action == XCB_ATOM_NONE) {
++            action = m_atomXdndActionCopy;
++        }
++        m_portalAction = action;
++        portalSendOverlayStatus(action);
++        portalUpdateHover(pos);
++        return true;
++    }
++    if (event->type == m_atomXdndLeave) {
++        CancelPortal();
++        return true;
++    }
++    if (event->type == m_atomXdndDrop) {
++        const xcb_window_t source = event->data.data32[0] != 0
++            ? xcb_window_t(event->data.data32[0]) : m_portalSource;
++        const xcb_window_t overlay = m_portalOverlay;
++        const quint32 dropTime = event->data.data32[2];
++        const quint32 dropActions = event->data.data32[4];
++        QPoint pointerAtDrop = m_portalLastXdndPos;
++        if (!m_portalArmed) {
++            pointerAtDrop = QPoint(-1, -1);
++        } else if (pointerAtDrop.x() < 0 || pointerAtDrop.y() < 0) {
++            portalQueryPointer(&pointerAtDrop, nullptr);
++        }
++        EffectWindow *target = m_portalArmed ? portalWindowAt(pointerAtDrop) : nullptr;
++        if (target && source != XCB_WINDOW_NONE && connection()) {
++            const xcb_window_t targetWindow = xcb_window_t(target->windowId());
++            const QPoint mapped = portalMappedPoint(target, pointerAtDrop);
++            const xcb_atom_t action = m_portalAction != XCB_ATOM_NONE
++                ? m_portalAction : m_atomXdndActionCopy;
++            portalForwardPosition(target, pointerAtDrop, true,
++                                  dropTime ? dropTime : m_portalTimestamp);
++            xcb_client_message_event_t drop{};
++            drop.response_type = XCB_CLIENT_MESSAGE;
++            drop.format = 32;
++            drop.window = targetWindow;
++            drop.type = m_atomXdndDrop;
++            drop.data.data32[0] = source;
++            drop.data.data32[1] = 0;
++            drop.data.data32[2] = dropTime ? dropTime : xTime();
++            drop.data.data32[3] = 0;
++            drop.data.data32[4] = dropActions;
++            xcb_send_event(connection(), false, targetWindow, XCB_EVENT_MASK_NO_EVENT,
++                           reinterpret_cast<const char *>(&drop));
++            xcb_flush(connection());
++            QTimer::singleShot(250, this, [this, source, overlay, action]() {
++                if (!connection() || source == XCB_WINDOW_NONE || overlay == XCB_WINDOW_NONE) {
++                    return;
++                }
++                xcb_client_message_event_t finished{};
++                finished.response_type = XCB_CLIENT_MESSAGE;
++                finished.format = 32;
++                finished.window = source;
++                finished.type = m_atomXdndFinished;
++                finished.data.data32[0] = overlay;
++                finished.data.data32[1] = 1;
++                finished.data.data32[2] = action;
++                xcb_send_event(connection(), false, source, XCB_EVENT_MASK_NO_EVENT,
++                               reinterpret_cast<const char *>(&finished));
++                xcb_flush(connection());
++            });
++            portalCompleteToTarget(target, mapped, QString::number(target->windowId()));
++        } else {
++            if (source != XCB_WINDOW_NONE && overlay != XCB_WINDOW_NONE && connection()) {
++                xcb_client_message_event_t finished{};
++                finished.response_type = XCB_CLIENT_MESSAGE;
++                finished.format = 32;
++                finished.window = source;
++                finished.type = m_atomXdndFinished;
++                finished.data.data32[0] = overlay;
++                finished.data.data32[1] = 0;
++                finished.data.data32[2] = 0;
++                xcb_send_event(connection(), false, source, XCB_EVENT_MASK_NO_EVENT,
++                               reinterpret_cast<const char *>(&finished));
++                xcb_flush(connection());
++            }
++            CancelPortal();
++        }
++        return true;
++    }
++    return false;
++}
++
++void MultitaskViewEffect::portalPoll()
++{
++    if (!m_portalMode) {
++        m_portalPollTimer.stop();
++        return;
++    }
++    if (!m_activated || !isActive()) {
++        CancelPortal();
++        return;
++    }
++    QPoint pos;
++    uint16_t mask = 0;
++    if (!portalQueryPointer(&pos, &mask)) {
++        return;
++    }
++    const bool buttonDown = mask & (XCB_BUTTON_MASK_1 | XCB_BUTTON_MASK_2 | XCB_BUTTON_MASK_3);
++    if (buttonDown) {
++        m_portalButtonUp = false;
++        return;
++    }
++    if (!m_portalButtonUp) {
++        m_portalButtonUp = true;
++        m_portalReleaseTimer.restart();
++    }
++    if (m_portalReleaseTimer.elapsed() > (m_portalXdndStarted ? 350 : 150)) {
++        CancelPortal();
++    }
++}
++
+ void MultitaskViewEffect::cleanup()
+ {
+     if (m_activated) {
+@@ -2598,6 +3282,23 @@
+         cleanDesktopData(m_lastDesktopIndex);
+     }
+ 
++    if (!active && m_portalMode) {
++        m_portalMode = false;
++        m_portalPollTimer.stop();
++        m_portalHover = nullptr;
++        m_hoverWin = nullptr;
++        m_hoverWinBtn = nullptr;
++        cleanupPortalXdnd(true);
++        emitPortalSignal(QStringLiteral("PortalDropped"), { QString(), false });
++        emitPortalSignal(QStringLiteral("PortalClosed"));
++    } else if (!active && m_portalOverlay != XCB_WINDOW_NONE) {
++        cleanupPortalXdnd(false);
++    }
++    if (!active) {
++        m_portalClosing = false;
++        m_portalArmed = false;
++    }
++
+     m_activated = active;
+ 
+     QDBusMessage message = QDBusMessage::createSignal("/KWin", "org.kde.KWin", "MultitaskStateChanged");
+@@ -2636,7 +3337,9 @@
+     if (active) {
+         initWorkspaceBackground();
+         createEffectFrame();
+-        effects->startMouseInterception(this, Qt::PointingHandCursor);
++        if (!m_portalMode) {
++            effects->startMouseInterception(this, Qt::PointingHandCursor);
++        }
+         m_hasKeyboardGrab = effects->grabKeyboard(this);
+         effects->setActiveFullScreenEffect(this);
+ 
