@@ -1,3 +1,13 @@
+gxde-ai-see (1.0.8~beta3-0ubuntu4) resolute; urgency=medium
+
+  * Consume the 1.0.8-beta3-dtk6-r1 merged snapshot: the X11 portal fixes,
+    X11 blur guard, larger window grid and Gradle test skip are merged into
+    the source tree, so no build-time patch series is applied.
+  * Replace the gxde-ai-see application/tray/web-UI icons with the new
+    rounded logo (also used by the AI See portal entry).
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 22:10:00 +0800
+
 gxde-ai-see (1.0.8~beta3-0ubuntu3) resolute; urgency=medium
 
   * Disable the WM blur mask on X11 for the portal panel/overview, where it
