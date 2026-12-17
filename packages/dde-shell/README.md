@@ -12,8 +12,8 @@ The source snapshot already contains the overlay patch series:
 
 - three-island fashion dock;
 - notification card/bubble layout;
-- tray popup lifecycle, submenu retraction/geometry and dock keep-showing
-  behaviour;
+- tray popup lifecycle, submenu retraction/geometry, dock keep-showing
+  behaviour and post-6.3.0 display-mode OSD/EGL/XIO fixes;
 - solid dock background;
 - Qt 6.10 build fixes (`QuickPrivate`, `DS_LIB`, blur branch).
 

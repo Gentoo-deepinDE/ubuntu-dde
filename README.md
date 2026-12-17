@@ -22,10 +22,15 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
 ## Latest update (2026-12-17)
 
-- `dde-tray-loader` 6.3.0-0ubuntu2 and `dde-shell` 6.3.0-0ubuntu6 carry the
-  overlay tray submenu fixes: complete recursive DBusMenu loading with action
-  reuse across menu refreshes, submenu alignment with the active item, and
-  automatic submenu retraction when the pointer leaves the menu windows.
+- `dde-tray-loader` 6.3.0-0ubuntu3 and `dde-shell` 6.3.0-0ubuntu7 carry the
+  overlay tray submenu fixes plus post-6.3.0 upstream fixes (media/mail card
+  sizing, remote-session switch-user hiding, Wayland display-mode OSD,
+  scoped EGL workaround, hover-edge activation and XIO teardown guard).
+- `deepin-kwin` 6.1.69-0ubuntu1 and `deepin-image-viewer` 6.1.9-0ubuntu1
+  sync the latest official releases; deepin-kwin carries the rebased
+  avoidance/slide planner patches.
+- `wlr-protocols` 0.0.1-0ubuntu2 updates wlr-output-management to the
+  wlroots v4 protocol required by the dde-shell Wayland display-mode OSD.
 - `dde-daemon` 6.3.0-0ubuntu6 applies the overlay timezone patch so a missing
   `/etc/timezone` (normal on systemd systems) no longer leaves DConfig
   `timeZone` empty after first start or login.

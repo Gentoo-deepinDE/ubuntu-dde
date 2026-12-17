@@ -1,6 +1,6 @@
---- a/src/workspace.cpp	2026-12-17 10:40:11.388056391 +0800
-+++ b/src/workspace.cpp	2026-12-17 10:37:59.524901403 +0800
-@@ -96,6 +96,7 @@
+--- a/src/workspace.cpp
++++ b/src/workspace.cpp
+@@ -95,6 +95,7 @@
  // std
  #include <algorithm>
  #include <cmath>
@@ -8,7 +8,7 @@
  
  // xcb
  #include <xcb/xinerama.h>
-@@ -133,8 +134,6 @@
+@@ -132,8 +133,6 @@
          QPointer<Window> window;
          QRectF originalGeometry;
          QRectF targetGeometry;
@@ -17,7 +17,7 @@
      };
      struct AvoidanceAnimation {
          QPointer<Window> window;
-@@ -193,116 +192,392 @@
+@@ -192,116 +191,392 @@
  // `revealed`, leaving a 20px gap, while keeping the whole window inside the
  // work area.  Among the four sides, prefer a non-overlapping placement and
  // then the smallest movement.
@@ -499,7 +499,7 @@
  }
  
  bool isWindowAvoidanceTarget(Window *window)
-@@ -4950,15 +5225,21 @@
+@@ -4938,15 +5213,21 @@
          staticObstacles.append(other->frameGeometry());
      }
  
@@ -525,7 +525,7 @@
          // Slide front (back -> front): start behind the covering window(s),
          // slide out from under them, then move above them at the midpoint and
          // slide back over them to the original place.
-@@ -4974,16 +5255,20 @@
+@@ -4962,16 +5243,20 @@
      const bool slideBack = windowSlideBackEnabled();
      if (slideBack)
          prepareSlideStacking(window, covering, false);
@@ -555,7 +555,7 @@
          if (slideBack)
              animateSlideWindow(other, target, original, window);
          else
-@@ -5002,10 +5287,20 @@
+@@ -4990,10 +5275,20 @@
      const Output *activeOutput = outputAt(proposed.center());
      if (!activeOutput)
          activeOutput = active->output();
@@ -576,7 +576,7 @@
      for (auto it = avoided.begin(); it != avoided.end();) {
          Window *other = it->window;
          if (!isWindowAvoidanceCandidate(other, active, activeOutput)
-@@ -5018,165 +5313,132 @@
+@@ -5006,165 +5301,132 @@
          }
      }
  

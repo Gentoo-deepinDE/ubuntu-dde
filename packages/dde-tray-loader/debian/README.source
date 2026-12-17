@@ -11,3 +11,5 @@ Build-time patches from dde-overlay applied on top of the snapshot:
   06-dbusmenu-recursive-layout.patch, 6.3.0-r1)
 - 02-tray-submenu-alignment-retract.patch (dde-overlay
   07-tray-submenu-alignment-retract.patch, 6.3.0-r1)
+- 03-tray-post-6.3.0-fixes.patch (dde-overlay
+  08-tray-post-6.3.0-fixes.patch, 6.3.0-r2)

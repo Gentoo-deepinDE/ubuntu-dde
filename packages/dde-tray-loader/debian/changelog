@@ -1,3 +1,11 @@
+dde-tray-loader (6.3.0-0ubuntu3) resolute; urgency=medium
+
+  * Apply post-6.3.0 upstream tray fixes: constrain media card layout and
+    font sizes, hide switch-user in remote sessions, and align mail card
+    metrics with the media card.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 13:30:00 +0800
+
 dde-tray-loader (6.3.0-0ubuntu2) resolute; urgency=medium
 
   * Apply the overlay tray menu fixes:

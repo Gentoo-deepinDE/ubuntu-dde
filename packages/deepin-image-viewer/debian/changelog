@@ -1,3 +1,11 @@
+deepin-image-viewer (6.1.9-0ubuntu1) resolute; urgency=medium
+
+  * New upstream release 6.1.9: render SVG via DTK DSvgRenderer for
+    light/dark support and avoid window drag/blank pages at boundaries.
+  * Carry 01-system-opencv.patch from the overlay.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 13:20:00 +0800
+
 deepin-image-viewer (6.1.8-0ubuntu1) resolute; urgency=medium
 
   * New upstream release 6.1.8.

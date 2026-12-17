@@ -1,0 +1,1664 @@
+diff --git a/frame/pluginloader.cpp b/frame/pluginloader.cpp
+index 01ab0bd..04bde36 100644
+--- a/frame/pluginloader.cpp
++++ b/frame/pluginloader.cpp
+@@ -21,6 +21,8 @@
+ #include <QFuture>
+ #include <QtConcurrent>
+ 
++#include <memory>
++
+ DS_BEGIN_NAMESPACE;
+ 
+ DCORE_USE_NAMESPACE
+@@ -215,7 +217,7 @@ public:
+     QMap<QString, DPluginMetaData> m_plugins;
+     QStringList m_disabledPlugins;
+     QFuture<void> m_loadMetaDatas;
+-    QScopedPointer<DApplet> m_rootApplet;
++    std::unique_ptr<DApplet> m_rootApplet;
+ 
+     D_DECLARE_PUBLIC(DPluginLoader)
+ };
+@@ -229,17 +231,8 @@ DPluginLoader::DPluginLoader()
+ 
+ DPluginLoader::~DPluginLoader()
+ {
+-    // 防止在 Qt 全局资源清理后析构导致崩溃
+-    // 当作为 Q_APPLICATION_STATIC 静态对象时，析构可能发生在 Qt 全局资源清理之后
+-    // 此时子 Applet 的析构可能访问已清理的 Qt 全局资源（如 QThreadStorage）
+-    if (qApp && !QCoreApplication::closingDown()) {
+-        // 正常情况：在 aboutToQuit 中调用的 destroy()，Qt 资源有效
+-        destroy();
+-    } else {
+-        // 异常情况：静态析构阶段，Qt 全局资源可能已清理
+-        // 不调用 destroy()，避免触发子对象析构
+-        // 内存泄漏无关紧要，程序即将退出，操作系统会回收所有资源
+-    }
++    D_D(DPluginLoader);
++    d->m_rootApplet.release();
+ }
+ 
+ DPluginLoader *DPluginLoader::instance()
+@@ -365,7 +358,7 @@ DApplet *DPluginLoader::rootApplet() const
+         const_cast<DPluginLoaderPrivate *>(d)->m_rootApplet.reset(const_cast<DPluginLoader *>(this)->loadApplet(data));
+     }
+ 
+-    return d->m_rootApplet.data();
++    return d->m_rootApplet.get();
+ }
+ 
+ QList<DPluginMetaData> DPluginLoader::childrenPlugin(const QString &pluginId) const
+diff --git a/panels/dock/cardleft/package/CardLeftDockArea.qml b/panels/dock/cardleft/package/CardLeftDockArea.qml
+index cedc0fd..332c63f 100644
+--- a/panels/dock/cardleft/package/CardLeftDockArea.qml
++++ b/panels/dock/cardleft/package/CardLeftDockArea.qml
+@@ -231,12 +231,14 @@ AppletDockItem {
+     }
+ 
+     Item {
+-        anchors.right: parent.right
+-        anchors.rightMargin: 8
+-        anchors.verticalCenter: parent.verticalCenter
++        id: indicatorArea
++
++        anchors.top: hoverBackground.top
++        anchors.bottom: hoverBackground.bottom
++        anchors.right: hoverBackground.right
++        anchors.rightMargin: 4
++        width: 10
+         visible: root.effectiveHovered && root.pageCount > 1
+-        width: pageIndicator.implicitHeight
+-        height: pageIndicator.implicitWidth
+ 
+         PageIndicator {
+             id: pageIndicator
+@@ -265,7 +267,11 @@ AppletDockItem {
+         id: swipeView
+         Accessible.id: "CardLeftDockArea_SwipeView"
+ 
+-        anchors.fill: hoverBackground
++        // Reserve the indicator area even when hidden so hovering never resizes the card.
++        anchors.left: hoverBackground.left
++        anchors.right: indicatorArea.left
++        anchors.top: hoverBackground.top
++        anchors.bottom: hoverBackground.bottom
+         orientation: Qt.Vertical
+         interactive: count > 1
+         clip: true
+diff --git a/panels/dock/taskmanager/package/AppItem.qml b/panels/dock/taskmanager/package/AppItem.qml
+index 864bdfd..c201ada 100644
+--- a/panels/dock/taskmanager/package/AppItem.qml
++++ b/panels/dock/taskmanager/package/AppItem.qml
+@@ -618,7 +618,7 @@ Item {
+     MouseArea {
+         Accessible.id: "AppItem_Pane_6"
+         id: mouseArea
+-        anchors.fill: parent
++        anchors.fill: appItem
+         hoverEnabled: false
+         acceptedButtons: Qt.LeftButton | Qt.RightButton
+         preventStealing: root.dragEnabled
+diff --git a/panels/notification/osd/displaymode/CMakeLists.txt b/panels/notification/osd/displaymode/CMakeLists.txt
+index fbb7457..c66cf33 100644
+--- a/panels/notification/osd/displaymode/CMakeLists.txt
++++ b/panels/notification/osd/displaymode/CMakeLists.txt
+@@ -1,15 +1,52 @@
+-# SPDX-FileCopyrightText: 2023 UnionTech Software Technology Co., Ltd.
++# SPDX-FileCopyrightText: 2023-2026 UnionTech Software Technology Co., Ltd.
+ #
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ 
++find_package(TreelandProtocols REQUIRED)
++find_package(PkgConfig REQUIRED)
++pkg_get_variable(WLR_PROTOCOLS_DATADIR wlr-protocols pkgdatadir)
++pkg_check_modules(WaylandClient REQUIRED IMPORTED_TARGET wayland-client)
++
+ add_library(osd-displaymode SHARED
+     displaymodeapplet.cpp
+     displaymodeapplet.h
++    displaymodecontroller.cpp
++    displaymodecontroller.h
++    outputgroup.cpp
++    outputgroup.h
++    outputgroupmanager.cpp
++    outputgroupmanager.h
++    outputuuid.cpp
++    outputuuid.h
++    wlroutputmanager.cpp
++    wlroutputmanager.h
++)
++
++qt_generate_wayland_protocol_client_sources(osd-displaymode
++    NO_INCLUDE_CORE_ONLY
++    FILES
++        ${TREELAND_PROTOCOLS_DATA_DIR}/treeland-output-group-manager-unstable-v1.xml
++        ${TREELAND_PROTOCOLS_DATA_DIR}/treeland-output-uuid-unstable-v1.xml
++        ${TREELAND_PROTOCOLS_DATA_DIR}/treeland-output-uuid-head-unstable-v1.xml
++        ${WLR_PROTOCOLS_DATADIR}/unstable/wlr-output-management-unstable-v1.xml
++)
++
++# The head protocol creates treeland_output_uuid_v1 objects, but defines neither
++# that interface nor treeland_output_uuid_v1_interface. The generated wrapper for
++# it is compiled on its own, so it needs the uuid protocol header force-included
++# to get the missing declaration.
++set_source_files_properties(
++    ${CMAKE_CURRENT_BINARY_DIR}/qwayland-treeland-output-uuid-head-unstable-v1.cpp
++    PROPERTIES
++        COMPILE_OPTIONS "-include;wayland-treeland-output-uuid-unstable-v1-client-protocol.h"
+ )
+ 
+ target_link_libraries(osd-displaymode PRIVATE
+     dde-shell-frame
+     Qt${QT_MAJOR_VERSION}::DBus
++    Qt${QT_MAJOR_VERSION}::Gui
++    Qt${QT_MAJOR_VERSION}::WaylandClient
++    PkgConfig::WaylandClient
+ )
+ 
+ ds_install_package(PACKAGE org.deepin.ds.osd.displaymode TARGET osd-displaymode)
+diff --git a/panels/notification/osd/displaymode/displaymodeapplet.cpp b/panels/notification/osd/displaymode/displaymodeapplet.cpp
+index ca661ea..e40a0d1 100644
+--- a/panels/notification/osd/displaymode/displaymodeapplet.cpp
++++ b/panels/notification/osd/displaymode/displaymodeapplet.cpp
+@@ -4,11 +4,14 @@
+ 
+ #include "displaymodeapplet.h"
+ 
++#include "displaymodecontroller.h"
++
+ #include "pluginfactory.h"
+ 
+ #include <QDBusConnection>
+ #include <QDBusPendingCall>
+ #include <QDBusReply>
++#include <QGuiApplication>
+ #include <QLoggingCategory>
+ 
+ #include <DConfig>
+@@ -22,6 +25,8 @@ Q_DECLARE_LOGGING_CATEGORY(osdLog)
+ 
+ static DDBusSender displayInter()
+ {
++    // X11 only: Treeland serves display control over Wayland protocols and
++    // deliberately provides no D-Bus service for it.
+     return DDBusSender().service("org.deepin.dde.Display1")
+         .path("/org/deepin/dde/Display1")
+         .interface("org.deepin.dde.Display1");
+@@ -86,6 +91,16 @@ DisPlayModeApplet::DisPlayModeApplet(QObject *parent)
+     });
+     if (!m_osdConfig->isValid())
+         qCWarning(osdDPLog) << "OSD configuration is unavailable; keeping all display modes";
++
++    if (QGuiApplication::platformName() == QLatin1String("wayland") && qgetenv("DDE_CURRENT_COMPOSITOR").compare("TreeLand", Qt::CaseInsensitive) == 0) {
++        m_displayModeController = new DisplayModeController(this);
++        connect(m_displayModeController, &DisplayModeController::outputsChanged, this, &DisPlayModeApplet::sync);
++        connect(m_displayModeController, &DisplayModeController::displayModeChanged, this, [this](uchar mode) {
++            Q_UNUSED(mode);
++            if (!m_actionTimer->isActive())
++                sync();
++        });
++    }
+ }
+ 
+ int DisPlayModeApplet::state() const
+@@ -149,6 +164,11 @@ void DisPlayModeApplet::doAction()
+ 
+     qCInfo(osdDPLog) << "Switch the mode" << item->mode() << item->name();
+ 
++    if (m_displayModeController) {
++        m_displayModeController->switchMode(static_cast<uchar>(item->mode()), item->name());
++        return;
++    }
++
+     QDBusReply<void> reply = displayInter().method("SwitchMode").arg(static_cast<uchar>(item->mode())).arg(item->name()).call();
+     if (!reply.isValid()) {
+         qCWarning(osdDPLog) << "Failed to call SwitchMode" << reply.error();
+@@ -170,12 +190,17 @@ bool DisPlayModeApplet::fetchPlanItems()
+     qDeleteAll(m_planItems);
+     m_planItems.clear();
+ 
+-    QDBusReply<QStringList> listOutputNames = displayInter().method("ListOutputNames").call();
+-    if (!listOutputNames.isValid()) {
+-        qCWarning(osdDPLog) << "Failed to fetch ListOutputNames" << listOutputNames.error();
+-        return false;
++    QStringList outputNames;
++    if (m_displayModeController) {
++        outputNames = m_displayModeController->outputNames();
++    } else {
++        QDBusReply<QStringList> listOutputNames = displayInter().method("ListOutputNames").call();
++        if (!listOutputNames.isValid()) {
++            qCWarning(osdDPLog) << "Failed to fetch ListOutputNames" << listOutputNames.error();
++            return false;
++        }
++        outputNames = listOutputNames.value();
+     }
+-    auto outputNames = listOutputNames.value();
+ 
+     if (!m_osdConfig->value(QStringLiteral("hideDuplicateMode"), false).toBool())
+         m_planItems << new DPItem(tr("Duplicate"), "osd_multi_screen_copy", DPItem::Merge, this);
+@@ -197,20 +222,27 @@ DPItem *DisPlayModeApplet::fetchCurrentPlanItem() const
+     if (m_planItems.isEmpty())
+         return nullptr;
+ 
+-    auto inter = displayInter();
+-    QDBusReply<QVariant> displayMode = inter.property("DisplayMode").get();
+-    if (!displayMode.isValid()) {
+-        qCWarning(osdDPLog) << "Failed to fetch DisplayMode" << displayMode.error();
+-        return nullptr;
+-    }
+-    auto mode = qdbus_cast<uchar>(displayMode);
++    uchar mode;
++    QString screen;
++    if (m_displayModeController) {
++        mode = m_displayModeController->displayMode();
++        screen = m_displayModeController->primary();
++    } else {
++        auto inter = displayInter();
++        QDBusReply<QVariant> displayMode = inter.property("DisplayMode").get();
++        if (!displayMode.isValid()) {
++            qCWarning(osdDPLog) << "Failed to fetch DisplayMode" << displayMode.error();
++            return nullptr;
++        }
++        mode = qdbus_cast<uchar>(displayMode);
+ 
+-    QDBusReply<QVariant> primaryScreen = inter.property("Primary").get();
+-    if (!primaryScreen.isValid()) {
+-        qCWarning(osdDPLog) << "Failed to fetch Primary" << primaryScreen.error();
+-        return nullptr;
++        QDBusReply<QVariant> primaryScreen = inter.property("Primary").get();
++        if (!primaryScreen.isValid()) {
++            qCWarning(osdDPLog) << "Failed to fetch Primary" << primaryScreen.error();
++            return nullptr;
++        }
++        screen = qdbus_cast<QString>(primaryScreen);
+     }
+-    auto screen = qdbus_cast<QString>(primaryScreen);
+ 
+     auto it = std::find_if(m_planItems.begin(), m_planItems.end(), [this, mode, screen](const DPItem *item) {
+         return (mode != DPItem::Single && mode == item->mode())
+diff --git a/panels/notification/osd/displaymode/displaymodeapplet.h b/panels/notification/osd/displaymode/displaymodeapplet.h
+index b5e613d..ea5d45c 100644
+--- a/panels/notification/osd/displaymode/displaymodeapplet.h
++++ b/panels/notification/osd/displaymode/displaymodeapplet.h
+@@ -13,6 +13,8 @@
+ 
+ namespace osd {
+ 
++class DisplayModeController;
++
+ class DPItem : public QObject
+ {
+     Q_OBJECT
+@@ -86,6 +88,7 @@ private:
+     int m_state;
+     QTimer *m_actionTimer = nullptr;
+     Dtk::Core::DConfig *m_osdConfig = nullptr;
++    DisplayModeController *m_displayModeController = nullptr;
+ };
+ 
+ }
+diff --git a/panels/notification/osd/displaymode/displaymodecontroller.cpp b/panels/notification/osd/displaymode/displaymodecontroller.cpp
+new file mode 100644
+index 0000000..aee034f
+--- /dev/null
++++ b/panels/notification/osd/displaymode/displaymodecontroller.cpp
+@@ -0,0 +1,442 @@
++// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
++// SPDX-License-Identifier: GPL-3.0-or-later
++#include "displaymodecontroller.h"
++
++#include "outputgroup.h"
++#include "outputgroupmanager.h"
++#include "wlroutputmanager.h"
++
++#include <QDebug>
++#include <QGuiApplication>
++#include <QScreen>
++#include <QtMath>
++
++#include <algorithm>
++
++namespace osd
++{
++
++DisplayModeController::DisplayModeController(QObject *parent)
++    : QObject(parent)
++    , m_wlr(std::make_unique<WlrOutputManager>())
++    , m_groupManager(std::make_unique<OutputGroupManager>())
++    , m_uuidHeadManager(std::make_unique<OutputUuidHeadManagerV1>())
++{
++    m_wlr->setParent(this);
++    m_groupManager->setParent(this);
++    m_uuidHeadManager->setParent(this);
++
++    connect(m_wlr.get(), &WlrOutputManager::headsChanged, this, &DisplayModeController::onHeadsChanged);
++    connect(m_wlr.get(), &WlrOutputManager::applyFinished, this, &DisplayModeController::onApplyFinished);
++    connect(m_groupManager.get(), &OutputGroupManager::groupAdded, this, &DisplayModeController::onGroupAdded);
++    connect(m_groupManager.get(), &OutputGroupManager::groupRemoved, this, &DisplayModeController::onGroupRemoved);
++
++    m_wlr->instantiate();
++    m_groupManager->instantiate();
++    m_uuidHeadManager->instantiate();
++}
++
++DisplayModeController::~DisplayModeController() = default;
++
++uchar DisplayModeController::displayMode() const
++{
++    for (const auto &state : m_groupStates) {
++        if (!state.source.isEmpty() && !state.mirrors.isEmpty())
++            return Merge;
++    }
++
++    return enabledHeadNames().size() > 1 ? Extend : Single;
++}
++
++QString DisplayModeController::primary() const
++{
++    return primaryName();
++}
++
++QStringList DisplayModeController::outputNames() const
++{
++    return headNames();
++}
++
++void DisplayModeController::switchMode(uchar mode, const QString &name)
++{
++    if (mode != Merge && mode != Extend && mode != Single)
++        return;
++
++    if (m_applying) {
++        m_pendingSwitch = {true, mode, name};
++        return;
++    }
++
++    const QStringList names = headNames();
++    qInfo() << "display mode: switch requested, mode" << mode << "output" << name << "heads" << names;
++    if (names.isEmpty())
++        return;
++
++    if (mode == Merge) {
++        if (names.size() < 2)
++            return;
++
++        QString source = primaryName();
++        if (!names.contains(source))
++            source = names.constFirst();
++
++        QStringList mirrors;
++        for (const auto &headName : names) {
++            if (headName == source)
++                continue;
++            OutputUuidV1 *uuid = m_uuidByHead.value(headName);
++            if (!uuid || uuid->uuid().isEmpty()) {
++                // Retry when the UUID event arrives.
++                m_pendingSwitch = {true, mode, name};
++                return;
++            }
++            mirrors.append(uuid->uuid());
++        }
++
++        OutputUuidV1 *sourceUuid = m_uuidByHead.value(source);
++        if (!sourceUuid || sourceUuid->uuid().isEmpty()) {
++            m_pendingSwitch = {true, mode, name};
++            return;
++        }
++
++        // Copy mode mirrors enabled outputs only. Enable every output first and
++        // resume this request once the compositor confirms the layout.
++        if (enabledHeadNames().size() != names.size()) {
++            m_pendingSwitch = {true, Merge, name};
++            if (!applyLayoutForSwitch(Extend, {}))
++                m_pendingSwitch = {};
++            return;
++        }
++
++        createOrUpdateMirrorGroup(sourceUuid->uuid(), mirrors);
++        return;
++    }
++
++    // Leaving copy mode: dissolve the mirror group first. The compositor
++    // processes the dissolve request before the configuration that follows.
++    if (!m_groupStates.isEmpty())
++        dissolveGroups();
++
++    if (!applyLayoutForSwitch(mode, name)) {
++        // A configuration is already in flight; retry after it finishes.
++        m_pendingSwitch = {true, mode, name};
++    }
++}
++
++void DisplayModeController::onApplyFinished(bool ok)
++{
++    m_applying = false;
++
++    if (!ok) {
++        qWarning() << "display mode: applying the output configuration failed";
++        // Do not retry a rejected layout automatically.
++        m_pendingSwitch = {};
++        refresh();
++        Q_EMIT outputsChanged();
++    }
++
++    applyPendingSwitch();
++}
++
++void DisplayModeController::applyPendingSwitch()
++{
++    if (!m_pendingSwitch.valid)
++        return;
++
++    const PendingSwitch pending = m_pendingSwitch;
++    m_pendingSwitch = {};
++    switchMode(pending.mode, pending.name);
++}
++
++bool DisplayModeController::applyLayoutForSwitch(uchar mode, const QString &name)
++{
++    const QStringList names = headNames();
++    if (names.isEmpty())
++        return false;
++
++    if (mode == Extend) {
++        const QSet<QString> enabled(names.cbegin(), names.cend());
++        m_applying = m_wlr->applyLayout(enabled, sideBySidePositions());
++        return m_applying;
++    }
++
++    if (mode == Single) {
++        if (!names.contains(name))
++            return false;
++        m_applying = m_wlr->applyLayout({name}, {{name, QPoint(0, 0)}});
++        return m_applying;
++    }
++
++    return false;
++}
++
++void DisplayModeController::onHeadsChanged()
++{
++    const QVector<WlrOutputManager::Head> heads = m_wlr->heads();
++    QSet<QString> currentNames;
++    currentNames.reserve(heads.size());
++    for (const auto &head : heads)
++        currentNames.insert(head.name);
++
++    const auto stale = m_uuidByHead.keys();
++    for (const auto &headName : stale) {
++        if (currentNames.contains(headName))
++            continue;
++        OutputUuidV1 *uuid = m_uuidByHead.take(headName);
++        if (uuid)
++            uuid->deleteLater();
++        m_headObjectByHead.remove(headName);
++    }
++
++    for (const auto &head : heads) {
++        if (!head.object)
++            continue;
++        const auto knownObject = m_headObjectByHead.value(head.name);
++        if (m_uuidByHead.contains(head.name) && knownObject == head.object)
++            continue;
++
++        if (OutputUuidV1 *old = m_uuidByHead.take(head.name))
++            old->deleteLater();
++
++        auto *object = m_uuidHeadManager->getUuid(head.object);
++        if (!object)
++            continue;
++        auto *uuid = new OutputUuidV1(object, head.name, this);
++        connect(uuid, &OutputUuidV1::uuidReceived, this, &DisplayModeController::onUuidReceived);
++        m_uuidByHead.insert(head.name, uuid);
++        m_headObjectByHead.insert(head.name, head.object);
++    }
++
++    Q_EMIT outputsChanged();
++    refresh();
++    applyPendingSwitch();
++}
++
++void DisplayModeController::onGroupAdded(const QString &name)
++{
++    if (m_groupsByName.contains(name))
++        return;
++
++    auto *object = m_groupManager->getGroup(name);
++    if (!object)
++        return;
++
++    auto *group = new OutputGroup(object);
++    group->setParent(this);
++    connectGroup(group);
++    m_groupsByName.insert(name, group);
++}
++
++void DisplayModeController::onGroupRemoved(const QString &name)
++{
++    OutputGroup *group = m_groupsByName.take(name);
++    if (!group)
++        return;
++    m_groupStates.remove(group);
++    if (group == m_mirrorGroup)
++        m_mirrorGroup = nullptr;
++    group->deleteLater();
++    refresh();
++    Q_EMIT outputsChanged();
++    applyPendingSwitch();
++}
++
++void DisplayModeController::onUuidReceived(const QString &headName, const QString &uuid)
++{
++    Q_UNUSED(headName);
++    Q_UNUSED(uuid);
++    Q_EMIT outputsChanged();
++    refresh();
++    applyPendingSwitch();
++}
++
++void DisplayModeController::refresh()
++{
++    const uchar mode = displayMode();
++    if (mode != m_lastDisplayMode) {
++        m_lastDisplayMode = mode;
++        Q_EMIT displayModeChanged(mode);
++    }
++}
++
++QString DisplayModeController::primaryName() const
++{
++    const QStringList names = headNames();
++    if (names.isEmpty())
++        return {};
++
++    if (auto *screen = QGuiApplication::primaryScreen()) {
++        if (names.contains(screen->name()))
++            return screen->name();
++    }
++
++    const QStringList enabled = enabledHeadNames();
++    if (!enabled.isEmpty())
++        return enabled.constFirst();
++    return names.constFirst();
++}
++
++QStringList DisplayModeController::headNames() const
++{
++    const QVector<WlrOutputManager::Head> heads = m_wlr->heads();
++    QStringList names;
++    names.reserve(heads.size());
++    for (const auto &head : heads) {
++        if (!head.name.isEmpty())
++            names.append(head.name);
++    }
++    return names;
++}
++
++QStringList DisplayModeController::enabledHeadNames() const
++{
++    const QVector<WlrOutputManager::Head> heads = m_wlr->heads();
++    QStringList names;
++    names.reserve(heads.size());
++    for (const auto &head : heads) {
++        if (head.enabled && !head.name.isEmpty())
++            names.append(head.name);
++    }
++    return names;
++}
++
++QHash<QString, QPoint> DisplayModeController::sideBySidePositions() const
++{
++    QVector<WlrOutputManager::Head> heads = m_wlr->heads();
++    std::sort(heads.begin(), heads.end(), [](const auto &a, const auto &b) {
++        return a.name < b.name;
++    });
++
++    QHash<QString, QPoint> positions;
++    int x = 0;
++    for (const auto &head : heads) {
++        if (head.name.isEmpty())
++            continue;
++        positions.insert(head.name, QPoint(x, 0));
++
++        QSize size(1920, 1080);
++        if (head.currentMode >= 0 && head.currentMode < head.modes.size()) {
++            size = head.modes.at(head.currentMode).size;
++        } else {
++            for (const auto &mode : head.modes) {
++                if (mode.preferred) {
++                    size = mode.size;
++                    break;
++                }
++            }
++        }
++
++        if (head.transform == 90 || head.transform == 270)
++            size.transpose();
++
++        const double scale = head.scale > 0.0 ? head.scale : 1.0;
++        x += qMax(1, qRound(size.width() / scale));
++    }
++    return positions;
++}
++
++void DisplayModeController::connectGroup(OutputGroup *group)
++{
++    Q_ASSERT(group);
++
++    connect(group, &OutputGroup::nameAssigned, this, [this, group](const QString &name) {
++        m_groupsByName.insert(name, group);
++    });
++    connect(group, &OutputGroup::stateChanged, this, [this, group](const QString &source, const QStringList &mirrors) {
++        m_groupStates.insert(group, {source, mirrors});
++        if (group == m_mirrorGroup && !source.isEmpty() && !mirrors.isEmpty())
++            group->setPending(false);
++        refresh();
++    });
++    connect(group, &OutputGroup::removed, this, [this, group]() {
++        m_groupStates.remove(group);
++        m_groupsByName.remove(group->name());
++        if (group == m_mirrorGroup)
++            m_mirrorGroup = nullptr;
++        group->deleteLater();
++        refresh();
++        Q_EMIT outputsChanged();
++        applyPendingSwitch();
++    });
++    connect(group, &OutputGroup::operationFailed, this, [this, group](uint32_t code, const QString &uuid) {
++        qWarning() << "display mode: output group operation failed" << code << uuid;
++        if (group != m_mirrorGroup)
++            return;
++
++        // Report the extended layout and drop the rejected group.
++        dropMirrorGroup();
++    });
++}
++
++void DisplayModeController::createOrUpdateMirrorGroup(const QString &source, const QStringList &mirrors)
++{
++    if (!m_mirrorGroup && m_groupsByName.size() == 1)
++        m_mirrorGroup = m_groupsByName.constBegin().value();
++
++    if (!m_mirrorGroup) {
++        auto *object = m_groupManager->createGroup(source);
++        if (!object) {
++            qWarning() << "display mode: failed to create the output group";
++            refresh();
++            Q_EMIT outputsChanged();
++            return;
++        }
++        auto *group = new OutputGroup(object);
++        group->setParent(this);
++        group->setPending(true);
++        connectGroup(group);
++        m_mirrorGroup = group;
++    } else {
++        m_mirrorGroup->requestSource(source);
++    }
++
++    const GroupState state = m_groupStates.value(m_mirrorGroup);
++    for (const auto &mirror : state.mirrors) {
++        if (!mirrors.contains(mirror))
++            m_mirrorGroup->requestRemoveOutput(mirror);
++    }
++    for (const auto &mirror : mirrors) {
++        if (!state.mirrors.contains(mirror))
++            m_mirrorGroup->requestAddMirror(mirror);
++    }
++    m_mirrorGroup->commit();
++}
++
++void DisplayModeController::dissolveGroups()
++{
++    QSet<OutputGroup *> groups;
++    for (auto *group : m_groupStates.keys())
++        groups.insert(group);
++    for (auto *group : m_groupsByName)
++        groups.insert(group);
++
++    for (auto *group : groups) {
++        if (!group)
++            continue;
++        group->dissolve();
++        group->deleteLater();
++    }
++
++    // Never let a later Merge request adopt a group that is being dissolved.
++    m_groupStates.clear();
++    m_groupsByName.clear();
++    m_mirrorGroup = nullptr;
++    refresh();
++}
++
++void DisplayModeController::dropMirrorGroup()
++{
++    if (!m_mirrorGroup)
++        return;
++    OutputGroup *group = m_mirrorGroup;
++    m_mirrorGroup = nullptr;
++    m_groupStates.remove(group);
++    m_groupsByName.remove(group->name());
++    group->dissolve();
++    group->deleteLater();
++    refresh();
++    Q_EMIT outputsChanged();
++}
++
++} // namespace osd
+diff --git a/panels/notification/osd/displaymode/displaymodecontroller.h b/panels/notification/osd/displaymode/displaymodecontroller.h
+new file mode 100644
+index 0000000..0f25872
+--- /dev/null
++++ b/panels/notification/osd/displaymode/displaymodecontroller.h
+@@ -0,0 +1,92 @@
++// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
++// SPDX-License-Identifier: GPL-3.0-or-later
++#pragma once
++
++#include "outputgroupmanager.h"
++#include "outputuuid.h"
++#include "wlroutputmanager.h"
++
++#include <QHash>
++#include <QObject>
++#include <QSet>
++#include <QStringList>
++
++#include <memory>
++
++class OutputGroup;
++
++namespace osd
++{
++
++// Drives display modes over the compositor protocols; Treeland provides no
++// D-Bus display service.
++class DisplayModeController : public QObject
++{
++    Q_OBJECT
++public:
++    enum Mode : uchar {
++        Merge = 1,
++        Extend = 2,
++        Single = 3,
++    };
++
++    explicit DisplayModeController(QObject *parent = nullptr);
++    ~DisplayModeController() override;
++
++    uchar displayMode() const;
++    QString primary() const;
++    QStringList outputNames() const;
++    void switchMode(uchar mode, const QString &name);
++
++Q_SIGNALS:
++    void outputsChanged();
++    void displayModeChanged(uchar mode);
++
++private:
++    struct GroupState {
++        QString source;
++        QStringList mirrors;
++    };
++
++    struct PendingSwitch {
++        bool valid = false;
++        uchar mode = 0;
++        QString name;
++    };
++
++    void onHeadsChanged();
++    void onGroupAdded(const QString &name);
++    void onGroupRemoved(const QString &name);
++    void onUuidReceived(const QString &headName, const QString &uuid);
++    void onApplyFinished(bool ok);
++
++    void applyPendingSwitch();
++    bool applyLayoutForSwitch(uchar mode, const QString &name);
++    void refresh();
++    QString primaryName() const;
++    QStringList headNames() const;
++    QStringList enabledHeadNames() const;
++    QHash<QString, QPoint> sideBySidePositions() const;
++
++    void connectGroup(OutputGroup *group);
++    void createOrUpdateMirrorGroup(const QString &source, const QStringList &mirrors);
++    void dissolveGroups();
++    void dropMirrorGroup();
++
++    std::unique_ptr<WlrOutputManager> m_wlr;
++    std::unique_ptr<OutputGroupManager> m_groupManager;
++    std::unique_ptr<OutputUuidHeadManagerV1> m_uuidHeadManager;
++
++    QHash<QString, OutputUuidV1 *> m_uuidByHead;
++    QHash<QString, struct ::zwlr_output_head_v1 *> m_headObjectByHead;
++    QHash<QString, OutputGroup *> m_groupsByName;
++    QHash<OutputGroup *, GroupState> m_groupStates;
++
++    OutputGroup *m_mirrorGroup = nullptr;
++    bool m_applying = false;
++    PendingSwitch m_pendingSwitch;
++
++    uchar m_lastDisplayMode = Extend;
++};
++
++} // namespace osd
+diff --git a/panels/notification/osd/displaymode/outputgroup.cpp b/panels/notification/osd/displaymode/outputgroup.cpp
+new file mode 100644
+index 0000000..2fadbe9
+--- /dev/null
++++ b/panels/notification/osd/displaymode/outputgroup.cpp
+@@ -0,0 +1,88 @@
++// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
++// SPDX-License-Identifier: GPL-3.0-or-later
++#include "outputgroup.h"
++
++#include <QDebug>
++
++OutputGroup::OutputGroup(struct ::treeland_output_group_v1 *object)
++    : QtWayland::treeland_output_group_v1(object)
++{
++}
++
++OutputGroup::~OutputGroup()
++{
++    if (isInitialized())
++        destroy();
++}
++
++void OutputGroup::requestSource(const QString &uuid)
++{
++    if (isInitialized())
++        set_source(uuid);
++}
++
++void OutputGroup::requestAddMirror(const QString &uuid)
++{
++    if (isInitialized())
++        add_output(uuid);
++}
++
++void OutputGroup::requestRemoveOutput(const QString &uuid)
++{
++    if (isInitialized())
++        remove_output(uuid);
++}
++
++void OutputGroup::commit()
++{
++    if (isInitialized())
++        QtWayland::treeland_output_group_v1::commit();
++}
++
++void OutputGroup::dissolve()
++{
++    if (m_dissolved || !isInitialized())
++        return;
++    m_dissolved = true;
++    QtWayland::treeland_output_group_v1::dissolve();
++}
++
++void OutputGroup::treeland_output_group_v1_name(const QString &name)
++{
++    m_name = name;
++    Q_EMIT nameAssigned(name);
++}
++
++void OutputGroup::treeland_output_group_v1_done()
++{
++}
++
++void OutputGroup::treeland_output_group_v1_state(const QString &source, uint32_t count, wl_array *uuids)
++{
++    QStringList mirrors;
++    if (count > 0 && uuids && uuids->size >= static_cast<size_t>(count)) {
++        const size_t length = uuids->size / count;
++        const char *cursor = static_cast<const char *>(uuids->data);
++        for (uint32_t i = 0; i < count; ++i) {
++            mirrors << QString::fromUtf8(cursor, static_cast<int>(length));
++            cursor += length;
++        }
++    }
++    // A rejected create may still send an empty state; only source + mirror
++    // means the group is established.
++    if (m_pending && !source.isEmpty() && !mirrors.isEmpty()) {
++        m_pending = false;
++    }
++    Q_EMIT stateChanged(source, mirrors);
++}
++
++void OutputGroup::treeland_output_group_v1_removed()
++{
++    m_dissolved = true;
++    Q_EMIT removed();
++}
++
++void OutputGroup::treeland_output_group_v1_operation_failed(uint32_t code, const QString &uuid)
++{
++    Q_EMIT operationFailed(code, uuid);
++}
+diff --git a/panels/notification/osd/displaymode/outputgroup.h b/panels/notification/osd/displaymode/outputgroup.h
+new file mode 100644
+index 0000000..28187f8
+--- /dev/null
++++ b/panels/notification/osd/displaymode/outputgroup.h
+@@ -0,0 +1,53 @@
++// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
++// SPDX-License-Identifier: GPL-3.0-or-later
++#pragma once
++
++#include "qwayland-treeland-output-group-manager-unstable-v1.h"
++
++#include <QObject>
++#include <QString>
++
++class OutputGroup : public QObject, public QtWayland::treeland_output_group_v1
++{
++    Q_OBJECT
++public:
++    explicit OutputGroup(struct ::treeland_output_group_v1 *object);
++    ~OutputGroup() override;
++
++    QString name() const
++    {
++        return m_name;
++    }
++    bool isPending() const
++    {
++        return m_pending;
++    }
++    void setPending(bool pending)
++    {
++        m_pending = pending;
++    }
++
++    void requestSource(const QString &uuid);
++    void requestAddMirror(const QString &uuid);
++    void requestRemoveOutput(const QString &uuid);
++    void commit();
++    void dissolve();
++
++Q_SIGNALS:
++    void nameAssigned(const QString &name);
++    void stateChanged(const QString &sourceUuid, const QStringList &mirrorUuids);
++    void removed();
++    void operationFailed(uint32_t code, const QString &uuid);
++
++protected:
++    void treeland_output_group_v1_name(const QString &name) override;
++    void treeland_output_group_v1_done() override;
++    void treeland_output_group_v1_state(const QString &source, uint32_t count, wl_array *uuids) override;
++    void treeland_output_group_v1_removed() override;
++    void treeland_output_group_v1_operation_failed(uint32_t code, const QString &uuid) override;
++
++private:
++    QString m_name;
++    bool m_pending = false;
++    bool m_dissolved = false;
++};
+diff --git a/panels/notification/osd/displaymode/outputgroupmanager.cpp b/panels/notification/osd/displaymode/outputgroupmanager.cpp
+new file mode 100644
+index 0000000..b08bd37
+--- /dev/null
++++ b/panels/notification/osd/displaymode/outputgroupmanager.cpp
+@@ -0,0 +1,43 @@
++// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
++// SPDX-License-Identifier: GPL-3.0-or-later
++#include "outputgroupmanager.h"
++
++OutputGroupManager::OutputGroupManager()
++    : QWaylandClientExtensionTemplate<OutputGroupManager>(1)
++{
++}
++
++OutputGroupManager::~OutputGroupManager()
++{
++    if (isInitialized())
++        destroy();
++}
++
++void OutputGroupManager::instantiate()
++{
++    initialize();
++}
++
++struct ::treeland_output_group_v1 *OutputGroupManager::createGroup(const QString &sourceUuid)
++{
++    if (!isInitialized())
++        return nullptr;
++    return create_group(sourceUuid);
++}
++
++struct ::treeland_output_group_v1 *OutputGroupManager::getGroup(const QString &name)
++{
++    if (!isInitialized())
++        return nullptr;
++    return get_group(name);
++}
++
++void OutputGroupManager::treeland_output_group_manager_v1_group_added(const QString &name)
++{
++    Q_EMIT groupAdded(name);
++}
++
++void OutputGroupManager::treeland_output_group_manager_v1_group_removed(const QString &name)
++{
++    Q_EMIT groupRemoved(name);
++}
+diff --git a/panels/notification/osd/displaymode/outputgroupmanager.h b/panels/notification/osd/displaymode/outputgroupmanager.h
+new file mode 100644
+index 0000000..0dde160
+--- /dev/null
++++ b/panels/notification/osd/displaymode/outputgroupmanager.h
+@@ -0,0 +1,30 @@
++// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
++// SPDX-License-Identifier: GPL-3.0-or-later
++#pragma once
++
++#include "qwayland-treeland-output-group-manager-unstable-v1.h"
++
++#include <QObject>
++#include <QWaylandClientExtension>
++
++class OutputGroupManager : public QWaylandClientExtensionTemplate<OutputGroupManager>, public QtWayland::treeland_output_group_manager_v1
++{
++    Q_OBJECT
++public:
++    explicit OutputGroupManager();
++    ~OutputGroupManager() override;
++
++    void instantiate();
++
++    struct ::treeland_output_group_v1 *createGroup(const QString &sourceUuid);
++    struct ::treeland_output_group_v1 *getGroup(const QString &name);
++
++Q_SIGNALS:
++    void groupAdded(const QString &name);
++    void groupRemoved(const QString &name);
++
++protected:
++    void treeland_output_group_manager_v1_group_added(const QString &name) override;
++    void treeland_output_group_manager_v1_groups_done() override;
++    void treeland_output_group_manager_v1_group_removed(const QString &name) override;
++};
+diff --git a/panels/notification/osd/displaymode/outputuuid.cpp b/panels/notification/osd/displaymode/outputuuid.cpp
+new file mode 100644
+index 0000000..4aedc2f
+--- /dev/null
++++ b/panels/notification/osd/displaymode/outputuuid.cpp
+@@ -0,0 +1,45 @@
++// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
++// SPDX-License-Identifier: GPL-3.0-or-later
++#include "outputuuid.h"
++
++OutputUuidV1::OutputUuidV1(struct ::treeland_output_uuid_v1 *object, const QString &headName, QObject *parent)
++    : QObject(parent)
++    , QtWayland::treeland_output_uuid_v1(object)
++    , m_headName(headName)
++{
++}
++
++OutputUuidV1::~OutputUuidV1()
++{
++    if (isInitialized())
++        destroy();
++}
++
++void OutputUuidV1::treeland_output_uuid_v1_uuid(const QString &uuid)
++{
++    m_uuid = uuid;
++    Q_EMIT uuidReceived(m_headName, uuid);
++}
++
++OutputUuidHeadManagerV1::OutputUuidHeadManagerV1()
++    : QWaylandClientExtensionTemplate<OutputUuidHeadManagerV1>(1)
++{
++}
++
++OutputUuidHeadManagerV1::~OutputUuidHeadManagerV1()
++{
++    if (isInitialized())
++        destroy();
++}
++
++void OutputUuidHeadManagerV1::instantiate()
++{
++    initialize();
++}
++
++struct ::treeland_output_uuid_v1 *OutputUuidHeadManagerV1::getUuid(struct ::zwlr_output_head_v1 *head)
++{
++    if (!isInitialized() || !head)
++        return nullptr;
++    return get_uuid(head);
++}
+diff --git a/panels/notification/osd/displaymode/outputuuid.h b/panels/notification/osd/displaymode/outputuuid.h
+new file mode 100644
+index 0000000..f17b15e
+--- /dev/null
++++ b/panels/notification/osd/displaymode/outputuuid.h
+@@ -0,0 +1,50 @@
++// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
++// SPDX-License-Identifier: GPL-3.0-or-later
++#pragma once
++
++// treeland_output_uuid_v1 is defined by treeland-output-uuid-unstable-v1 and
++// only referenced by the head protocol, so the uuid header must come first.
++// Keep the order: clang-format would sort the head header before it.
++// clang-format off
++#include "qwayland-treeland-output-uuid-unstable-v1.h"
++#include "qwayland-treeland-output-uuid-head-unstable-v1.h"
++// clang-format on
++
++#include <QObject>
++#include <QWaylandClientExtension>
++
++// Wraps one treeland_output_uuid_v1 object. The compositor emits the uuid event
++// once right after the object is created.
++class OutputUuidV1 : public QObject, public QtWayland::treeland_output_uuid_v1
++{
++    Q_OBJECT
++public:
++    OutputUuidV1(struct ::treeland_output_uuid_v1 *object, const QString &headName, QObject *parent = nullptr);
++    ~OutputUuidV1() override;
++
++    QString uuid() const
++    {
++        return m_uuid;
++    }
++
++Q_SIGNALS:
++    void uuidReceived(const QString &headName, const QString &uuid);
++
++protected:
++    void treeland_output_uuid_v1_uuid(const QString &uuid) override;
++
++private:
++    QString m_headName;
++    QString m_uuid;
++};
++
++class OutputUuidHeadManagerV1 : public QWaylandClientExtensionTemplate<OutputUuidHeadManagerV1>, public QtWayland::treeland_output_uuid_head_manager_v1
++{
++    Q_OBJECT
++public:
++    OutputUuidHeadManagerV1();
++    ~OutputUuidHeadManagerV1() override;
++
++    void instantiate();
++    struct ::treeland_output_uuid_v1 *getUuid(struct ::zwlr_output_head_v1 *head);
++};
+diff --git a/panels/notification/osd/displaymode/wlroutputmanager.cpp b/panels/notification/osd/displaymode/wlroutputmanager.cpp
+new file mode 100644
+index 0000000..b0bed6f
+--- /dev/null
++++ b/panels/notification/osd/displaymode/wlroutputmanager.cpp
+@@ -0,0 +1,321 @@
++// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
++// SPDX-License-Identifier: GPL-3.0-or-later
++
++#include "wlroutputmanager.h"
++
++#include "qwayland-wlr-output-management-unstable-v1.h"
++
++#include <QDebug>
++
++#include <algorithm>
++#include <vector>
++
++#include <wayland-client-core.h>
++
++struct ModeEntry {
++    struct ::zwlr_output_mode_v1 *object = nullptr;
++    QSize size;
++    int refresh = 0;
++    bool preferred = false;
++};
++
++class ModeTracker : public QtWayland::zwlr_output_mode_v1
++{
++public:
++    ModeTracker(struct ::zwlr_output_mode_v1 *obj, ModeEntry *entry)
++        : QtWayland::zwlr_output_mode_v1(obj)
++        , m_entry(entry)
++    {
++    }
++
++    ~ModeTracker() override
++    {
++        if (!m_finished && isInitialized())
++            release();
++    }
++
++protected:
++    void zwlr_output_mode_v1_size(int32_t width, int32_t height) override
++    {
++        m_entry->size = QSize(width, height);
++    }
++    void zwlr_output_mode_v1_refresh(int32_t refresh) override
++    {
++        m_entry->refresh = refresh;
++    }
++    void zwlr_output_mode_v1_preferred() override
++    {
++        m_entry->preferred = true;
++    }
++    void zwlr_output_mode_v1_finished() override
++    {
++        m_finished = true;
++        m_entry->object = nullptr;
++        release();
++    }
++
++private:
++    ModeEntry *m_entry = nullptr;
++    bool m_finished = false;
++};
++
++namespace
++{
++class HeadTracker : public QtWayland::zwlr_output_head_v1
++{
++public:
++    HeadTracker(struct ::zwlr_output_head_v1 *obj)
++        : QtWayland::zwlr_output_head_v1(obj)
++    {
++    }
++
++    ~HeadTracker() override
++    {
++        if (!m_finished && isInitialized())
++            release();
++    }
++
++    QString name;
++    QString description;
++    bool enabled = false;
++    QPoint position;
++    int transform = 0;
++    double scale = 1.0;
++    QSize physicalSize;
++    std::vector<std::unique_ptr<ModeEntry>> modes;
++    std::vector<std::unique_ptr<ModeTracker>> modeTrackers;
++    int currentModeIndex = -1;
++    bool finished = false;
++
++protected:
++    void zwlr_output_head_v1_name(const QString &name) override
++    {
++        this->name = name;
++    }
++    void zwlr_output_head_v1_description(const QString &desc) override
++    {
++        this->description = desc;
++    }
++    void zwlr_output_head_v1_physical_size(int32_t w, int32_t h) override
++    {
++        physicalSize = QSize(w, h);
++    }
++    void zwlr_output_head_v1_mode(struct ::zwlr_output_mode_v1 *mode) override
++    {
++        auto entry = std::make_unique<ModeEntry>();
++        entry->object = mode;
++        modeTrackers.push_back(std::make_unique<ModeTracker>(mode, entry.get()));
++        modes.push_back(std::move(entry));
++    }
++    void zwlr_output_head_v1_enabled(int32_t e) override
++    {
++        enabled = e != 0;
++    }
++    void zwlr_output_head_v1_current_mode(struct ::zwlr_output_mode_v1 *mode) override
++    {
++        for (size_t i = 0; i < modes.size(); ++i) {
++            if (modes[i]->object == mode) {
++                currentModeIndex = static_cast<int>(i);
++                return;
++            }
++        }
++    }
++    void zwlr_output_head_v1_position(int32_t x, int32_t y) override
++    {
++        position = QPoint(x, y);
++    }
++    void zwlr_output_head_v1_transform(int32_t t) override
++    {
++        transform = t;
++    }
++    void zwlr_output_head_v1_scale(wl_fixed_t s) override
++    {
++        scale = wl_fixed_to_double(s);
++    }
++    void zwlr_output_head_v1_finished() override
++    {
++        m_finished = true;
++        finished = true;
++        release();
++    }
++    void zwlr_output_head_v1_make(const QString &) override
++    {
++    }
++    void zwlr_output_head_v1_model(const QString &) override
++    {
++    }
++    void zwlr_output_head_v1_serial_number(const QString &) override
++    {
++    }
++    void zwlr_output_head_v1_adaptive_sync(uint32_t) override
++    {
++    }
++
++private:
++    bool m_finished = false;
++};
++} // namespace
++
++class ConfigWatcher : public QObject, public QtWayland::zwlr_output_configuration_v1
++{
++    Q_OBJECT
++public:
++    ConfigWatcher(struct ::zwlr_output_configuration_v1 *obj, QObject *parent)
++        : QObject(parent)
++        , QtWayland::zwlr_output_configuration_v1(obj)
++    {
++    }
++
++Q_SIGNALS:
++    void result(bool ok);
++
++protected:
++    void zwlr_output_configuration_v1_succeeded() override
++    {
++        Q_EMIT result(true);
++        destroy();
++        deleteLater();
++    }
++    void zwlr_output_configuration_v1_failed() override
++    {
++        Q_EMIT result(false);
++        destroy();
++        deleteLater();
++    }
++    void zwlr_output_configuration_v1_cancelled() override
++    {
++        Q_EMIT result(false);
++        destroy();
++        deleteLater();
++    }
++};
++
++class WlrOutputManagerPrivate
++{
++public:
++    std::vector<std::unique_ptr<HeadTracker>> heads;
++    uint32_t serial = 0;
++    bool finished = false;
++};
++
++WlrOutputManager::WlrOutputManager()
++    : QWaylandClientExtensionTemplate<WlrOutputManager>(4)
++    , d(std::make_unique<WlrOutputManagerPrivate>())
++{
++}
++
++WlrOutputManager::~WlrOutputManager() = default;
++
++void WlrOutputManager::instantiate()
++{
++    initialize();
++}
++
++QVector<WlrOutputManager::Head> WlrOutputManager::heads() const
++{
++    QVector<Head> result;
++    for (const auto &ht : d->heads) {
++        if (ht->name.isEmpty())
++            continue;
++        Head h;
++        h.object = ht->object();
++        h.name = ht->name;
++        h.description = ht->description;
++        h.enabled = ht->enabled;
++        h.position = ht->position;
++        h.transform = ht->transform;
++        h.scale = ht->scale;
++        h.physicalSize = ht->physicalSize;
++        int newIdx = 0;
++        h.currentMode = -1;
++        for (size_t i = 0; i < ht->modes.size(); ++i) {
++            const auto &m = ht->modes[i];
++            if (!m->object)
++                continue;
++            if (static_cast<int>(i) == ht->currentModeIndex)
++                h.currentMode = newIdx;
++            h.modes.append({m->size, m->refresh, m->preferred});
++            ++newIdx;
++        }
++        result.append(h);
++    }
++    return result;
++}
++
++bool WlrOutputManager::applyLayout(const QSet<QString> &enabledNames, const QHash<QString, QPoint> &positions)
++{
++    if (!isActive() || d->heads.empty() || d->finished || m_configInFlight) {
++        qWarning() << "WlrOutputManager: applyLayout skipped (manager inactive/finished, no heads, or a configuration is in flight)";
++        return false;
++    }
++
++    struct ::zwlr_output_configuration_v1 *configObj = create_configuration(d->serial);
++    if (!configObj)
++        return false;
++
++    m_configInFlight = true;
++    auto *watcher = new ConfigWatcher(configObj, this);
++    connect(watcher, &ConfigWatcher::result, this, [this](bool ok) {
++        m_configInFlight = false;
++        Q_EMIT applyFinished(ok);
++    });
++
++    for (const auto &ht : d->heads) {
++        if (ht->name.isEmpty() || !ht->object())
++            continue;
++
++        if (!enabledNames.contains(ht->name)) {
++            watcher->disable_head(ht->object());
++            continue;
++        }
++
++        auto *cfgHead = watcher->enable_head(ht->object());
++        QtWayland::zwlr_output_configuration_head_v1 cfg(cfgHead);
++        const QPoint pos = positions.value(ht->name);
++        cfg.set_position(pos.x(), pos.y());
++
++        struct ::zwlr_output_mode_v1 *mode = nullptr;
++        if (ht->currentModeIndex >= 0 && static_cast<size_t>(ht->currentModeIndex) < ht->modes.size()) {
++            mode = ht->modes[ht->currentModeIndex]->object;
++        }
++        if (!mode) {
++            for (const auto &candidate : ht->modes) {
++                if (candidate->object && candidate->preferred) {
++                    mode = candidate->object;
++                    break;
++                }
++            }
++        }
++        if (mode)
++            cfg.set_mode(mode);
++
++        cfg.set_transform(ht->transform);
++        cfg.set_scale(wl_fixed_from_double(ht->scale));
++    }
++    watcher->apply();
++    return true;
++}
++
++void WlrOutputManager::zwlr_output_manager_v1_head(struct ::zwlr_output_head_v1 *head)
++{
++    d->heads.push_back(std::make_unique<HeadTracker>(head));
++}
++
++void WlrOutputManager::zwlr_output_manager_v1_done(uint32_t serial)
++{
++    d->serial = serial;
++    d->heads.erase(std::remove_if(d->heads.begin(),
++                                  d->heads.end(),
++                                  [](const auto &ht) {
++                                      return ht->finished;
++                                  }),
++                   d->heads.end());
++    Q_EMIT headsChanged();
++}
++
++void WlrOutputManager::zwlr_output_manager_v1_finished()
++{
++    d->finished = true;
++}
++
++#include "wlroutputmanager.moc"
+diff --git a/panels/notification/osd/displaymode/wlroutputmanager.h b/panels/notification/osd/displaymode/wlroutputmanager.h
+new file mode 100644
+index 0000000..de9c198
+--- /dev/null
++++ b/panels/notification/osd/displaymode/wlroutputmanager.h
+@@ -0,0 +1,63 @@
++// SPDX-FileCopyrightText: 2026 UnionTech Software Technology Co., Ltd.
++// SPDX-License-Identifier: GPL-3.0-or-later
++#pragma once
++
++#include "qwayland-wlr-output-management-unstable-v1.h"
++
++#include <QHash>
++#include <QPoint>
++#include <QSet>
++#include <QSize>
++#include <QVector>
++#include <QWaylandClientExtension>
++
++#include <memory>
++
++class WlrOutputManagerPrivate;
++
++class WlrOutputManager : public QWaylandClientExtensionTemplate<WlrOutputManager>, public QtWayland::zwlr_output_manager_v1
++{
++    Q_OBJECT
++public:
++    struct Mode {
++        QSize size;
++        int refresh = 0;
++        bool preferred = false;
++    };
++
++    struct Head {
++        struct ::zwlr_output_head_v1 *object = nullptr;
++        QString name;
++        QString description;
++        bool enabled = false;
++        QPoint position;
++        int transform = 0;
++        double scale = 1.0;
++        QSize physicalSize;
++        QVector<Mode> modes;
++        int currentMode = -1;
++    };
++
++    explicit WlrOutputManager();
++    ~WlrOutputManager() override;
++
++    void instantiate();
++
++    QVector<Head> heads() const;
++
++    // Returns false while another configuration is in flight.
++    bool applyLayout(const QSet<QString> &enabledNames, const QHash<QString, QPoint> &positions);
++
++Q_SIGNALS:
++    void headsChanged();
++    void applyFinished(bool ok);
++
++protected:
++    void zwlr_output_manager_v1_head(struct ::zwlr_output_head_v1 *head) override;
++    void zwlr_output_manager_v1_done(uint32_t serial) override;
++    void zwlr_output_manager_v1_finished() override;
++
++private:
++    std::unique_ptr<WlrOutputManagerPrivate> d;
++    bool m_configInFlight = false;
++};
+diff --git a/shell/main.cpp b/shell/main.cpp
+index 51fc6a9..df7d2c6 100644
+--- a/shell/main.cpp
++++ b/shell/main.cpp
+@@ -137,6 +137,12 @@ public:
+ int main(int argc, char *argv[])
+ {
+     setenv("DSG_APP_ID", "org.deepin.dde.shell", 0);
++    // Limit the dock's EGL workaround to Glenfly and Phytium GPUs.
++    if (qgetenv("XDG_SESSION_TYPE") == "x11" && qEnvironmentVariableIsEmpty("QT_XCB_GL_INTEGRATION")
++        && Shell::hasGlenflyOrPhytiumGpu()) {
++        qputenv("QT_XCB_GL_INTEGRATION", "xcb_egl");
++    }
++
+     DGuiApplicationHelper::setAttribute(DGuiApplicationHelper::UseInactiveColorGroup, false);
+     DApplication a(argc, argv);
+     a.setQuitOnLastWindowClosed(false);
+diff --git a/shell/shell.cpp b/shell/shell.cpp
+index d133d76..92035f0 100644
+--- a/shell/shell.cpp
++++ b/shell/shell.cpp
+@@ -8,6 +8,8 @@
+ #include <DConfig>
+ #include <QDBusConnection>
+ #include <QDBusError>
++#include <QDir>
++#include <QFile>
+ #include <QGuiApplication>
+ #include <QLoggingCategory>
+ #include <QQmlAbstractUrlInterceptor>
+@@ -50,6 +52,28 @@ Shell::Shell(QObject *parent)
+     }
+ }
+ 
++bool Shell::hasGlenflyOrPhytiumGpu()
++{
++    const QDir devices(QStringLiteral("/sys/bus/pci/devices"));
++    const auto entries = devices.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Unsorted);
++    for (const auto &entry : entries) {
++        const QDir device(devices.filePath(entry));
++        QFile vendor(device.filePath(QStringLiteral("vendor")));
++        if (!vendor.open(QIODevice::ReadOnly))
++            continue;
++
++        const auto vendorId = vendor.readAll().trimmed();
++        if (vendorId != "0x6766" && vendorId != "0x1db7") // Glenfly and Phytium
++            continue;
++
++        // Only match display controllers, excluding audio functions and PCI bridges.
++        QFile deviceClass(device.filePath(QStringLiteral("class")));
++        if (deviceClass.open(QIODevice::ReadOnly) && deviceClass.readAll().startsWith("0x03"))
++            return true;
++    }
++    return false;
++}
++
+ void Shell::installDtkInterceptor()
+ {
+     auto engine = DQmlEngine().engine();
+diff --git a/shell/shell.h b/shell/shell.h
+index 0d5f794..56e81b9 100644
+--- a/shell/shell.h
++++ b/shell/shell.h
+@@ -1,4 +1,4 @@
+-// SPDX-FileCopyrightText: 2024 UnionTech Software Technology Co., Ltd.
++// SPDX-FileCopyrightText: 2024-2026 UnionTech Software Technology Co., Ltd.
+ //
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ 
+@@ -15,6 +15,7 @@ class Shell : public QObject
+     Q_OBJECT
+ public:
+     explicit Shell(QObject *parent = nullptr);
++    static bool hasGlenflyOrPhytiumGpu();
+     void installDtkInterceptor();
+     void disableQmlCache();
+     void setFlickableWheelDeceleration(const int &value);

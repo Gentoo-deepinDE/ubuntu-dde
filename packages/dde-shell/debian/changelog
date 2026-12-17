@@ -1,3 +1,11 @@
+dde-shell (6.3.0-0ubuntu7) resolute; urgency=medium
+
+  * Apply post-6.3.0 upstream fixes from the overlay: display-mode OSD over
+    Wayland protocols, EGL workaround scoping, hover background edge
+    activation, card resize stabilization, and XIO teardown guarding.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Thu, 17 Dec 2026 13:30:00 +0800
+
 dde-shell (6.3.0-0ubuntu6) resolute; urgency=medium
 
   * Apply the overlay tray submenu fixes:
