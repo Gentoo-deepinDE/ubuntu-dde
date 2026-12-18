@@ -1,0 +1,10 @@
+deepin-network-displays (0.90.5-0ubuntu1) resolute; urgency=medium
+
+  * Initial packaging of deepin-network-displays 0.90.5 from the shared
+    Gentoo-deepinDE/deepin-network-displays snapshot (tag 0.90.5).
+  * Installs the com.deepin.Cooperation.NetworkDisplay D-Bus system
+    service, the user systemd unit, service-trigger metadata and the
+    Miracast / Wi-Fi Display backend used by the wireless-casting quick
+    settings plugin.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 18 Dec 2026 23:20:00 +0800

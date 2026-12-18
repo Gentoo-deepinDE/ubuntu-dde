@@ -1,0 +1,48 @@
+Source: deepin-echoflow
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               cmake (>= 3.16),
+               pkg-config,
+               qt6-base-dev,
+               qt6-base-dev-tools,
+               qt6-declarative-dev,
+               qt6-tools-dev,
+               qt6-l10n-tools,
+               libdtk6core-dev,
+               libdtk6core-bin,
+               libdtk6gui-dev,
+               libdtk6widget-dev,
+               libfcitx5core-dev,
+               libfcitx5utils-dev,
+               libxcb1-dev,
+               libopenblas-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-echoflow
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-echoflow
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         fcitx5,
+         fcitx5-modules,
+         pipewire-bin,
+         libdtk6declarative,
+         libqt6svg6,
+         qml6-module-qtquick,
+         qml6-module-qtquick-controls,
+         qml6-module-qtquick-layouts,
+         qml6-module-qtquick-templates,
+         qml6-module-qtquick-window,
+         qml6-module-qtqml-workerscript
+Description: offline voice input method for Fcitx5
+ EchoFlow is an offline voice input method for Deepin and Fcitx5.  It
+ ships the echoflow-service daemon, echoflow-ui settings/tooltip
+ application, the Fcitx5 addon and per-user systemd units.  Recording
+ uses PipeWire's pw-record.  Model weights are downloaded from the
+ EchoFlow settings window after installation and are not included in
+ this package.

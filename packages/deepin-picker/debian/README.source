@@ -1,0 +1,11 @@
+Source snapshot
+---------------
+This package uses the standalone source snapshot from
+
+  https://github.com/Gentoo-deepinDE/deepin-picker  (tag 6.0.12)
+
+sha256: e8ea87dc91579946a06b301d86ade8e0b5ccc7e748985716d3a371167a657d38 (deepin-picker-6.0.12.tar.xz release asset)
+
+It contains upstream deepin-picker 6.0.12 with Debian packaging removed.
+No Debian patch series is applied. The package builds with Qt 6 / DTK 6
+from the Ubuntu archive.

@@ -1,0 +1,10 @@
+deepin-echoflow (0.2.12-0ubuntu1) resolute; urgency=medium
+
+  * Initial packaging of deepin-echoflow 0.2.12 from the shared
+    Gentoo-deepinDE/deepin-echoflow snapshot (tag 0.2.12).
+  * Ships echoflow-service, echoflow-ui, the Fcitx5 addon and per-user
+    systemd units; enables and starts the services for active graphical
+    sessions and reloads Fcitx5 on install/upgrade.  Speech model weights
+    are not bundled and are downloaded from the EchoFlow settings UI.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 18 Dec 2026 23:20:00 +0800

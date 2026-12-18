@@ -1,0 +1,37 @@
+#!/bin/sh
+set -e
+
+# Enable and start EchoFlow for every active local graphical login and
+# reload its Fcitx5 addon after install/upgrade.
+if [ "$1" = "configure" ] && command -v loginctl >/dev/null 2>&1 &&
+   command -v systemctl >/dev/null 2>&1 && command -v su >/dev/null 2>&1; then
+  loginctl list-sessions --no-legend --no-pager 2>/dev/null | while read -r session rest; do
+    [ -n "$session" ] || continue
+    props=$(loginctl show-session "$session" -p User -p Class -p Type -p Active -p Remote 2>/dev/null) || continue
+    uid=$(printf '%s\n' "$props" | awk -F= '
+      { p[$1] = $2 }
+      END {
+        if (p["Class"] == "user" && p["Active"] == "yes" &&
+            p["Remote"] == "no" && p["Type"] ~ /^(x11|wayland)$/)
+          print p["User"]
+      }')
+    case "$uid" in
+      ""|*[!0-9]*) continue ;;
+    esac
+    [ "$uid" -gt 0 ] || continue
+    runtime="/run/user/$uid"
+    [ -S "$runtime/bus" ] || continue
+    user=$(id -nu "$uid" 2>/dev/null) || continue
+    gid=$(id -g "$uid" 2>/dev/null) || continue
+    home=$(getent passwd "$uid" 2>/dev/null | cut -d: -f6) || continue
+    [ -n "$home" ] || continue
+    install -d -o "$uid" -g "$gid" "$home/.local/share/echoflow" 2>/dev/null || true
+    envs="XDG_RUNTIME_DIR=$runtime DBUS_SESSION_BUS_ADDRESS=unix:path=$runtime/bus"
+    su -s /bin/sh "$user" -c "$envs systemctl --user daemon-reload" >/dev/null 2>&1 || true
+    su -s /bin/sh "$user" -c "$envs systemctl --user enable echoflow.service echoflow-ui.service" >/dev/null 2>&1 || true
+    su -s /bin/sh "$user" -c "$envs systemctl --user restart echoflow.service echoflow-ui.service" >/dev/null 2>&1 || true
+    su -s /bin/sh "$user" -c "$envs fcitx5-remote -r" >/dev/null 2>&1 || true
+  done
+fi
+
+exit 0

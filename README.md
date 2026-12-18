@@ -201,9 +201,48 @@ provided by the standard packages:
 |---|---|---|
 | Brightness / color temperature | `dde-session` (`dde-treeland-display`) | Exports `org.deepin.dde.Display1` on the session bus (monitors, primary output, brightness and color temperature) for the Treeland session |
 | Eye comfort | `dde-tray-loader` (`libeye-comfort-mode.so`) | Loaded on Wayland/Treeland as well as X11; toggles the color-temperature filter through the control-center plugin |
-| Wireless casting | `dde-control-center` (`dde-wirelesscasting-plugin`) + `deepin-network-displays` (Gentoo backend) | Control-center built with `ENABLE_WIRELESS_CASTING=ON`; the panel lists `com.deepin.Cooperation.NetworkDisplay`; the plugin stays hidden upstream when the host lacks video encoders or Wi-Fi P2P |
+| Wireless casting | `dde-control-center` (`dde-wirelesscasting-plugin`) + `deepin-network-displays` | Control-center built with `ENABLE_WIRELESS_CASTING=ON`; the panel lists `com.deepin.Cooperation.NetworkDisplay`, provided on Ubuntu by the `deepin-network-displays` package in this repository; the plugin stays hidden upstream when the host lacks video encoders or Wi-Fi P2P |
+
+### Deepin Picker, EchoFlow and network displays
+
+These Deepin applications are packaged from the shared
+`Gentoo-deepinDE` snapshots, with no Debian patch series:
+
+| Package | Version | What it provides |
+|---|---|---|
+| `deepin-picker` | 6.0.12-0ubuntu1 | Qt 6 / DTK 6 screen color picker with RGB/HEX clipboard output, desktop entry, scalable icon, translations, manuals and the `com.deepin.Picker` D-Bus activation service |
+| `deepin-echoflow` | 0.2.12-0ubuntu1 | Offline Fcitx5 voice input: `echoflow-service`, `echoflow-ui`, the `libechoflow.so` Fcitx5 addon, desktop entry, icon and per-user systemd units. Speech model weights are downloaded from the settings UI. The package postinst enables and restarts the services for active local graphical sessions and runs `fcitx5-remote -r` to reload Fcitx5 |
+| `deepin-network-displays` | 0.90.5-0ubuntu1 | `com.deepin.Cooperation.NetworkDisplay` D-Bus daemon, user systemd unit, service-trigger metadata and translations backing the wireless-casting panel; built with `-Dfirewalld_zone=false` |
+
+EchoFlow and network displays install their systemd user units under
+`/usr/lib/systemd/user`, and the network-displays snapshot has the overlay
+install-path and NetworkManager cast fixes merged.  EchoFlow records through
+`pw-record` from `pipewire-bin` and builds with `-DECHOFLOW_CPU_TARGET=x86-64-v3`.
+`ubuntudde-desktop` 6.3.10 pulls in all three packages.
 
 ## Recent updates (last five days)
+
+### 2026-12-18 — Deepin Picker, EchoFlow, network displays and complete metapackage
+
+- New `deepin-picker` 6.0.12-0ubuntu1 consuming the merged
+  `Gentoo-deepinDE/deepin-picker` tag `6.0.12` snapshot; installs the Qt 6 /
+  DTK 6 color picker, D-Bus service, desktop entry, icon, translations and
+  manuals, and adds the package to `ubuntudde-desktop`.
+- New `deepin-network-displays` 0.90.5-0ubuntu1 consuming the merged
+  `Gentoo-deepinDE/deepin-network-displays` tag `0.90.5` snapshot (with the
+  overlay install-path and NetworkManager cast patches merged); installs
+  `/usr/bin/deepin-network-display-daemon`, the
+  `com.deepin.Cooperation.NetworkDisplay` D-Bus service, its systemd user
+  unit, service-trigger metadata and translations.
+- New `deepin-echoflow` 0.2.12-0ubuntu1 consuming the merged
+  `Gentoo-deepinDE/deepin-echoflow` tag `0.2.12` snapshot with vendored
+  CrispASR (5d7d8dd) and ggml (c36dab8) and the Fcitx5 C++20, systemd
+  working-directory and Treeland/Wayland capsule patches merged.  The
+  postinst enables/starts `echoflow.service` and `echoflow-ui.service` for
+  active local graphical sessions and reloads Fcitx5; model weights are
+  downloaded from the EchoFlow settings UI.
+- `ubuntudde-desktop` 6.3.10 adds `deepin-picker`, `deepin-echoflow` and
+  `deepin-network-displays`.
 
 ### 2026-12-18 — Quick-settings r1 sync and complete metapackage
 
@@ -592,6 +631,8 @@ Ubuntu archive, so the Qt 6 minor version follows the Ubuntu release.
 - Wayland/treeland: supported, built from the same packaging chain.
 - APT source: https://github.com/Gentoo-deepinDE/ubuntu-dde/releases/tag/repo
 - Gentoo overlay: https://github.com/Gentoo-deepinDE/dde-overlay
+- Closed-source or authorization-required components (such as the
+  proprietary Deepin Browser) are not packaged.
 
 ## Acknowledgements
 

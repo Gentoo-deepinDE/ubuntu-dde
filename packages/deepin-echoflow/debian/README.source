@@ -1,0 +1,20 @@
+Source snapshot
+---------------
+This package uses the standalone source snapshot from
+
+  https://github.com/Gentoo-deepinDE/deepin-echoflow  (tag 0.2.12)
+
+sha256: 66d6f642ecd6e5e2749137185ee938c86ef7dc49a0b4ab89b58810749183706f (deepin-echoflow-0.2.12.tar.xz release asset)
+
+It contains upstream deepin-echoflow 0.2.12 with the CrispASR
+(5d7d8dd00c533213376fa7f910852ffc48762393) and ggml
+(c36dab89b662838f0f5d4826c399198c0b90bbfc) submodules vendored under
+third_party/crispasr and the overlay patches already merged:
+
+  dde-base/deepin-echoflow/files/deepin-echoflow-0.2.12-fcitx5-cxx20.patch
+  dde-base/deepin-echoflow/files/deepin-echoflow-0.2.12-systemd-workingdir.patch
+  dde-base/deepin-echoflow/files/deepin-echoflow-0.2.12-wayland-capsule-display.patch
+
+The Wayland capsule patch keeps the recording UI visible and
+non-focus-stealing under Treeland by using a regular toplevel with the
+DDE shell protocol hints.  No Debian patch series is applied.

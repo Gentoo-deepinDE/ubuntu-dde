@@ -1,0 +1,39 @@
+Source: deepin-network-displays
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13),
+               meson,
+               pkg-config,
+               gettext,
+               libglib2.0-dev,
+               libglib2.0-dev-bin,
+               libavahi-client-dev,
+               libavahi-gobject-dev,
+               libgstreamer1.0-dev,
+               libgstreamer-plugins-base1.0-dev,
+               libgstrtspserver-1.0-dev,
+               libgtk-3-dev,
+               libnm-dev,
+               libpulse-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/linuxdeepin/deepin-network-displays
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: deepin-network-displays
+Architecture: any
+Depends: ${shlibs:Depends},
+         ${misc:Depends},
+         network-manager,
+         wpasupplicant,
+         gstreamer1.0-plugins-ugly,
+         gstreamer1.0-pipewire,
+         xdg-desktop-portal
+Recommends: gstreamer1.0-plugins-good
+Description: Miracast / Wi-Fi Display backend for DDE wireless casting
+ deepin-network-displays provides the
+ com.deepin.Cooperation.NetworkDisplay D-Bus daemon and its systemd user
+ unit, implementing Miracast / Wi-Fi Display sinks for the DDE
+ wireless-casting quick settings panel.

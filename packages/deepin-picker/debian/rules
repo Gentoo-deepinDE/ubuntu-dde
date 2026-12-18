@@ -1,0 +1,16 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	qmake6 deepin-picker.pro \
+		PREFIX=/usr \
+		BINDIR=/usr/bin \
+		ICONDIR=/usr/share/icons/hicolor/scalable/apps \
+		APPDIR=/usr/share/applications \
+		DSRDIR=/usr/share/deepin-picker \
+		DOCDIR=/usr/share/dman/deepin-picker
+
+override_dh_auto_install:
+	$(MAKE) INSTALL_ROOT="$(CURDIR)/debian/deepin-picker" install

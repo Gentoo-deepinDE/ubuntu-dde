@@ -1,0 +1,18 @@
+Source snapshot
+---------------
+This package uses the standalone source snapshot from
+
+  https://github.com/Gentoo-deepinDE/deepin-network-displays  (tag 0.90.5)
+
+sha256: 891e7c902906a8035d31d4debbc29739850cc010f377adfdbfd37e651eb936a4 (deepin-network-displays-0.90.5.tar.xz release asset)
+
+It contains upstream deepin-network-displays 0.90.5 (commit
+7005dba64ab562b3a87d79d321cc3a057390f55c) with the overlay patches
+already merged:
+
+  dde-base/deepin-network-displays/files/deepin-network-displays-0.90.5-install-paths.patch
+  dde-base/deepin-network-displays/files/deepin-network-displays-0.90.5-nm-setting-cast.patch
+
+The install-paths patch makes Meson honour the /usr prefix for misc/lib
+so the systemd user unit and service-trigger file land in /usr/lib.
+No Debian patch series is applied.

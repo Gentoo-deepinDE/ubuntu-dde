@@ -57,7 +57,10 @@ Depends: ${misc:Depends},
          gxde-ai-see,
          gxde-ai-controller,
          gxde-ai-core,
-         gxde-k9
+         gxde-k9,
+         deepin-picker,
+         deepin-echoflow,
+         deepin-network-displays
 Description: complete Deepin Desktop Environment for Ubuntu
  This metapackage provides the complete Ubuntu DDE desktop experience,
  analogous to the ubuntu-desktop and kubuntu-desktop metapackages.  It

@@ -1,3 +1,11 @@
+ubuntudde-desktop (6.3.10) resolute; urgency=medium
+
+  * Add the remaining Deepin applications and backend packages to the
+    complete desktop metapackage: deepin-picker, deepin-echoflow and
+    deepin-network-displays.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 18 Dec 2026 23:25:00 +0800
+
 ubuntudde-desktop (6.3.9) resolute; urgency=medium
 
   * Pull in the remaining Deepin and GXDE applications: deepin-voice-note,
