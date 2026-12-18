@@ -415,11 +415,6 @@ value 3; the three-island layout), is built into `dde-shell` 6.3.1-0ubuntu1:
 - The APT repository is republished from the locally rebuilt binaries; the
   source packages keep the same patch and snapshot rules as `dde-overlay`.
 
-### 2026-12-13
-
-- Rebuilt the desktop `dde-shell` package on the shared snapshot and
-  refreshed the APT repository with the tray, launcher and wallpaper fixes.
-
 ## Install
 
 ```sh
