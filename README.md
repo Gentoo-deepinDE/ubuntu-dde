@@ -1,7 +1,7 @@
 # ubuntu-dde
 
 Debian/Ubuntu packaging for the **Deepin 27 Desktop Environment (DDE)
-6.3.1.x** stack on Ubuntu 26.04 LTS (`resolute`).
+6.3.x** stack on Ubuntu 26.04 LTS (`resolute`).
 
 Packages are distributed from a signed APT repository hosted on this
 repository's GitHub Release assets. The old Launchpad PPA is no longer used;
@@ -24,7 +24,7 @@ https://github.com/Gentoo-deepinDE (for example `dde-api`).
 
 | Component | Choice |
 |---|---|
-| Release line | Deepin 27 community DDE 6.3.1.x |
+| Release line | Deepin 27 community DDE 6.3.x |
 | Distribution | Ubuntu 26.04 LTS (`resolute`) only |
 | Toolkit | Ubuntu archive Qt 6, DTK 6.7.57 |
 | X11 session | LightDM + `dde-session` + `dde-shell` + `deepin-kwin` |
