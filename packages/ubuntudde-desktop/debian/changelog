@@ -1,3 +1,12 @@
+ubuntudde-desktop (6.3.9) resolute; urgency=medium
+
+  * Pull in the remaining Deepin and GXDE applications: deepin-voice-note,
+    deepin-wallpapers-classic, com.deepin.gomoku, com.deepin.lianliankan,
+    libdeepin-ocr-plugin-manager, gxde-ai-see, gxde-ai-controller,
+    gxde-ai-core and gxde-k9.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 18 Dec 2026 22:35:00 +0800
+
 ubuntudde-desktop (6.3.8) resolute; urgency=medium
 
   * Pull in deepin-anything-dkms/server/index for the file index services

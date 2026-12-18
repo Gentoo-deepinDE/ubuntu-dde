@@ -1,11 +1,12 @@
 Source snapshot
 ---------------
-https://github.com/Gentoo-deepinDE/dde-tray-loader (tag 6.3.1)
+https://github.com/Gentoo-deepinDE/dde-tray-loader (tag 6.3.1-r1)
 
 Contains upstream dde-tray-loader 6.3.1 with the overlay tray patches
 already merged:
 - recursive DBusMenu layout loading
 - submenu alignment, retraction and popup geometry sync
+- eye-comfort-mode plugin load on Wayland (Treeland quick settings)
 - post-6.3.0 media/mail card sizing, remote-session switch-user hiding
   and submenu/action lifetime fixes
 

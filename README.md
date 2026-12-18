@@ -192,7 +192,36 @@ value 3; the three-island layout), is built into `dde-shell` 6.3.1-0ubuntu1:
   the libraw null-device guard; `dde-launchpad` depends on
   `libappstreamqt3`.
 
+### Treeland quick settings
+
+The Treeland quick-settings panel uses DDE D-Bus services and tray plugins
+provided by the standard packages:
+
+| Quick setting | Provider | Behavior |
+|---|---|---|
+| Brightness / color temperature | `dde-session` (`dde-treeland-display`) | Exports `org.deepin.dde.Display1` on the session bus (monitors, primary output, brightness and color temperature) for the Treeland session |
+| Eye comfort | `dde-tray-loader` (`libeye-comfort-mode.so`) | Loaded on Wayland/Treeland as well as X11; toggles the color-temperature filter through the control-center plugin |
+| Wireless casting | `dde-control-center` (`dde-wirelesscasting-plugin`) + `deepin-network-displays` (Gentoo backend) | Control-center built with `ENABLE_WIRELESS_CASTING=ON`; the panel lists `com.deepin.Cooperation.NetworkDisplay`; the plugin stays hidden upstream when the host lacks video encoders or Wi-Fi P2P |
+
 ## Recent updates (last five days)
+
+### 2026-12-18 — Quick-settings r1 sync and complete metapackage
+
+- `dde-session` 6.3.1-0ubuntu2: consume the `6.3.1-r1` snapshot and add
+  `dde-treeland-display`, exporting `org.deepin.dde.Display1` (monitors,
+  primary output, brightness and color temperature) for the quick-settings
+  panel under Treeland.
+- `dde-tray-loader` 6.3.1-0ubuntu2: consume the `6.3.1-r1` snapshot so the
+  eye-comfort-mode tray plugin loads on Wayland as well as X11.
+- `dde-control-center` 6.3.1-0ubuntu2: consume the `6.3.1-r1` snapshot with
+  the `WIRELESS_CASTING_ENABLED` guard typo fix and build with
+  `-DENABLE_WIRELESS_CASTING=ON`, producing the wireless-casting quick-panel
+  plugin cleanly instead of reusing stale build output.
+- `ubuntudde-desktop` 6.3.9: complete the metapackage with the remaining
+  Deepin and GXDE packages (`deepin-voice-note`, `deepin-wallpapers-classic`,
+  `com.deepin.gomoku`, `com.deepin.lianliankan`,
+  `libdeepin-ocr-plugin-manager`, `gxde-ai-see`, `gxde-ai-controller`,
+  `gxde-ai-core`, `gxde-k9`).
 
 ### 2026-12-18 — Deepin Voice Notes 6.6.10
 

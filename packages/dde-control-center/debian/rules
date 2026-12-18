@@ -8,7 +8,8 @@ override_dh_auto_configure:
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
 		-DBUILD_TESTING=OFF \
 		-DENABLE_WARNINGS_AS_ERRORS=OFF \
-		-DDISABLE_AUTHENTICATION=ON
+		-DDISABLE_AUTHENTICATION=ON \
+		-DENABLE_WIRELESS_CASTING=ON
 
 override_dh_shlibdeps:
 	dh_shlibdeps --dpkg-shlibdeps-params=--ignore-missing-info

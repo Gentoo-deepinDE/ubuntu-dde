@@ -48,7 +48,16 @@ Depends: ${misc:Depends},
          deepin-anything-dkms,
          deepin-anything-server,
          deepin-anything-index,
-         deepin-fcitx5configtool-plugin
+         deepin-fcitx5configtool-plugin,
+         deepin-voice-note,
+         deepin-wallpapers-classic,
+         com.deepin.gomoku,
+         com.deepin.lianliankan,
+         libdeepin-ocr-plugin-manager,
+         gxde-ai-see,
+         gxde-ai-controller,
+         gxde-ai-core,
+         gxde-k9
 Description: complete Deepin Desktop Environment for Ubuntu
  This metapackage provides the complete Ubuntu DDE desktop experience,
  analogous to the ubuntu-desktop and kubuntu-desktop metapackages.  It

@@ -1,3 +1,13 @@
+dde-control-center (6.3.1-0ubuntu2) resolute; urgency=medium
+
+  * Sync the 6.3.1-r1 shared snapshot with the wireless-casting build guard
+    typo fix (WIRELESS_CASTING_ENABLED).
+  * Build with -DENABLE_WIRELESS_CASTING=ON so dde-wirelesscasting-plugin
+    contains the network-display quick-panel plugin instead of a stale build
+    artifact.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 18 Dec 2026 19:22:00 +0800
+
 dde-control-center (6.3.1-0ubuntu1) resolute; urgency=medium
 
   * New upstream release 6.3.1 with the security-question helper.
