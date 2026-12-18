@@ -1,3 +1,11 @@
+dde-wlroots (0.20.2-0ubuntu4) resolute; urgency=medium
+
+  * Fix Wayland-to-XWayland drag-and-drop: do not send XdndLeave (or clear
+    the negotiated action) when wlr_drag clears focus after XdndDrop, which
+    could make X11 targets such as QQ cancel the drop.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Fri, 18 Dec 2026 09:10:00 +0800
+
 dde-wlroots (0.20.2-0ubuntu3) resolute; urgency=medium
 
   * Carry 02-dmabuf-allow-compressed-size.patch from the Gentoo overlay:

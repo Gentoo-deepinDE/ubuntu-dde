@@ -1,0 +1,21 @@
+--- a/xwayland/selection/dnd.c
++++ b/xwayland/selection/dnd.c
+@@ -285,6 +285,18 @@
+ 		focus = wlr_xwayland_surface_try_from_wlr_surface(drag->focus);
+ 	}
+ 
++	// After XdndDrop has been sent, wlr_drag clears its focus before emitting
++	// the destroy signal. Sending XdndLeave (or clearing the negotiated
++	// action) at this point races the target's drop handling and makes X11
++	// targets such as QQ cancel the drop. Just clear our drag focus and let
++	// drop_focus handle the pending XdndFinished.
++	if (drag->dropped && focus == NULL) {
++		wl_list_remove(&xwm->drag_focus_destroy.link);
++		wl_list_init(&xwm->drag_focus_destroy.link);
++		xwm->drag_focus = NULL;
++		return;
++	}
++
+ 	xwm_set_drag_focus(xwm, focus);
+ }
+ 

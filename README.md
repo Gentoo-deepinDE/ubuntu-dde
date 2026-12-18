@@ -214,6 +214,10 @@ value 3; the three-island layout), is built into `dde-shell` 6.3.1-0ubuntu1:
   shared snapshot: security-question password reset in the session shell and
   auth-type switching after password expiry, keeping the LightDM Qt 6
   visibility and greeter PAM fallback fixes.
+- `dde-wlroots` 0.20.2-0ubuntu4 and `treeland` 0.12.5-0ubuntu2 fix Wayland →
+  XWayland drag-and-drop (such as dragging files onto QQ under Treeland) by
+  not sending `XdndLeave`/clearing the negotiated action after `XdndDrop`;
+  treeland is rebuilt against the updated static wlroots.
 
 ### 2026-12-17 — Deepin 27 / DDE 6.3.1 sync
 

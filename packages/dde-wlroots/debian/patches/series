@@ -1,2 +1,3 @@
 01-wayland-124.patch
 02-dmabuf-allow-compressed-size.patch
+04-fix-xwayland-dnd-drop-leave.patch
