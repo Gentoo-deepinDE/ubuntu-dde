@@ -1,11 +1,12 @@
 Source snapshot
 ---------------
-https://github.com/Gentoo-deepinDE/dde-control-center (tag 6.3.1-r1)
+https://github.com/Gentoo-deepinDE/dde-control-center (tag 6.3.1-r2)
 
-sha256: 6ce77b0443949ec40d9f484929ac5270c96c3509567812945f2a5e19c7787eb9
+sha256: 19bdbc206934a211bac29a7ec75754f7538b382b1c10561622f9fab5b7cb1201
 
 Contains upstream dde-control-center 6.3.1 with every overlay patch
 already merged (Wobbly windows, fourth dock mode, Treeland/Wayland,
-system information, eye-comfort, Qt 6.10 build fixes and the
-wireless-casting build guard fix).  Patches remain
-in dde-overlay and are rebased there before a new snapshot is tagged.
+system information, eye-comfort, Qt 6.10 build fixes, the
+wireless-casting build guard fix and display-language changes syncing
+the regional format/area/LC_* settings).  Patches remain in dde-overlay
+and are rebased there before a new snapshot is tagged.

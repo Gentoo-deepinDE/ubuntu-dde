@@ -1,3 +1,13 @@
+dde-control-center (6.3.1-0ubuntu3) resolute; urgency=medium
+
+  * Consume the 6.3.1-r2 shared snapshot: changing the display language in
+    Control Center now also updates the default regional format, area,
+    date/time/numeric/currency formats and LC_* variables to match the new
+    language, so date and time widgets no longer stay in the previous
+    language's format.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 19 Dec 2026 11:20:00 +0800
+
 dde-control-center (6.3.1-0ubuntu2) resolute; urgency=medium
 
   * Sync the 6.3.1-r1 shared snapshot with the wireless-casting build guard

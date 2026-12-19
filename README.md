@@ -203,6 +203,24 @@ provided by the standard packages:
 | Eye comfort | `dde-tray-loader` (`libeye-comfort-mode.so`) | Loaded on Wayland/Treeland as well as X11; toggles the color-temperature filter through the control-center plugin |
 | Wireless casting | `dde-control-center` (`dde-wirelesscasting-plugin`) + `deepin-network-displays` | Control-center built with `ENABLE_WIRELESS_CASTING=ON`; the panel lists `com.deepin.Cooperation.NetworkDisplay`, provided on Ubuntu by the `deepin-network-displays` package in this repository; the plugin stays hidden upstream when the host lacks video encoders or Wi-Fi P2P |
 
+### Language and region switching
+
+Control Center keeps the display language and regional format consistent when
+a language is selected under **Time and date → Language and region**:
+
+| Setting | Storage | Behavior |
+|---|---|---|
+| Display language | `LANG` / `LANGUAGE` in `~/.config/locale.conf` and the Accounts user `Locale` property | Changes UI translations after the next login |
+| Regional format | DConfig `org.deepin.region-format` (`localeName`, `languageRegion`, `country`, date/time/numeric/currency formats, first day of week) | Read by the tray datetime plugin, calendar and Control Center |
+| `LC_*` categories | `~/.config/locale.conf` | Rewritten by `genLocale()` together with the regional format |
+| System default | `/etc/locale.conf` | Installer-wide default for system services and the greeter; per-user language changes do not overwrite it |
+
+`dde-control-center` 6.3.1-0ubuntu3 also updates the default regional format,
+area and `LC_*` entries to the matching region when the display language is
+changed, so selecting US English switches date/time formats to `en_US`
+instead of leaving the previous language's format active.  The regional
+format can still be customized independently afterwards.
+
 ### Deepin Picker, EchoFlow and network displays
 
 These Deepin applications are packaged from the shared
@@ -221,6 +239,17 @@ install-path and NetworkManager cast fixes merged.  EchoFlow records through
 `ubuntudde-desktop` 6.3.10 pulls in all three packages.
 
 ## Recent updates (last five days)
+
+### 2026-12-19 — Display language now syncs regional format
+
+- `dde-control-center` 6.3.1-0ubuntu3 consumes the `6.3.1-r2` shared
+  snapshot: selecting a new display language in Control Center → Time and
+  date → Language and region now also updates the default regional format,
+  area, date/time/numeric/currency formats and the `LC_*` entries in
+  `~/.config/locale.conf` to the matching region.  Previously only
+  `LANG`/`LANGUAGE` changed, so the dock datetime and other regional
+  formats could stay in the old language (for example showing Chinese
+  `上午 h:mm`/`yyyy/M/d` formats with a US English session).
 
 ### 2026-12-18 — Deepin Picker, EchoFlow, network displays and complete metapackage
 
@@ -464,24 +493,6 @@ install-path and NetworkManager cast fixes merged.  EchoFlow records through
   leaving the dock and launcher missing.
 - `dde-launchpad` 6.3.0-0ubuntu3 depends on `libappstreamqt3`, fixing the
   launcher applet failing to load its shared library.
-
-### 2026-12-14
-
-- Rebuilt the 2026-12-13 Fedora DDE Remix and official Deepin 6.3 drop for
-  Ubuntu 26.04: `dde-shell` 6.3.0-0ubuntu4, `dde-session-shell` 6.3.0,
-  `dde-session-ui` 6.1.0, `dde-services` 6.3.0, `dde-control-center`
-  6.3.0-0ubuntu3, `dde-file-manager` 6.6.13-0ubuntu6 (Wayland completer fix),
-  `dde-calendar` 6.6.13, `deepin-screensaver` 6.6.0,
-  `deepin-calculator` 6.6.1, `deepin-compressor` 6.5.43,
-  `deepin-pw-check` 6.1.0, `deepin-image-viewer` 6.1.7,
-  `deepin-icon-theme` 2026.12.10 and `deepin-desktop-theme` 1.2.0.
-- New `deepin-wallpapers-classic` 1.0 ships the historical Deepin 15/20/23
-  wallpapers and the UOS Home extras alongside the current set.
-- `dde-appearance` 6.3.0-0ubuntu5 normalizes stale font ids through
-  fontconfig at startup.
-- `deepin-reader` gains OFD support through the new `librofd-ffi` 0.4.0.
-- The APT repository is republished from the locally rebuilt binaries; the
-  source packages keep the same patch and snapshot rules as `dde-overlay`.
 
 ## Install
 
