@@ -240,8 +240,8 @@ install-path and NetworkManager cast fixes merged.  EchoFlow records through
 
 ### Deepin Terminal image display
 
-`deepin-terminal` 6.5.43-0ubuntu3 consumes the shared snapshot tag
-`6.5.43-r2` (no Debian patch series) and adds image display to the vendored
+`deepin-terminal` 6.5.43-0ubuntu4 consumes the shared snapshot tag
+`6.5.43-r3` (no Debian patch series) and adds image display to the vendored
 `terminalwidget` library:
 
 | Capability | Behavior |
@@ -252,8 +252,9 @@ install-path and NetworkManager cast fixes merged.  EchoFlow records through
 | Terminal queries | Primary DA advertises Sixel (`CSI ?62;1;4c`); `CSI 14t`/`16t`/`18t` report text-area pixels, cell pixels and character size; the PTY `winsize` carries `ws_xpixel`/`ws_ypixel` (updated on resize and font change) so `kitten icat` detects the window size |
 
 The snapshot merges the overlay patches `01-no-chardet.patch`,
-`02-terminal-graphics-protocols.patch` and
-`03-terminal-graphics-placement-stability.patch`; `libchardet-dev` and
+`02-terminal-graphics-protocols.patch`,
+`03-terminal-graphics-placement-stability.patch` and
+`04-terminal-graphics-keep-scrollback-placements.patch`; `libchardet-dev` and
 `libchardet1` are no longer needed by the package.
 
 Examples inside Deepin Terminal:
@@ -266,10 +267,10 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
 
 ## Recent updates (last five days)
 
-### 2026-12-19 — Deepin Terminal 6.5.43-0ubuntu3: Kitty graphics and Sixel
+### 2026-12-19 — Deepin Terminal 6.5.43-0ubuntu4: Kitty graphics and Sixel
 
-- `deepin-terminal` 6.5.43-0ubuntu3 consumes the shared snapshot tag
-  `6.5.43-r2`, adding Kitty graphics protocol (primary) and Sixel image
+- `deepin-terminal` 6.5.43-0ubuntu4 consumes the shared snapshot tag
+  `6.5.43-r3`, adding Kitty graphics protocol (primary) and Sixel image
   display in the vendored `terminalwidget`, with placements drawn below
   or above text, scrollback-aware scrolling, deletion and query replies,
   DA Sixel advertisement and `CSI 14t`/`16t`/`18t` plus PTY
@@ -280,6 +281,10 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
   image placements stay anchored across window resize and line reflow,
   and only scroll with the active scroll region, fixing images drifting
   relative to terminal text (including after insert/delete lines).
+- The `6.5.43-r3` snapshot adds `04-terminal-graphics-keep-scrollback-placements.patch`:
+  scrollback-anchored placements survive column reflow, so the first
+  image printed at shell startup is no longer dropped when the scrollbar
+  appears and reflows the terminal.
 - Verified with `kitty +kitten icat` (stream/file modes, chunked uploads,
   `--place`, `--z-index`), `viu`, ImageMagick Sixel output, window
   resize/reflow and scroll-region tests.
