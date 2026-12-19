@@ -2,17 +2,20 @@ Source snapshot
 ---------------
 This package uses the standalone source snapshot from
 
-  https://github.com/Gentoo-deepinDE/deepin-terminal  (tag 6.5.43-r1)
+  https://github.com/Gentoo-deepinDE/deepin-terminal  (tag 6.5.43-r2)
 
-sha256: 021e1da77718bab09b0fdb63ad7d9e10217d7bf012d130280590492f39833d85 (deepin-terminal-6.5.43-r1.tar.xz release asset)
+sha256: 2e65b177d4c776a11df2470153f829a891e3dab63dad236fcd42a2656d262064 (deepin-terminal-6.5.43-r2.tar.xz release asset)
 
 It contains upstream deepin-terminal 6.5.43 with the overlay patches already
 merged:
 
   dde-base/deepin-terminal/files/01-no-chardet.patch
   dde-base/deepin-terminal/files/02-terminal-graphics-protocols.patch
+  dde-base/deepin-terminal/files/03-terminal-graphics-placement-stability.patch
 
 The snapshot has no debian/ directory and the package applies no Debian patch
 series.  It adds Kitty graphics protocol and Sixel image display support in
 the vendored terminalwidget, with z-order/scrollback-aware placements, query
-replies and PTY pixel-size reporting, and builds without libchardet.
+replies and PTY pixel-size reporting; it keeps placements anchored across
+resize/reflow and constrained to active scroll regions, and builds without
+libchardet.

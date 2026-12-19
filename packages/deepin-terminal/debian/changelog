@@ -1,3 +1,12 @@
+deepin-terminal (6.5.43-0ubuntu3) resolute; urgency=medium
+
+  * Consume the 6.5.43-r2 shared snapshot: keep Kitty/Sixel image
+    placements anchored across window resize and line reflow, and limit
+    scrolling to the active scroll region so insert/delete lines and
+    DECSTBM no longer make images drift relative to terminal text.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 19 Dec 2026 14:40:00 +0800
+
 deepin-terminal (6.5.43-0ubuntu2) resolute; urgency=medium
 
   * Consume the 6.5.43-r1 shared snapshot: add Kitty graphics protocol and
