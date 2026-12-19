@@ -119,7 +119,7 @@ implemented for **both** compositors:
 
 ### GXDE AI See (“小埃同学”)
 
-`gxde-ai-see` 1.0.8~beta3-0ubuntu5 (with `gxde-ai-controller` and
+`gxde-ai-see` 1.0.8~beta3-0ubuntu7 (with `gxde-ai-controller` and
 `gxde-ai-core` 1.0.3~beta2) is the DTK 6 port of GXDE AI See
 (`Gentoo-deepinDE/gxde-ai-see`). It provides the always-available panel,
 portal/big bang, staging area, content factory, todo list and chat/tray,
@@ -129,8 +129,9 @@ plus the Java memory manager.
   on both X11 and Wayland/Treeland: the WM blur mask is disabled in
   `PortalPanel::updateBlur()` on both platforms because it caused display
   glitches on both.
-- The application, tray, portal desktop entry and Web UI use the new
-  rounded AI See logo (snapshot `1.0.8-beta3-dtk6-r2`).
+- The AI See application, tray and Web UI use the character-in-box logo,
+  while the 传送门 desktop entry uses its own dedicated portrait icon
+  (snapshot `1.0.8-beta3-dtk6-r4`).
 - The X11 portal fallback works even with no other open windows and excludes
   `dde-shell` desktop/dock surfaces from the window grid; the portal window
   grid uses larger tiles and elides long titles.
@@ -267,6 +268,14 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
 ```
 
 ## Recent updates (last five days)
+
+### 2026-12-20 — GXDE AI See portal icon
+
+- `gxde-ai-see` 1.0.8~beta3-0ubuntu7 consumes the `1.0.8-beta3-dtk6-r4`
+  snapshot: the AI See application, tray, favicon and Web UI icons use the
+  character-in-box logo (`67e9c0aad2d080588687b027442fb3b0.png`), while the
+  传送门 (`gxde-ai-see-portal.desktop`) entry keeps its dedicated
+  `gxde-ai-see-portal` hicolor icon set generated from the portrait image.
 
 ### 2026-12-19 — Deepin Terminal 6.5.43-0ubuntu5: Kitty graphics and Sixel
 
@@ -478,79 +487,6 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
   proxied through `treeland-sd` on the session bus, with native drop
   redirection and Qt Quick hover-leave suppression so drops reach the
   hovered window.
-
-### 2026-12-15
-
-- `treeland` 0.12.4-0ubuntu3 syncs Ubuntu to the treeland-enhanced 0.12.4
-  snapshot from the Gentoo overlay and carries the blur-region rectangle
-  cap fix (512 instead of 64, so the three rounded dock islands no longer
-  fall back to a bounding-box blur across the gaps), plus
-  `11-round-xwayland-undecorated-windows.patch` so managed frameless or
-  client-decorated X11 windows (such as QQ) get the compositor corner radius
-  even without a server-side decoration item, and
-  `12-round-undecorated-wayland-toplevels.patch` so undecorated Wayland
-  toplevels without client-side shadow margins (such as Clash Verge with
-  decorations disabled) are rounded as well. Rebuilt against the patched
-  `dde-wlroots` below so the bundled wlroots accepts compressed Intel Xe
-  DMA-BUFs.
-- `dde-wlroots` 0.20.2-0ubuntu3 syncs to the 0.20.2-9bb37ab snapshot (needed
-  by treeland 0.12.4 for `wlr_output_cursor_in_fence_supported`) with the
-  Wayland floor relaxed for Ubuntu 26.04's wayland 1.24 / wayland-protocols
-  1.47 and `02-dmabuf-allow-compressed-size.patch`. The wlroots
-  `lseek` stride * height check now only applies to linear or implicit
-  DMA-BUFs; with Intel Xe compressed modifiers on small buffers the GEM
-  allocation is smaller than stride * height, and rejecting the valid
-  Xwayland buffer produced a Wayland protocol error that exited Xwayland and
-  killed X11 clients such as QQ.
-- `dtkdeclarative` 6.7.56-0ubuntu5 carries the complete Gentoo overlay patch
-  set: per-region blur activation (`01-behind-window-blur-activate`),
-  Qt 6.12 palette/vulkan-header fixes and the null scene-graph guard.
-- `dde-default-settings` 1.0.2 installs its DConfig overrides under
-  `/usr/share/dsg/configs/overrides/` where dde-dconfig actually reads them,
-  restoring the Macaron theme, dock and XSettings defaults.
-- `dde-api` 6.3.0-0ubuntu4 installs the `LocaleHelper1` D-Bus systemd alias,
-  `deepin-api-tmpfiles.conf`, and moves the device polkit rule to
-  `/usr/share/polkit-1/rules.d`.
-- `deepin-compressor` 6.5.43-0ubuntu2 adds
-  `/etc/ld.so.conf.d/deepin-compressor.conf` for its plugin directory;
-  `deepin-kwin` 6.1.61-0ubuntu2 depends on `kglobalacceld` so
-  `dde-fakewm.service` can activate `plasma-kglobalaccel.service`;
-  `dtkdeclarative` 6.7.56-0ubuntu3 carries the null scene-graph context blur
-  guard.
-- `deepin-desktop` 6.3.1 adds `dde-calendar`,
-  `dde-wirelesscasting-plugin`, `deepin-theme-macaron` and
-  `deepin-xdgicon-convert`; `ubuntudde-desktop` 6.3.8 also pulls in the four
-  optional live wallpapers, `treeland-wayland-session`, `deepin-anything` and
-  `deepin-fcitx5configtool-plugin`.
-- New `deepin-anything` 7.1.3 (DKMS `vfs_monitor` module plus server and
-  D-Bus index services, built against the Ubuntu 7.0 kernel headers) and
-  `deepin-fcitx5configtool-plugin` 6.1.0.
-- `dde-daemon` 6.3.0-0ubuntu5 installs the polkit action files missing from
-  the Ubuntu source snapshot: `backlight-helper`, `display`, `airplane`,
-  `bluetooth`, `gesture`, `greeter`, `imageeffect`, `lockservice`,
-  `swapschedhelper`, `timedate` and `uadp`. Without the backlight policy
-  polkitd returned "Action org.deepin.dde.backlight-helper.doAction is not
-  registered" and the brightness slider had no effect.
-- `deepin-pw-check` 6.1.0-0ubuntu3 installs its polkit policy and depends on
-  `polkitd` instead of the removed `policykit-1` package name.
-- `dde-file-manager` 6.6.13-0ubuntu7 syncs the remaining desktop-plugin fixes
-  from the Gentoo overlay, including `04-wait-valid-screens.patch` so
-  ddplugin-core waits for valid screens before building the desktop frame
-  (fixes missing desktop context menu and wallpaper updates), plus the
-  centralized DPF event converter, executable trash script and
-  property-dialog helper fixes.
-- `dde-wallpaper` 1.0.0-0ubuntu2 no longer enables the static wallpaper helper
-  and masks it; the dde-shell desktop plugin owns the desktop background and
-  input, so the helper no longer swallows right-clicks.
-- `deepin-image-viewer` 6.1.7-0ubuntu2 restores the null-device guard in the
-  libraw QImageIOPlugin (`02-raw-plugin-null-device.patch` from the Gentoo
-  overlay). Without it `QImageReader::supportedImageFormats()` segfaults
-  inside `QImageIOPlugin::capabilities()`, which took down
-  `dde-file-manager`'s clipboard handler and crash-looped `dde-shell`,
-  leaving the dock and launcher missing.
-- `dde-launchpad` 6.3.0-0ubuntu3 depends on `libappstreamqt3`, fixing the
-  launcher applet failing to load its shared library.
-
 ## Install
 
 ```sh

@@ -1,3 +1,12 @@
+gxde-ai-see (1.0.8~beta3-0ubuntu7) resolute; urgency=medium
+
+  * Consume the 1.0.8-beta3-dtk6-r4 snapshot: use the character-in-box
+    logo for the GXDE AI See application, tray, favicon and Web UI icons,
+    while the 传送门 desktop entry uses its own dedicated
+    gxde-ai-see-portal hicolor icon set generated from the portrait image.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 20 Dec 2026 02:00:00 +0800
+
 gxde-ai-see (1.0.8~beta3-0ubuntu5) resolute; urgency=medium
 
   * Disable the portal panel/overview WM blur on Wayland/Treeland as well;
