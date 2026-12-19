@@ -1,3 +1,13 @@
+deepin-terminal (6.5.43-0ubuntu5) resolute; urgency=medium
+
+  * Consume the 6.5.43-r4 shared snapshot: map placement anchors through
+    scrollback reflow, record every line pushed to history when an image
+    scrolls the screen, clip image drawings to their placement cell
+    rectangle and the terminal grid, and scale placements with terminal
+    font size changes so Ctrl+wheel zoom resizes images with text.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sat, 19 Dec 2026 15:40:00 +0800
+
 deepin-terminal (6.5.43-0ubuntu4) resolute; urgency=medium
 
   * Consume the 6.5.43-r3 shared snapshot: keep scrollback-anchored

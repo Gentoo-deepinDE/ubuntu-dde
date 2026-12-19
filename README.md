@@ -240,21 +240,22 @@ install-path and NetworkManager cast fixes merged.  EchoFlow records through
 
 ### Deepin Terminal image display
 
-`deepin-terminal` 6.5.43-0ubuntu4 consumes the shared snapshot tag
-`6.5.43-r3` (no Debian patch series) and adds image display to the vendored
+`deepin-terminal` 6.5.43-0ubuntu5 consumes the shared snapshot tag
+`6.5.43-r4` (no Debian patch series) and adds image display to the vendored
 `terminalwidget` library:
 
 | Capability | Behavior |
 |---|---|
 | Kitty graphics protocol (primary) | APC `G` transmit/display/place/delete/query; chunked uploads (`m=1`/`m=0`), direct stream (`t=d`), temporary file (`t=t`) and regular file (`t=f`) media for RGB/RGBA/PNG (`f=24/32/100`), optional zlib (`o=z`), source rectangles and scaling (`x/y/w/h/c/r`), pixel offsets (`X/Y`), z-order (`z`, drawn below or above text), opacity (`A`), placement/image ids (`p/i/I`) and cursor policy (`C`) |
 | Sixel | DCS `q` parser with raster attributes, palette colors, `!` repeats and `$`/`-` movement; text written over a Sixel area clears it and Sixel placements scroll with the screen |
-| Scrollback and redraw | Placements track scrolling, including into scrollback, stay anchored across window resize and line reflow, and only move with the active scroll region (DECSTBM, insert/delete lines); clipped to dirty cells and redrawn below or above text |
+| Scrollback and redraw | Placements track scrolling, including into scrollback, stay anchored across window resize and line reflow and its scrollback history, and only move with the active scroll region (DECSTBM, insert/delete lines); drawings are clipped to their placement cell rectangle and the terminal grid, can be redrawn below or above text, and scale with terminal font size changes (including Ctrl+wheel zoom) |
 | Terminal queries | Primary DA advertises Sixel (`CSI ?62;1;4c`); `CSI 14t`/`16t`/`18t` report text-area pixels, cell pixels and character size; the PTY `winsize` carries `ws_xpixel`/`ws_ypixel` (updated on resize and font change) so `kitten icat` detects the window size |
 
 The snapshot merges the overlay patches `01-no-chardet.patch`,
 `02-terminal-graphics-protocols.patch`,
-`03-terminal-graphics-placement-stability.patch` and
-`04-terminal-graphics-keep-scrollback-placements.patch`; `libchardet-dev` and
+`03-terminal-graphics-placement-stability.patch`,
+`04-terminal-graphics-keep-scrollback-placements.patch` and
+`05-terminal-graphics-clip-and-zoom.patch`; `libchardet-dev` and
 `libchardet1` are no longer needed by the package.
 
 Examples inside Deepin Terminal:
@@ -267,10 +268,10 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
 
 ## Recent updates (last five days)
 
-### 2026-12-19 — Deepin Terminal 6.5.43-0ubuntu4: Kitty graphics and Sixel
+### 2026-12-19 — Deepin Terminal 6.5.43-0ubuntu5: Kitty graphics and Sixel
 
-- `deepin-terminal` 6.5.43-0ubuntu4 consumes the shared snapshot tag
-  `6.5.43-r3`, adding Kitty graphics protocol (primary) and Sixel image
+- `deepin-terminal` 6.5.43-0ubuntu5 consumes the shared snapshot tag
+  `6.5.43-r4`, adding Kitty graphics protocol (primary) and Sixel image
   display in the vendored `terminalwidget`, with placements drawn below
   or above text, scrollback-aware scrolling, deletion and query replies,
   DA Sixel advertisement and `CSI 14t`/`16t`/`18t` plus PTY
@@ -285,9 +286,16 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
   scrollback-anchored placements survive column reflow, so the first
   image printed at shell startup is no longer dropped when the scrollbar
   appears and reflows the terminal.
+- The `6.5.43-r4` snapshot adds `05-terminal-graphics-clip-and-zoom.patch`:
+  placement anchors are mapped through scrollback reflow, every history
+  line is recorded when a placement scrolls the screen, drawings are
+  clipped to their placement cell rectangle and the terminal grid, and
+  placements scale with terminal font size changes so Ctrl+wheel zoom
+  resizes images together with text.
 - Verified with `kitty +kitten icat` (stream/file modes, chunked uploads,
   `--place`, `--z-index`), `viu`, ImageMagick Sixel output, window
-  resize/reflow and scroll-region tests.
+  resize/reflow, scrollback reflow, placement bounds, Ctrl+wheel zoom
+  scaling and scroll-region tests.
 
 ### 2026-12-19 — Display language now syncs regional format
 

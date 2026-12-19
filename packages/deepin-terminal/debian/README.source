@@ -2,9 +2,9 @@ Source snapshot
 ---------------
 This package uses the standalone source snapshot from
 
-  https://github.com/Gentoo-deepinDE/deepin-terminal  (tag 6.5.43-r3)
+  https://github.com/Gentoo-deepinDE/deepin-terminal  (tag 6.5.43-r4)
 
-sha256: bed2fe9a6c1fb49eab0cbdcd79791401ffbc040941ccde47849bec4973ccb9b3 (deepin-terminal-6.5.43-r3.tar.xz release asset)
+sha256: abe8b0274ed319913fcc2d1cac2538ff0cd92e537bf2e881939977b8bd11d3e4 (deepin-terminal-6.5.43-r4.tar.xz release asset)
 
 It contains upstream deepin-terminal 6.5.43 with the overlay patches already
 merged:
@@ -13,10 +13,13 @@ merged:
   dde-base/deepin-terminal/files/02-terminal-graphics-protocols.patch
   dde-base/deepin-terminal/files/03-terminal-graphics-placement-stability.patch
   dde-base/deepin-terminal/files/04-terminal-graphics-keep-scrollback-placements.patch
+  dde-base/deepin-terminal/files/05-terminal-graphics-clip-and-zoom.patch
 
 The snapshot has no debian/ directory and the package applies no Debian patch
 series.  It adds Kitty graphics protocol and Sixel image display support in
 the vendored terminalwidget, with z-order/scrollback-aware placements, query
 replies and PTY pixel-size reporting; it keeps placements anchored across
-resize/reflow and constrained to active scroll regions, keeps scrollback
-placements during column reflow, and builds without libchardet.
+resize/reflow and scrollback reflow and constrained to active scroll regions,
+clips drawings to the placement cell rectangle and terminal grid, scales
+images with terminal font size changes (Ctrl+wheel zoom), and builds without
+libchardet.
