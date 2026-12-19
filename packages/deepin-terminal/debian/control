@@ -23,7 +23,6 @@ Build-Depends: debhelper-compat (= 13),
                libglib2.0-dev,
                libsecret-1-dev,
                libxcb-ewmh-dev,
-               libchardet-dev,
                libuchardet-dev (>= 0.0.6),
                libicu-dev
 Standards-Version: 4.7.0
@@ -38,8 +37,7 @@ Depends: ${shlibs:Depends},
          ${misc:Depends},
          expect,
          zssh,
-         libuchardet0 (>= 0.0.6),
-         libchardet1
+         libuchardet0 (>= 0.0.6)
 Recommends: uos-reporter, deepin-event-log
 Description: terminal emulator for the Deepin desktop
  Deepin Terminal is an advanced terminal emulator with workspaces,

@@ -238,7 +238,45 @@ install-path and NetworkManager cast fixes merged.  EchoFlow records through
 `pw-record` from `pipewire-bin` and builds with `-DECHOFLOW_CPU_TARGET=x86-64-v3`.
 `ubuntudde-desktop` 6.3.10 pulls in all three packages.
 
+### Deepin Terminal image display
+
+`deepin-terminal` 6.5.43-0ubuntu2 consumes the shared snapshot tag
+`6.5.43-r1` (no Debian patch series) and adds image display to the vendored
+`terminalwidget` library:
+
+| Capability | Behavior |
+|---|---|
+| Kitty graphics protocol (primary) | APC `G` transmit/display/place/delete/query; chunked uploads (`m=1`/`m=0`), direct stream (`t=d`), temporary file (`t=t`) and regular file (`t=f`) media for RGB/RGBA/PNG (`f=24/32/100`), optional zlib (`o=z`), source rectangles and scaling (`x/y/w/h/c/r`), pixel offsets (`X/Y`), z-order (`z`, drawn below or above text), opacity (`A`), placement/image ids (`p/i/I`) and cursor policy (`C`) |
+| Sixel | DCS `q` parser with raster attributes, palette colors, `!` repeats and `$`/`-` movement; text written over a Sixel area clears it and Sixel placements scroll with the screen |
+| Scrollback and redraw | Placements track scrolling, including into scrollback, and are clipped to dirty cells and redrawn below or above text |
+| Terminal queries | Primary DA advertises Sixel (`CSI ?62;1;4c`); `CSI 14t`/`16t`/`18t` report text-area pixels, cell pixels and character size; the PTY `winsize` carries `ws_xpixel`/`ws_ypixel` (updated on resize and font change) so `kitten icat` detects the window size |
+
+The snapshot merges the overlay patches `01-no-chardet.patch` and
+`02-terminal-graphics-protocols.patch`; `libchardet-dev` and `libchardet1`
+are no longer needed by the package.
+
+Examples inside Deepin Terminal:
+
+```bash
+kitty +kitten icat ~/Pictures/example.png    # Kitty graphics protocol
+viu -h 20 ~/Pictures/example.png              # Kitty-capable image viewer
+magick ~/Pictures/example.png sixel:-         # Sixel output
+```
+
 ## Recent updates (last five days)
+
+### 2026-12-19 — Deepin Terminal 6.5.43-0ubuntu2: Kitty graphics and Sixel
+
+- `deepin-terminal` 6.5.43-0ubuntu2 consumes the shared snapshot tag
+  `6.5.43-r1`, adding Kitty graphics protocol (primary) and Sixel image
+  display in the vendored `terminalwidget`, with placements drawn below
+  or above text, scrollback-aware scrolling, deletion and query replies,
+  DA Sixel advertisement and `CSI 14t`/`16t`/`18t` plus PTY
+  `ws_xpixel`/`ws_ypixel` reporting for `kitten icat`. The snapshot
+  merges `01-no-chardet.patch`, so `libchardet-dev`/`libchardet1` were
+  dropped from the build and runtime dependencies.
+- Verified with `kitty +kitten icat` (stream/file modes, chunked uploads,
+  `--place`, `--z-index`), `viu` and ImageMagick Sixel output.
 
 ### 2026-12-19 — Display language now syncs regional format
 
