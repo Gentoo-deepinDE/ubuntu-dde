@@ -269,6 +269,15 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
 
 ## Recent updates (last five days)
 
+### 2026-12-20 — Current China administrative divisions in weather applet
+
+- `dde-shell-weather-plugin` 1.6.4-0ubuntu2 replaces the GeoNames-derived
+  China city database with current AreaCity administrative divisions (release
+  `2025.251231.260403`, updated 2026-04-03): obsolete names such as 垦利县,
+  文登市, 长岛县 and 蓬莱市 are replaced by 垦利区, 文登区 and 蓬莱区, with
+  current pinyin and centre coordinates. The generator and regression tests
+  are updated in the same patch.
+
 ### 2026-12-20 — Treeland 0.12.5-50, dde-wlroots 0.20.2-11 and GTK theme sync
 
 - `treeland` 0.12.5-0ubuntu3 consumes shared snapshot tag `0.12.5-r2`
