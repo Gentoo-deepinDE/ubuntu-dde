@@ -1,0 +1,106 @@
+Subject: [PATCH] GTK3: show the restore glyph on maximized windows
+
+GtkHeaderBar keeps the maximize button's CSS class when it switches to
+window-restore-symbolic. The theme hides that icon, so select the matching
+backgrounds using the maximized class on the window.
+
+--- a/deepin/gtk-3.0/gtk.css
++++ b/deepin/gtk-3.0/gtk.css
+@@ -4196,6 +4196,22 @@
+ .titlebar .button.titlebutton.maximize:active {
+     background-image: -gtk-scaled(url("assets/titlebutton-maximize-active.png"), url("assets/titlebutton-maximize-active@2x.png"));
+ }
++.maximized headerbar button.titlebutton.maximize,
++.maximized .titlebar .button.titlebutton.maximize {
++    background-image: -gtk-scaled(url("assets/unmaximize_normal.png"), url("assets/unmaximize_normal@2x.png"));
++}
++.maximized headerbar button.titlebutton.maximize:backdrop,
++.maximized .titlebar .button.titlebutton.maximize:backdrop {
++    background-image: -gtk-scaled(url("assets/unmaximize-normal-backdrop.png"), url("assets/unmaximize-normal-backdrop@2x.png"));
++}
++.maximized headerbar button.titlebutton.maximize:hover,
++.maximized .titlebar .button.titlebutton.maximize:hover {
++    background-image: -gtk-scaled(url("assets/unmaximize_hover.png"), url("assets/unmaximize_hover@2x.png"));
++}
++.maximized headerbar button.titlebutton.maximize:active,
++.maximized .titlebar .button.titlebutton.maximize:active {
++    background-image: -gtk-scaled(url("assets/unmaximize_press.png"), url("assets/unmaximize_press@2x.png"));
++}
+ headerbar button.titlebutton.minimize,
+ .titlebar .button.titlebutton.minimize {
+     background-image: -gtk-scaled(url("assets/titlebutton-minimize.png"), url("assets/titlebutton-minimize@2x.png"));
+--- a/deepin/gtk-3.0/gtk-dark.css
++++ b/deepin/gtk-3.0/gtk-dark.css
+@@ -4237,6 +4237,22 @@
+ .titlebar button.titlebutton.maximize:active {
+     background-image: -gtk-scaled(url("assets/titlebutton-maximize-active-dark.png"), url("assets/titlebutton-maximize-active-dark@2x.png"));
+ }
++.maximized headerbar button.titlebutton.maximize,
++.maximized .titlebar button.titlebutton.maximize {
++    background-image: -gtk-scaled(url("assets/unmaximize_normal-dark.png"), url("assets/unmaximize_normal-dark@2x.png"));
++}
++.maximized headerbar button.titlebutton.maximize:backdrop,
++.maximized .titlebar button.titlebutton.maximize:backdrop {
++    background-image: -gtk-scaled(url("assets/unmaximize-normal-backdrop-dark.png"), url("assets/unmaximize-normal-backdrop-dark@2x.png"));
++}
++.maximized headerbar button.titlebutton.maximize:hover,
++.maximized .titlebar button.titlebutton.maximize:hover {
++    background-image: -gtk-scaled(url("assets/unmaximize_hover-dark.png"), url("assets/unmaximize_hover-dark@2x.png"));
++}
++.maximized headerbar button.titlebutton.maximize:active,
++.maximized .titlebar button.titlebutton.maximize:active {
++    background-image: -gtk-scaled(url("assets/unmaximize_press-dark.png"), url("assets/unmaximize_press-dark@2x.png"));
++}
+ headerbar button.titlebutton.minimize,
+ .titlebar button.titlebutton.minimize {
+     background-image: -gtk-scaled(url("assets/titlebutton-minimize-dark.png"), url("assets/titlebutton-minimize-dark@2x.png"));
+--- a/deepin-dark/gtk-3.0/gtk.css
++++ b/deepin-dark/gtk-3.0/gtk.css
+@@ -4213,6 +4213,22 @@
+ .titlebar .button.titlebutton.maximize:active {
+     background-image: -gtk-scaled(url("assets/titlebutton-maximize-active-dark.png"), url("assets/titlebutton-maximize-active-dark@2x.png"));
+ }
++.maximized headerbar button.titlebutton.maximize,
++.maximized .titlebar .button.titlebutton.maximize {
++    background-image: -gtk-scaled(url("assets/unmaximize_normal-dark.png"), url("assets/unmaximize_normal-dark@2x.png"));
++}
++.maximized headerbar button.titlebutton.maximize:backdrop,
++.maximized .titlebar .button.titlebutton.maximize:backdrop {
++    background-image: -gtk-scaled(url("assets/unmaximize-normal-backdrop-dark.png"), url("assets/unmaximize-normal-backdrop-dark@2x.png"));
++}
++.maximized headerbar button.titlebutton.maximize:hover,
++.maximized .titlebar .button.titlebutton.maximize:hover {
++    background-image: -gtk-scaled(url("assets/unmaximize_hover-dark.png"), url("assets/unmaximize_hover-dark@2x.png"));
++}
++.maximized headerbar button.titlebutton.maximize:active,
++.maximized .titlebar .button.titlebutton.maximize:active {
++    background-image: -gtk-scaled(url("assets/unmaximize_press-dark.png"), url("assets/unmaximize_press-dark@2x.png"));
++}
+ headerbar button.titlebutton.minimize,
+ .titlebar .button.titlebutton.minimize {
+     background-image: -gtk-scaled(url("assets/titlebutton-minimize-dark.png"), url("assets/titlebutton-minimize-dark@2x.png"));
+--- a/deepin-dark/gtk-3.0/gtk-dark.css
++++ b/deepin-dark/gtk-3.0/gtk-dark.css
+@@ -4209,6 +4209,22 @@
+ .titlebar button.titlebutton.maximize:active {
+     background-image: -gtk-scaled(url("assets/titlebutton-maximize-active-dark.png"), url("assets/titlebutton-maximize-active-dark@2x.png"));
+ }
++.maximized headerbar button.titlebutton.maximize,
++.maximized .titlebar button.titlebutton.maximize {
++    background-image: -gtk-scaled(url("assets/unmaximize_normal-dark.png"), url("assets/unmaximize_normal-dark@2x.png"));
++}
++.maximized headerbar button.titlebutton.maximize:backdrop,
++.maximized .titlebar button.titlebutton.maximize:backdrop {
++    background-image: -gtk-scaled(url("assets/unmaximize-normal-backdrop-dark.png"), url("assets/unmaximize-normal-backdrop-dark@2x.png"));
++}
++.maximized headerbar button.titlebutton.maximize:hover,
++.maximized .titlebar button.titlebutton.maximize:hover {
++    background-image: -gtk-scaled(url("assets/unmaximize_hover-dark.png"), url("assets/unmaximize_hover-dark@2x.png"));
++}
++.maximized headerbar button.titlebutton.maximize:active,
++.maximized .titlebar button.titlebutton.maximize:active {
++    background-image: -gtk-scaled(url("assets/unmaximize_press-dark.png"), url("assets/unmaximize_press-dark@2x.png"));
++}
+ headerbar button.titlebutton.minimize,
+ .titlebar button.titlebutton.minimize {
+     background-image: -gtk-scaled(url("assets/titlebutton-minimize-dark.png"), url("assets/titlebutton-minimize-dark@2x.png"));

@@ -28,8 +28,8 @@ over.
 | dde-session-shell | https://github.com/Gentoo-deepinDE/dde-session-shell | `6.3.1` | security-question reset/auth switching, LightDM Qt 6 and greeter PAM fallback fixes merged |
 | dde-session-ui | https://github.com/Gentoo-deepinDE/dde-session-ui | `6.1.0-r2` | tests disabled and Qt6 GuiPrivate lookup fixed |
 | dde-services | https://github.com/Gentoo-deepinDE/dde-services | `6.3.1` | Fedora Remix snapshot with GlobalShortcuts duplicate-trigger fix |
-| treeland | https://github.com/Gentoo-deepinDE/treeland | `0.12.5` | release asset: upstream 0.12.5 on Fedora enhanced base with the overlay patch series merged |
-| dde-wlroots | https://github.com/Gentoo-deepinDE/dde-wlroots | `0.20.2-9bb37ab` | release asset: enhanced 9bb37ab with the overlay patches merged |
+| treeland | https://github.com/Gentoo-deepinDE/treeland | `0.12.5-r2` | release asset: Fedora enhanced release 50 (`5650caf`) with the overlay window-effect, portal, close-shatter and avoidance patches merged |
+| dde-wlroots | https://github.com/Gentoo-deepinDE/dde-wlroots | `0.20.2-ca4ef69` | release asset: enhanced `ca4ef69` (0.20.2-11) with the overlay Wayland/pixman floors and functional fixes merged |
 | deepin-wallpapers-classic | https://github.com/Gentoo-deepinDE/deepin-wallpapers-classic | `1.0` | historical Deepin 15/20/23 and UOS Home wallpapers |
 | deepin-service-manager | https://github.com/Gentoo-deepinDE/deepin-service-manager | `6.3.1` | neutral snapshot |
 | dde-application-manager | https://github.com/Gentoo-deepinDE/dde-application-manager | `6.3.1` | neutral snapshot |

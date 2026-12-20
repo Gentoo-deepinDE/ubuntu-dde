@@ -1,3 +1,16 @@
+dde-wlroots (0.20.2-0ubuntu5) resolute; urgency=medium
+
+  * Update to the shared dde-wlroots-enhanced ca4ef69 snapshot (Fedora DDE
+    0.20.2-11), rebased onto linuxdeepin/dde-wlroots eefd0ce (Debian
+    0.20.2.3): _NET_WM_STATE clearing, ext-image-copy-capture/screencopy
+    pause/resume support, and per-client output mode publication when a
+    head is re-enabled or gains a mode.
+  * The snapshot merges the pixman/Wayland floor relaxations, printf pnpids
+    generator, compressed DMA-BUF bounds fix and Wayland-to-XWayland DnD
+    fix; drop the separate Ubuntu patch queue.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 20 Dec 2026 13:35:00 +0800
+
 dde-wlroots (0.20.2-0ubuntu4) resolute; urgency=medium
 
   * Fix Wayland-to-XWayland drag-and-drop: do not send XdndLeave (or clear

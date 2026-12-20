@@ -269,6 +269,31 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
 
 ## Recent updates (last five days)
 
+### 2026-12-20 — Treeland 0.12.5-50, dde-wlroots 0.20.2-11 and GTK theme sync
+
+- `treeland` 0.12.5-0ubuntu3 consumes shared snapshot tag `0.12.5-r2`
+  (Fedora DDE Remix treeland-enhanced release 50, `5650caf`, upstream 0.12.5
+  master `596e8d214`): partial Qt Quick damage redraws on GLES2 and Vulkan
+  (`WAYLIB_DAMAGE=off` forces full redraw), the enhanced Vulkan backend and
+  automatic Vulkan → GLES2 → Pixman renderer selection (NVIDIA devices with
+  Vulkan API below 1.3 are skipped unless the backend is selected explicitly),
+  per-output damage history and mirror/layout rollback fixes, the backlight
+  udev helper/rules, and opt-in prelaunch splash. The overlay window-effect,
+  GXDE AI See portal, close-shatter and window-avoidance/slide-planner patches
+  are rebased onto the new base. Ubuntu 26.04's Qt 6.10.2 automatically
+  disables the Vulkan renderer and uses GLES2/Pixman; Qt >= 6.11 builds can
+  enable Vulkan.
+- `dde-wlroots` 0.20.2-0ubuntu5 consumes shared snapshot tag `0.20.2-ca4ef69`
+  (Fedora release 11, rebased onto linuxdeepin/dde-wlroots `eefd0ce` /
+  Debian 0.20.2.3), adding `_NET_WM_STATE` clearing,
+  ext-image-copy-capture/screencopy pause/resume support and per-client output
+  mode publication when a re-enabled head gains modes. The snapshot merges
+  the Wayland/pixman floor relaxations, printf pnpids generator, compressed
+  DMA-BUF bounds fix and Wayland-to-XWayland DnD fix, so the separate Ubuntu
+  patch queue is removed.
+- `deepin-gtk-theme` 25.3.7-0ubuntu2 adds the Fedora 25.3.7-4 patch showing
+  the restore glyph on maximized GTK 3 windows in the light and dark themes.
+
 ### 2026-12-20 — GXDE AI See portal icon
 
 - `gxde-ai-see` 1.0.8~beta3-0ubuntu7 consumes the `1.0.8-beta3-dtk6-r4`
