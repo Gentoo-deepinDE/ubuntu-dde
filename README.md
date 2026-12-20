@@ -269,6 +269,22 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
 
 ## Recent updates (last five days)
 
+### 2026-12-20 — Launcher scrolling, sorting modes and Launcher settings page
+
+- `dde-launchpad` 6.3.1-0ubuntu2 consumes the `6.3.1-r1` shared snapshot.
+  Fullscreen mode now has a settings popup and DConfig-backed scroll direction
+  (`fullscreenVerticalScroll`) and sorting mode (`fullscreenSortMode`):
+  vertical mode is one continuous scrolling page with optional pinyin/Latin
+  first-letter grouping (large letters aligned with each group's first row),
+  while horizontal paged mode adds an exclusive category grouping mode with
+  category titles and per-type pages. Custom mode keeps the plain continuous
+  layout without letters. Includes zh_CN, zh_HK and zh_TW translations.
+- `dde-control-center` 6.3.1-0ubuntu4 consumes the `6.3.1-r3` shared snapshot
+  and adds a dedicated Launcher settings category with the same fullscreen
+  scroll and sort options plus windowed sorting; changes are hot-reloaded via
+  DConfig. Both packages also carry the launcher account avatar and username
+  in the windowed bottom bar and fullscreen header.
+
 ### 2026-12-20 — Current China administrative divisions in weather applet
 
 - `dde-shell-weather-plugin` 1.6.4-0ubuntu2 replaces the GeoNames-derived

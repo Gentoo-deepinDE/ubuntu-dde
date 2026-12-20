@@ -1,3 +1,13 @@
+dde-control-center (6.3.1-0ubuntu4) resolute; urgency=medium
+
+  * Consume the 6.3.1-r3 shared snapshot: add a dedicated Launcher category
+    with fullscreen scroll direction, fullscreen sorting (alphabetical with
+    letters for vertical scrolling and category grouping for horizontal
+    paging) and windowed sorting settings, hot-reloaded through the launchpad
+    DConfig keys. Include zh_CN, zh_HK and zh_TW translations.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 20 Dec 2026 23:40:00 +0800
+
 dde-control-center (6.3.1-0ubuntu3) resolute; urgency=medium
 
   * Consume the 6.3.1-r2 shared snapshot: changing the display language in

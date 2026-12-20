@@ -21,7 +21,7 @@ over.
 | deepin-pw-check | https://github.com/Gentoo-deepinDE/deepin-pw-check | `6.0.13` | Go vendor + cracklib API detection |
 | dde-appearance | https://github.com/Gentoo-deepinDE/dde-appearance | `6.3.1` | GTK/Wayland and DTK theme patches merged |
 | dde-shell | https://github.com/Gentoo-deepinDE/dde-shell | `6.3.1` | Fedora fix/crash base with three-island dock, notification, layer-shell and tray patches merged |
-| dde-control-center | https://github.com/Gentoo-deepinDE/dde-control-center | `6.3.1` | Wobbly, dock mode, Treeland font-state, window-effect and avoidance switches merged |
+| dde-control-center | https://github.com/Gentoo-deepinDE/dde-control-center | `6.3.1-r3` | Wobbly, dock mode, Treeland font-state, window-effect and avoidance switches, regional-format sync and Launcher settings page merged |
 | dtkcore | https://github.com/Gentoo-deepinDE/dtkcore | `6.7.56` | DTK core, neutral snapshot |
 | dtkgui | https://github.com/Gentoo-deepinDE/dtkgui | `6.7.56` | DTK GUI, neutral snapshot |
 | dtkwidget | https://github.com/Gentoo-deepinDE/dtkwidget | `6.7.56` | DTK widget, neutral snapshot |
@@ -37,7 +37,7 @@ over.
 | dde-network-core | https://github.com/Gentoo-deepinDE/dde-network-core | `6.3.1` | neutral snapshot with the stock-NM compat layer and dock Wayland private-module fix |
 | dde-tray-loader | https://github.com/Gentoo-deepinDE/dde-tray-loader | `6.3.1` | clock, start-limit, system-monitor, translucency and DBusMenu/submenu patches merged |
 | dde-file-manager | https://github.com/Gentoo-deepinDE/dde-file-manager | `6.6.16` | event-converter, valid-screen retry, property-dialog and Wayland completer fixes merged |
-| dde-launchpad | https://github.com/Gentoo-deepinDE/dde-launchpad | `6.3.1` | neutral snapshot |
+| dde-launchpad | https://github.com/Gentoo-deepinDE/dde-launchpad | `6.3.1-r1` | account avatar/username, fullscreen continuous vertical scroll, first-letter groups and horizontal category pages |
 | deepin-voice-note | https://github.com/Gentoo-deepinDE/deepin-voice-note | `6.6.10` | release asset: upstream 6.6.10 with Qt 6 / DTK 6 port fixes and libdmr backend |
 
 Packages without a downstream patch series may use the upstream release

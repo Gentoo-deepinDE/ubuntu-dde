@@ -1,3 +1,17 @@
+dde-launchpad (6.3.1-0ubuntu2) resolute; urgency=medium
+
+  * Consume the 6.3.1-r1 shared snapshot: show the account avatar and
+    username in the windowed bottom bar and fullscreen header, and add
+    fullscreen scroll direction and sorting settings backed by DConfig keys
+    fullscreenVerticalScroll and fullscreenSortMode.
+  * Vertical mode scrolls as one continuous page; its optional first-letter
+    sort groups apps and folders by pinyin/Latin initial with large aligned
+    section letters. Horizontal paged mode adds an exclusive category sort
+    with category titles and per-type pages. Add zh_CN/zh_HK/zh_TW
+    translations for the new strings.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 20 Dec 2026 23:40:00 +0800
+
 dde-launchpad (6.3.1-0ubuntu1) resolute; urgency=medium
 
   * New upstream release 6.3.1 with frequently-used pinning and recommendation controls and translation updates.
