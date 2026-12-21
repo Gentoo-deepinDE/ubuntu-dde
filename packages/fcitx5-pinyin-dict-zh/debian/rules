@@ -1,0 +1,8 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_install:
+	install -d debian/fcitx5-pinyin-dict-zh/usr/share/fcitx5/pinyin/dictionaries
+	install -m 0644 data/*.dict debian/fcitx5-pinyin-dict-zh/usr/share/fcitx5/pinyin/dictionaries/

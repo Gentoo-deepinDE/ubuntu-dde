@@ -1,0 +1,24 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: fcitx5-pinyin-dict-zh
+Source: https://github.com/felixonmars/fcitx5-pinyin-zhwiki
+        https://www.debuggerx.com/2023/09/20/fcitx5-customizer/
+Comment: zhwiki.dict is the Chinese Wikipedia dictionary for Fcitx5 Pinyin
+ from fcitx5-pinyin-zhwiki (CC BY-SA 3.0). The ten selected Sogou cell
+ dictionaries were downloaded from pinyin.sogou.com with the dictionary IDs
+ used by DebuggerX's fcitx5_customizer (15127, 15128, 2, 15126, 15117,
+ 15118, 15149, 15125, 22421, 15130) and converted to Fcitx5 .dict format
+ with scel2org5 and libime_pinyindict. They are distributed for personal
+ input-method use with attribution to Sogou.
+
+Files: zhwiki.dict
+Copyright: Wikipedia contributors
+           2018-2023 Felix Yan
+License: CC-BY-SA-3.0
+
+Files: *Sogou*
+Copyright: Sogou.com contributors
+License: Sogou-Cell-Dictionary
+ The Sogou cell dictionaries are community-contributed Sogou Pinyin
+ dictionary files distributed on pinyin.sogou.com/dict for use with Sogou
+ and compatible input methods. No separate license text was published with
+ the downloaded files.

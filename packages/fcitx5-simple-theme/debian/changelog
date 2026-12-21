@@ -1,0 +1,6 @@
+fcitx5-simple-theme (0.1.0-0ubuntu1) resolute; urgency=medium
+
+  * Initial Ubuntu packaging for Ubuntu 26.04.
+  * Ship the Simple-dark and Simple-white Fcitx5 themes.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Mon, 21 Dec 2026 10:45:00 +0800

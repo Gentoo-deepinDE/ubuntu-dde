@@ -1,0 +1,20 @@
+Source: fcitx5-pinyin-dict-zh
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://www.debuggerx.com/2023/09/20/fcitx5-customizer/
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: fcitx5-pinyin-dict-zh
+Architecture: all
+Depends: ${misc:Depends}
+Recommends: fcitx5-pinyin
+Description: Chinese dictionary collection for Fcitx5 Pinyin
+ This package installs the Chinese Wikipedia dictionary and ten selected
+ Sogou cell dictionaries (finance, law, classical poetry, mechanical,
+ computer, architecture, agriculture, medicine, government and Chinese
+ history) for system-wide use by Fcitx5 Pinyin.

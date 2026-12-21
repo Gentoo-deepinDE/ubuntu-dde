@@ -269,6 +269,19 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
 
 ## Recent updates (last five days)
 
+### 2026-12-21 — Fcitx5 Simple themes, dictionaries and metapackage fix
+
+- New `fcitx5-simple-theme` 0.1.0-0ubuntu1 package provides only the Simple
+  series Fcitx5 input-panel themes (`Simple-dark` and `Simple-white`) in
+  `/usr/share/fcitx5/themes`.
+- New `fcitx5-pinyin-dict-zh` 2026.12.21-0ubuntu1 package installs
+  `zhwiki.dict` and ten selected Sogou cell dictionaries (finance, law,
+  classical poetry, mechanical, computer, architecture, agriculture,
+  medicine, government and Chinese history) system-wide for Fcitx5 Pinyin.
+- `deepin-desktop` 6.3.2 drops the stale `dde-file-manager-dock-plugin`
+  dependency: `dde-desktop` 6.6.16 now ships the folder-provider shell
+  plugin, and the old 6.6.13 package conflicted with it on upgrade/install.
+
 ### 2026-12-20 — Launcher scrolling, sorting modes and Launcher settings page
 
 - `dde-launchpad` 6.3.1-0ubuntu2 consumes the `6.3.1-r1` shared snapshot.
@@ -479,64 +492,6 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
   hover-edge activation and XIO teardown guard.
 - `deepin-image-viewer` 6.1.9-0ubuntu1 syncs the latest official release.
 
-### 2026-12-16
-
-- `deepin-kwin` 6.1.61-0ubuntu3, `treeland` 0.12.4-0ubuntu5 and
-  `dde-control-center` 6.3.0-0ubuntu5 add window avoidance and slide effects
-  for normal windows on the same output. **Tiling-like avoidance** (not
-  window tiling: no tiling/maximize state changes and no saved layout) is
-  built on *collision push*: collision push pushes overlapping windows
-  during interactive move/resize, restoring them when the dragged window
-  moves away and keeping them in place on commit; *stacked window avoidance*
-  depends on collision push and slides only the windows stacked above a
-  raised window aside with a fast critically damped spring and leaves them
-  there while the foreground window stays still.
-- A separate **Slide Effects** section provides mutually exclusive *slide
-  front* (back-to-front) and *slide back* (front-to-back) modes using KWin
-  Slide Back geometry (20 px gap, nearest side) with a quick continuous
-  out-and-back animation; slide front/back and stacked avoidance keep
-  windows inside the work area and avoid other normal windows, and slide
-  effects are mutually exclusive with both avoidance switches. Control
-  Center groups the avoidance switches under a subpage with a master switch
-  (collision push first) and ships translations for every locale. Treeland
-  matches the active workspace by workspace ID and
-  `15-disable-blur-during-close-shatter.patch` removes the leftover blurred
-  backdrop during the close-shatter effect.
-- New `gxde-ai-core` 1.0.3~beta2-0ubuntu1 and `gxde-ai-see`
-  1.0.8~beta3-0ubuntu1 packages: GXDE AI Core plus the DTK 6 port of GXDE
-  AI See from `Gentoo-deepinDE/gxde-ai-see` tag `1.0.8-beta3-dtk6`. The UI is
-  ported from GXTK 7 / GxdeBerneseQt6 / dtk2widget to DTK 6
-  (`org.deepin.dtk`, `D.DialogWindow`, `D.ApplicationWindow`, `D.TitleBar`,
-  `dtk6widget`, `DPlatformHandle`); the Java memory manager is built in
-  runtime mode with OpenJDK 21 and no GraalVM download. With thanks to the
-  GXDE OS Team, whose GXDE desktop is a community Qt 6 implementation of the
-  classic Deepin 15 (DDE 15) experience.
-- Official Deepin/DTK sync (all built and installed in the build chroot):
-  `dtkcommon`, `dtklog`, `dtkcore`, `dtkgui`, `dtkwidget`,
-  `dtkdeclarative`, `dde-qtplatform-plugins`, `deepin-qt6integration`
-  6.7.57, `deepin-desktop-base` 2026.12.10, `dde-file-manager` 6.6.15,
-  `deepin-camera` 6.5.52, `deepin-system-monitor` 6.5.53,
-  `deepin-album` 6.0.72, `deepin-reader` 6.6.7 and
-  `deepin-image-viewer` 6.1.8 (`deepin-album` carries
-  `01-ffmpeg8-chlayout.patch`; obsolete image-viewer and system-monitor
-  patches were dropped).
-- `deepin-camera` 6.5.52-0ubuntu1 carries the same five overlay patches for
-  CMake 4, FFmpeg 8 removed symbols (without linking libavcodec), C23
-  prototypes, `FF_PROFILE_*` aliases and `AVChannelLayout` plus
-  `va/va_x11.h`.
-- `dde-qtplatform-plugins` 6.7.57-0ubuntu1 uses an augmented orig tarball
-  that vendors the Qt 6.10.2 xcb private headers under
-  `xcb/libqt6xcbqpa-dev/6.10.2`; see `debian/README.source` in that package.
-- `dde-control-center` 6.3.0-0ubuntu4 adds `10-window-effect-switches.patch`:
-  Treeland effect switches for drag translucency, Wobbly Windows and close
-  shatter, X11 `fallapart` load/unload, QML switch page and
-  zh_CN/zh_TW/zh_HK translations.
-- `treeland` 0.12.4-0ubuntu4 carries the updated
-  `13-window-effects-and-gxde-portal.patch`: drag translucency, Wobbly
-  Windows, close shatter and the GXDE AI See portal (`org.gxde.Portal`)
-  proxied through `treeland-sd` on the session bus, with native drop
-  redirection and Qt Quick hover-leave suppression so drops reach the
-  hovered window.
 ## Install
 
 ```sh

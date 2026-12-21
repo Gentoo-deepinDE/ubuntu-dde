@@ -1,0 +1,18 @@
+Source: fcitx5-simple-theme
+Section: utils
+Priority: optional
+Maintainer: Up-Inhalchu <wang2020aa@outlook.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/Beriholic/fcitx5-simple-theme
+Vcs-Browser: https://github.com/Gentoo-deepinDE/ubuntu-dde
+Vcs-Git: https://github.com/Gentoo-deepinDE/ubuntu-dde.git
+
+Package: fcitx5-simple-theme
+Architecture: all
+Depends: ${misc:Depends}
+Suggests: fcitx5
+Description: Simple dark and white themes for Fcitx5
+ This package provides the Simple-dark and Simple-white input panel themes
+ for the Fcitx5 input method framework.

@@ -1,0 +1,9 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_install:
+	install -d debian/fcitx5-simple-theme/usr/share/fcitx5/themes
+	cp -a data/fcitx5/themes/Simple-dark debian/fcitx5-simple-theme/usr/share/fcitx5/themes/
+	cp -a data/fcitx5/themes/Simple-white debian/fcitx5-simple-theme/usr/share/fcitx5/themes/

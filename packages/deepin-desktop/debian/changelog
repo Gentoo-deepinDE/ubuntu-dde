@@ -1,3 +1,10 @@
+deepin-desktop (6.3.2) resolute; urgency=medium
+
+  * Drop the stale dde-file-manager-dock-plugin dependency; dde-desktop
+    6.6.16 now ships the folder-provider shell plugin itself.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Mon, 21 Dec 2026 11:05:00 +0800
+
 deepin-desktop (6.3.1) resolute; urgency=medium
 
   * Pull in dde-calendar, dde-wirelesscasting-plugin, deepin-theme-macaron
