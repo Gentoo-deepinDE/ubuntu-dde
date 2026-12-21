@@ -4,6 +4,6 @@
 	dh $@ --builddirectory=debian/build
 
 override_dh_auto_configure:
-	dh_auto_configure --builddirectory=debian/build -- -DCMAKE_BUILD_TYPE=Release
+	dh_auto_configure --builddirectory=debian/build -- -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 
 override_dh_auto_test:

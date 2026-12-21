@@ -269,6 +269,22 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
 
 ## Recent updates (last five days)
 
+### 2026-12-21 — Weather applet: offline world city search and coordinate entry
+
+- `dde-shell-weather-plugin` 1.6.4-0ubuntu3 syncs upstream main `4546bd0`.
+  The previously local China administrative divisions change and the new
+  localized location picker are both merged upstream, so the Ubuntu patch
+  series is dropped.
+- The location dialog now supports automatic location, manual city search and
+  separate latitude/longitude coordinate entry. Manual search uses the built-in
+  offline world city database (capitals, first-level administrative seats,
+  cities with 100k+ population and cities with localized names), displays names
+  in the current UI language, and allows editing the display name without
+  changing coordinates. It does not require OpenCC, external translation
+  commands or runtime translation APIs.
+- The China city database keeps the current AreaCity administrative divisions
+  merged from pull request #2.
+
 ### 2026-12-21 — Fcitx5 Simple themes, dictionaries and metapackage fix
 
 - New `fcitx5-simple-theme` 0.1.0-0ubuntu1 package provides only the Simple
