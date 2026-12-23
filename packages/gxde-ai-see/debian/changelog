@@ -1,3 +1,11 @@
+gxde-ai-see (1.0.8~beta3-0ubuntu8) resolute; urgency=medium
+
+  * Fix the settings dialog transparent background (behind-window blur is
+    unavailable with Treeland portal blur disabled) and pin the settings
+    navigation column so the content pane keeps its width.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Wed, 23 Dec 2026 11:50:00 +0800
+
 gxde-ai-see (1.0.8~beta3-0ubuntu7) resolute; urgency=medium
 
   * Consume the 1.0.8-beta3-dtk6-r4 snapshot: use the character-in-box
