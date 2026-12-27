@@ -1,3 +1,9 @@
+dde-daemon (6.3.2-0ubuntu1) resolute; urgency=medium
+
+  * Update to 6.3.2 with WirePlumber Bluetooth headset input fix.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 27 Dec 2026 16:44:00 +0800
+
 dde-daemon (6.3.1-0ubuntu1) resolute; urgency=medium
 
   * New upstream release 6.3.1 with the accounts security-question support

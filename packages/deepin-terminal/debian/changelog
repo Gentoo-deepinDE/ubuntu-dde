@@ -1,3 +1,9 @@
+deepin-terminal (6.6.0-0ubuntu1) resolute; urgency=medium
+
+  * Update to 6.6.0 with ported pixel-size reporting and basic Kitty graphics support.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 27 Dec 2026 16:44:00 +0800
+
 deepin-terminal (6.5.43-0ubuntu5) resolute; urgency=medium
 
   * Consume the 6.5.43-r4 shared snapshot: map placement anchors through

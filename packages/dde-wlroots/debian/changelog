@@ -1,3 +1,9 @@
+dde-wlroots (0.20.2-0ubuntu6) resolute; urgency=medium
+
+  * Update to dde-wlroots-enhanced 48a2276 (release 16) with overlay fixes.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 27 Dec 2026 16:44:00 +0800
+
 dde-wlroots (0.20.2-0ubuntu5) resolute; urgency=medium
 
   * Update to the shared dde-wlroots-enhanced ca4ef69 snapshot (Fedora DDE

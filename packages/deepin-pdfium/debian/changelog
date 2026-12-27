@@ -1,3 +1,9 @@
+deepin-pdfium (1.6.0-0ubuntu1) resolute; urgency=medium
+
+  * Update to 1.6.0 self-contained PDF engine.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 27 Dec 2026 16:44:00 +0800
+
 deepin-pdfium (1.5.8-0ubuntu1) resolute; urgency=medium
 
   * Initial Ubuntu packaging for Ubuntu 26.04.

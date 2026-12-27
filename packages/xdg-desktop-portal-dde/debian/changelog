@@ -1,3 +1,9 @@
+xdg-desktop-portal-dde (6.3.2-0ubuntu1) resolute; urgency=medium
+
+  * Update to enhanced 6.3.2 (8b28ba86): settings passthrough/gtk-im-module forwarding.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Sun, 27 Dec 2026 16:44:00 +0800
+
 xdg-desktop-portal-dde (1.1.12-0ubuntu3) resolute; urgency=medium
 
   * Update to Fedora DDE enhanced 9deff600: upstream 6.3.1 appearance
