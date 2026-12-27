@@ -1,0 +1,11 @@
+--- a/src/window.cpp	2026-12-25 11:01:16.000000000 +0800
++++ b/src/window.cpp	2026-12-27 15:44:54.332219952 +0800
+@@ -5484,7 +5484,7 @@
+     QString target;
+     for (const QChar character : std::as_const(qtProcessFullPath)) {
+         if (character.unicode() < 0x20 || character == QLatin1Char('"') || character == QLatin1Char('\\')) {
+-            target += QStringLiteral("\\u%1").arg(character.unicode(), 4, 16, QLatin1Char('0'));
++            target += QStringLiteral("\\u%1").arg(static_cast<uint>(character.unicode()), 4, 16, QLatin1Char('0'));
+         } else {
+             target += character;
+         }
