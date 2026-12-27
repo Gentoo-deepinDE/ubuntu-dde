@@ -32,3 +32,4 @@ usr/share/polkit-1/rules.d/*.rules
 etc/udev/rules.d/*.rules
 usr/share/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-file-manager/*.json
 usr/bin/dde-usb-repair-dialog
+usr/share/deepin/dde-file-manager/smart-directory/
