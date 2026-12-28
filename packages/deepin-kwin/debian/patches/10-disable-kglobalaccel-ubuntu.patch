@@ -1,0 +1,28 @@
+--- a/src/plugins/CMakeLists.txt
++++ b/src/plugins/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-add_subdirectory(kglobalaccel)
++# add_subdirectory(kglobalaccel)
+ add_subdirectory(qpa)
+ add_subdirectory(idletime)
+ add_subdirectory(windowsystem)
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -460,7 +460,6 @@
+ 
+ target_link_libraries(kwin_wayland
+     KWinQpaPlugin
+-    KF${KF_MAJOR_VERSION}GlobalAccelKWinPlugin
+     KF${KF_MAJOR_VERSION}WindowSystemKWinPlugin
+     KF${KF_MAJOR_VERSION}IdleTimeKWinPlugin
+ )
+--- a/src/main_wayland.cpp
++++ b/src/main_wayland.cpp
+@@ -63,7 +63,6 @@
+ #endif
+ 
+ Q_IMPORT_PLUGIN(KWinIntegrationPlugin)
+-Q_IMPORT_PLUGIN(KGlobalAccelImpl)
+ Q_IMPORT_PLUGIN(KWindowSystemKWinPlugin)
+ Q_IMPORT_PLUGIN(KWinIdleTimePoller)
+ #if PipeWire_FOUND

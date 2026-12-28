@@ -3,3 +3,4 @@
 07-fallapart-over-scale-close.patch
 08-multitask-portal.patch
 09-qt612-unicode-arg-cast.patch
+10-disable-kglobalaccel-ubuntu.patch
