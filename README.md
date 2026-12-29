@@ -294,10 +294,17 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
   systems (Intel xe + NVIDIA) DDM can start Treeland before the xe driver has
   finished probing; starting with only the secondary GPU or `simpledrm` made
   Treeland fall back to pixman and the login screen never appeared.
+- `treeland` 0.12.5-0ubuntu5 repairs stale wallpaper output entries when an
+  output is renamed (for example `eDP-1` to `eDP-2` after a kernel/graphics
+  update). Treeland now reconciles active outputs after loading or refreshing
+  the user config and when wallpaper clients connect or set a wallpaper, so the
+  Control Center wallpaper map is populated and selecting a wallpaper applies
+  again. The installed Ubuntu user's Treeland config was migrated to add the
+  current `eDP-2` entry.
 - The Ubuntu 26.04 rootfs is upgraded to these packages and the live ISO is
-  rebuilt (`155ca8f3...e3952f19`); the signed APT repository `repo` release is
+  rebuilt (`18eb1b47...e6181038`); the signed APT repository `repo` release is
   synchronized with all 338 repository files. The installed Ubuntu system was
-  updated to `treeland` 0.12.5-0ubuntu4.
+  updated to `treeland` 0.12.5-0ubuntu5.
 
 ### 2026-12-28 — Deepin Terminal 6.6.0 fixes and DDE 6.3.2 refresh
 

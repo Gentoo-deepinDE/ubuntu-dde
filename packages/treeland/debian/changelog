@@ -1,3 +1,17 @@
+treeland (0.12.5-0ubuntu5) resolute; urgency=medium
+
+  * Repair stale wallpaper output entries when the output name changes.
+    Treeland only sent the initial wallpaper state and accepted wallpaper
+    changes for outputs already present in the user wallpaperConfig; after a
+    kernel/graphics update renamed the panel from eDP-1 to eDP-2, output
+    config creation could run before the user config finished loading, so
+    the Control Center wallpaper map stayed empty and selecting a wallpaper
+    did nothing.  Reconcile active outputs after config load/refresh and when
+    a wallpaper client connects or sets a wallpaper, and avoid redundant
+    config writes in ensureWallpaperConfigForOutput().
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 29 Dec 2026 16:45:00 +0800
+
 treeland (0.12.5-0ubuntu4) resolute; urgency=medium
 
   * Wait for a render-capable DRM card with a connected display in
