@@ -211,16 +211,16 @@ a language is selected under **Time and date → Language and region**:
 
 | Setting | Storage | Behavior |
 |---|---|---|
-| Display language | `LANG` / `LANGUAGE` in `~/.config/locale.conf` and the Accounts user `Locale` property | Changes UI translations after the next login |
+| Display language | System `/etc/locale.conf` (written through `LocaleHelper.SetLocale()`, with `/etc/default/locale` pointing to it) and the Accounts user `Locale` property | Changes UI translations after the next login; both X11 and Wayland/Treeland sessions read the system locale |
 | Regional format | DConfig `org.deepin.region-format` (`localeName`, `languageRegion`, `country`, date/time/numeric/currency formats, first day of week) | Read by the tray datetime plugin, calendar and Control Center |
-| `LC_*` categories | `~/.config/locale.conf` | Rewritten by `genLocale()` together with the regional format |
-| System default | `/etc/locale.conf` | Installer-wide default for system services and the greeter; per-user language changes do not overwrite it |
+| `LC_*` categories | System `/etc/locale.conf` at session start | `dde-session` normalizes unset categories from system `LANG`; per-user `~/.config/locale.conf` is not used for the session locale |
+| System default | `/etc/locale.conf` | Single source for X11, Wayland/Treeland, greeter and system services |
 
-`dde-control-center` 6.3.1-0ubuntu3 also updates the default regional format,
-area and `LC_*` entries to the matching region when the display language is
-changed, so selecting US English switches date/time formats to `en_US`
-instead of leaving the previous language's format active.  The regional
-format can still be customized independently afterwards.
+Changing the display language updates the system locale and resets the default
+regional format, area and language entries to the new language's region, so
+selecting US English switches date/time formats to `en_US` instead of leaving
+the previous language's format active.  The regional format can still be
+customized independently afterwards.
 
 ### Deepin Picker, EchoFlow and network displays
 
@@ -268,20 +268,25 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
 
 ## Recent updates (last five days)
 
-### 2026-12-29 — Font clipping, X11 language and DDM seat fixes
+### 2026-12-29 — Font clipping, system locale and DDM seat fixes
 
 - `deepin-terminal` 6.6.0-0ubuntu9 consumes the updated `6.6.0` snapshot and
   draws natural-layout text with `Qt::TextDontClip`, so wide Nerd Font
   fallback icons no longer truncate trailing characters in fastfetch key
   labels.
-- `dde-session` 6.3.2-0ubuntu2 consumes the updated `6.3.2` snapshot and
-  applies `~/.config/locale.conf` on X11 sessions too, so the language chosen
-  in Control Center takes effect after re-login under LightDM/X11.
+- Language switching is system-wide: `dde-daemon` 6.3.2-0ubuntu2 updates the
+  system locale through `LocaleHelper.SetLocale()` and reads the system
+  locale file first. `dde-session` 6.3.2-0ubuntu3 reads `/etc/locale.conf`
+  (fallback `/etc/default/locale`) on both X11 and Wayland/Treeland,
+  normalizes `LANGUAGE` and `LC_*` from the system `LANG`, and no longer uses
+  per-user `~/.config/locale.conf` for language. `dde-api` 6.3.2-0ubuntu2
+  adds locale-helper write permissions for `/etc/locale.conf` and
+  `/usr/lib/locale`.
 - `dde-seatd` 0.9.3-6 adds `ReadWritePaths=/run` to `dde-seatd.service`,
   fixing socket creation under `ProtectSystem=strict` on newer systemd and
   the resulting DDM startup crash.
 - The Ubuntu 26.04 rootfs is upgraded to these packages and the live ISO is
-  rebuilt (`d6369dd3...32b688`); the signed APT repository `repo` release is
+  rebuilt (`5477e5d4...c3b6f0`); the signed APT repository `repo` release is
   synchronized with all 338 repository files.
 
 ### 2026-12-28 — Deepin Terminal 6.6.0 fixes and DDE 6.3.2 refresh

@@ -26,6 +26,7 @@ override_dh_install:
 	rm -rf debian/dde-api/var/lib/polkit-1
 	ln -sf deepin-locale-helper.service debian/dde-api/lib/systemd/system/dbus-org.deepin.dde.LocaleHelper1.service
 	install -Dm644 debian/deepin-api-tmpfiles.conf debian/dde-api/usr/lib/tmpfiles.d/deepin-api-tmpfiles.conf
+	install -Dm644 debian/deepin-locale-helper-paths.conf debian/dde-api/usr/lib/systemd/system/deepin-locale-helper.service.d/locale-paths.conf
 
 override_dh_installsystemd:
 	dh_installsystemd --no-start --no-restart-on-upgrade
