@@ -289,9 +289,15 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
   `WallpaperPreviewItem.qml` imports QtMultimedia; without that QML module the
   Personalization plugin failed with `MainObjErr`, hiding the Wallpaper page
   and making the Treeland background impossible to change.
+- `treeland` 0.12.5-0ubuntu4 waits in `treeland.sh` for a render-capable DRM
+  card with a connected display before probing the renderer. On hybrid GPU
+  systems (Intel xe + NVIDIA) DDM can start Treeland before the xe driver has
+  finished probing; starting with only the secondary GPU or `simpledrm` made
+  Treeland fall back to pixman and the login screen never appeared.
 - The Ubuntu 26.04 rootfs is upgraded to these packages and the live ISO is
-  rebuilt (`180f7106...553215`); the signed APT repository `repo` release is
-  synchronized with all 338 repository files.
+  rebuilt (`155ca8f3...e3952f19`); the signed APT repository `repo` release is
+  synchronized with all 338 repository files. The installed Ubuntu system was
+  updated to `treeland` 0.12.5-0ubuntu4.
 
 ### 2026-12-28 — Deepin Terminal 6.6.0 fixes and DDE 6.3.2 refresh
 

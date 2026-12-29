@@ -1,3 +1,13 @@
+treeland (0.12.5-0ubuntu4) resolute; urgency=medium
+
+  * Wait for a render-capable DRM card with a connected display in
+    treeland.sh before probing the renderer.  On hybrid GPU systems (for
+    example Intel xe + NVIDIA) DDM can start Treeland before the iGPU driver
+    has finished probing; starting with only the secondary GPU or simpledrm
+    makes Treeland fall back to pixman and the login screen never comes up.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 29 Dec 2026 16:10:00 +0800
+
 treeland (0.12.5-0ubuntu3) resolute; urgency=medium
 
   * Update to treeland-enhanced 0.12.5-50 (5650caf): partial Qt Quick
