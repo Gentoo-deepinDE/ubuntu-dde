@@ -1,3 +1,10 @@
+deepin-terminal (6.6.0-0ubuntu9) resolute; urgency=medium
+
+  * Draw natural-layout text without clipping to the terminal run rectangle
+    so Nerd Font fallback icons no longer truncate trailing fastfetch labels.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 29 Dec 2026 14:25:00 +0800
+
 deepin-terminal (6.6.0-0ubuntu8) resolute; urgency=medium
 
   * Fix TUI mouse reporting for right/middle button drag and release, and

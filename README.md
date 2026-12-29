@@ -241,9 +241,9 @@ install-path and NetworkManager cast fixes merged.  EchoFlow records through
 
 ### Deepin Terminal image display
 
-`deepin-terminal` 6.5.43-0ubuntu5 consumes the shared snapshot tag
-`6.5.43-r4` (no Debian patch series) and adds image display to the vendored
-`terminalwidget` library:
+`deepin-terminal` 6.6.0-0ubuntu9 consumes the shared snapshot tag `6.6.0`
+(no Debian patch series) and ports image display to the rewritten
+`DTerminal*` widget:
 
 | Capability | Behavior |
 |---|---|
@@ -252,12 +252,11 @@ install-path and NetworkManager cast fixes merged.  EchoFlow records through
 | Scrollback and redraw | Placements track scrolling, including into scrollback, stay anchored across window resize and line reflow and its scrollback history, and only move with the active scroll region (DECSTBM, insert/delete lines); drawings are clipped to their placement cell rectangle and the terminal grid, can be redrawn below or above text, and scale with terminal font size changes (including Ctrl+wheel zoom) |
 | Terminal queries | Primary DA advertises Sixel (`CSI ?62;1;4c`); `CSI 14t`/`16t`/`18t` report text-area pixels, cell pixels and character size; the PTY `winsize` carries `ws_xpixel`/`ws_ypixel` (updated on resize and font change) so `kitten icat` detects the window size |
 
-The snapshot merges the overlay patches `01-no-chardet.patch`,
-`02-terminal-graphics-protocols.patch`,
-`03-terminal-graphics-placement-stability.patch`,
-`04-terminal-graphics-keep-scrollback-placements.patch` and
-`05-terminal-graphics-clip-and-zoom.patch`; `libchardet-dev` and
-`libchardet1` are no longer needed by the package.
+The 6.6.0 snapshot merges the overlay pixel-size reporting, graphics
+placement/scroll/erase hooks, Kitty APC and Sixel rendering, TUI mouse-mode
+signal wiring, natural-layout text rendering without clipping wide Nerd Font
+fallback glyphs, and Kitty placement aspect/scaling fixes; `libchardet-dev`
+and `libchardet1` are no longer needed by the package.
 
 Examples inside Deepin Terminal:
 
@@ -269,244 +268,42 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
 
 ## Recent updates (last five days)
 
-### 2026-12-21 — Weather applet: offline world city search and coordinate entry
+### 2026-12-29 — Font clipping, X11 language and DDM seat fixes
 
-- `dde-shell-weather-plugin` 1.6.4-0ubuntu3 syncs upstream main `4546bd0`.
-  The previously local China administrative divisions change and the new
-  localized location picker are both merged upstream, so the Ubuntu patch
-  series is dropped.
-- The location dialog now supports automatic location, manual city search and
-  separate latitude/longitude coordinate entry. Manual search uses the built-in
-  offline world city database (capitals, first-level administrative seats,
-  cities with 100k+ population and cities with localized names), displays names
-  in the current UI language, and allows editing the display name without
-  changing coordinates. It does not require OpenCC, external translation
-  commands or runtime translation APIs.
-- The China city database keeps the current AreaCity administrative divisions
-  merged from pull request #2.
+- `deepin-terminal` 6.6.0-0ubuntu9 consumes the updated `6.6.0` snapshot and
+  draws natural-layout text with `Qt::TextDontClip`, so wide Nerd Font
+  fallback icons no longer truncate trailing characters in fastfetch key
+  labels.
+- `dde-session` 6.3.2-0ubuntu2 consumes the updated `6.3.2` snapshot and
+  applies `~/.config/locale.conf` on X11 sessions too, so the language chosen
+  in Control Center takes effect after re-login under LightDM/X11.
+- `dde-seatd` 0.9.3-6 adds `ReadWritePaths=/run` to `dde-seatd.service`,
+  fixing socket creation under `ProtectSystem=strict` on newer systemd and
+  the resulting DDM startup crash.
+- The Ubuntu 26.04 rootfs is upgraded to these packages and the live ISO is
+  rebuilt (`d6369dd3...32b688`); the signed APT repository `repo` release is
+  synchronized with all 338 repository files.
 
-### 2026-12-21 — Fcitx5 Simple themes, dictionaries and metapackage fix
+### 2026-12-28 — Deepin Terminal 6.6.0 fixes and DDE 6.3.2 refresh
 
-- New `fcitx5-simple-theme` 0.1.0-0ubuntu1 package provides only the Simple
-  series Fcitx5 input-panel themes (`Simple-dark` and `Simple-white`) in
-  `/usr/share/fcitx5/themes`.
-- New `fcitx5-pinyin-dict-zh` 2026.12.21-0ubuntu1 package installs
-  `zhwiki.dict` and ten selected Sogou cell dictionaries (finance, law,
-  classical poetry, mechanical, computer, architecture, agriculture,
-  medicine, government and Chinese history) system-wide for Fcitx5 Pinyin.
-- `deepin-desktop` 6.3.2 drops the stale `dde-file-manager-dock-plugin`
-  dependency: `dde-desktop` 6.6.16 now ships the folder-provider shell
-  plugin, and the old 6.6.13 package conflicted with it on upgrade/install.
+- `deepin-terminal` 6.6.0 restores the full Kitty graphics protocol in the
+  rewritten `DTerminalParser`/`DTerminalScreen` (transmit/display/place/delete,
+  chunked base64 uploads, file media safeguards, cropping/scaling, zlib,
+  placement scrolling/resize anchoring, opacity, ids and cursor policy) and
+  restores natural Nerd Font text layout. TUI mouse reporting now encodes
+  right and middle drag motion and button release events correctly.
+- Ubuntu packaging rebuilds `deepin-terminal` through `6.6.0-0ubuntu8` with the
+  same fixes and refreshes the signed APT repository index.
 
-### 2026-12-20 — Launcher scrolling, sorting modes and Launcher settings page
+### 2026-12-27 — DDE 6.3.2 sync
 
-- `dde-launchpad` 6.3.1-0ubuntu2 consumes the `6.3.1-r1` shared snapshot.
-  Fullscreen mode now has a settings popup and DConfig-backed scroll direction
-  (`fullscreenVerticalScroll`) and sorting mode (`fullscreenSortMode`):
-  vertical mode is one continuous scrolling page with optional pinyin/Latin
-  first-letter grouping (large letters aligned with each group's first row),
-  while horizontal paged mode adds an exclusive category grouping mode with
-  category titles and per-type pages. Custom mode keeps the plain continuous
-  layout without letters. Includes zh_CN, zh_HK and zh_TW translations.
-- `dde-control-center` 6.3.1-0ubuntu4 consumes the `6.3.1-r3` shared snapshot
-  and adds a dedicated Launcher settings category with the same fullscreen
-  scroll and sort options plus windowed sorting; changes are hot-reloaded via
-  DConfig. Both packages also carry the launcher account avatar and username
-  in the windowed bottom bar and fullscreen header.
-
-### 2026-12-20 — Current China administrative divisions in weather applet
-
-- `dde-shell-weather-plugin` 1.6.4-0ubuntu2 replaces the GeoNames-derived
-  China city database with current AreaCity administrative divisions (release
-  `2025.251231.260403`, updated 2026-04-03): obsolete names such as 垦利县,
-  文登市, 长岛县 and 蓬莱市 are replaced by 垦利区, 文登区 and 蓬莱区, with
-  current pinyin and centre coordinates. The generator and regression tests
-  are updated in the same patch.
-
-### 2026-12-20 — Treeland 0.12.5-50, dde-wlroots 0.20.2-11 and GTK theme sync
-
-- `treeland` 0.12.5-0ubuntu3 consumes shared snapshot tag `0.12.5-r2`
-  (Fedora DDE Remix treeland-enhanced release 50, `5650caf`, upstream 0.12.5
-  master `596e8d214`): partial Qt Quick damage redraws on GLES2 and Vulkan
-  (`WAYLIB_DAMAGE=off` forces full redraw), the enhanced Vulkan backend and
-  automatic Vulkan → GLES2 → Pixman renderer selection (NVIDIA devices with
-  Vulkan API below 1.3 are skipped unless the backend is selected explicitly),
-  per-output damage history and mirror/layout rollback fixes, the backlight
-  udev helper/rules, and opt-in prelaunch splash. The overlay window-effect,
-  GXDE AI See portal, close-shatter and window-avoidance/slide-planner patches
-  are rebased onto the new base. Ubuntu 26.04's Qt 6.10.2 automatically
-  disables the Vulkan renderer and uses GLES2/Pixman; Qt >= 6.11 builds can
-  enable Vulkan.
-- `dde-wlroots` 0.20.2-0ubuntu5 consumes shared snapshot tag `0.20.2-ca4ef69`
-  (Fedora release 11, rebased onto linuxdeepin/dde-wlroots `eefd0ce` /
-  Debian 0.20.2.3), adding `_NET_WM_STATE` clearing,
-  ext-image-copy-capture/screencopy pause/resume support and per-client output
-  mode publication when a re-enabled head gains modes. The snapshot merges
-  the Wayland/pixman floor relaxations, printf pnpids generator, compressed
-  DMA-BUF bounds fix and Wayland-to-XWayland DnD fix, so the separate Ubuntu
-  patch queue is removed.
-- `deepin-gtk-theme` 25.3.7-0ubuntu2 adds the Fedora 25.3.7-4 patch showing
-  the restore glyph on maximized GTK 3 windows in the light and dark themes.
-
-### 2026-12-20 — GXDE AI See portal icon
-
-- `gxde-ai-see` 1.0.8~beta3-0ubuntu7 consumes the `1.0.8-beta3-dtk6-r4`
-  snapshot: the AI See application, tray, favicon and Web UI icons use the
-  character-in-box logo (`67e9c0aad2d080588687b027442fb3b0.png`), while the
-  传送门 (`gxde-ai-see-portal.desktop`) entry keeps its dedicated
-  `gxde-ai-see-portal` hicolor icon set generated from the portrait image.
-
-### 2026-12-19 — Deepin Terminal 6.5.43-0ubuntu5: Kitty graphics and Sixel
-
-- `deepin-terminal` 6.5.43-0ubuntu5 consumes the shared snapshot tag
-  `6.5.43-r4`, adding Kitty graphics protocol (primary) and Sixel image
-  display in the vendored `terminalwidget`, with placements drawn below
-  or above text, scrollback-aware scrolling, deletion and query replies,
-  DA Sixel advertisement and `CSI 14t`/`16t`/`18t` plus PTY
-  `ws_xpixel`/`ws_ypixel` reporting for `kitten icat`. The snapshot
-  merges `01-no-chardet.patch`, so `libchardet-dev`/`libchardet1` were
-  dropped from the build and runtime dependencies.
-- The `6.5.43-r2` snapshot adds `03-terminal-graphics-placement-stability.patch`:
-  image placements stay anchored across window resize and line reflow,
-  and only scroll with the active scroll region, fixing images drifting
-  relative to terminal text (including after insert/delete lines).
-- The `6.5.43-r3` snapshot adds `04-terminal-graphics-keep-scrollback-placements.patch`:
-  scrollback-anchored placements survive column reflow, so the first
-  image printed at shell startup is no longer dropped when the scrollbar
-  appears and reflows the terminal.
-- The `6.5.43-r4` snapshot adds `05-terminal-graphics-clip-and-zoom.patch`:
-  placement anchors are mapped through scrollback reflow, every history
-  line is recorded when a placement scrolls the screen, drawings are
-  clipped to their placement cell rectangle and the terminal grid, and
-  placements scale with terminal font size changes so Ctrl+wheel zoom
-  resizes images together with text.
-- Verified with `kitty +kitten icat` (stream/file modes, chunked uploads,
-  `--place`, `--z-index`), `viu`, ImageMagick Sixel output, window
-  resize/reflow, scrollback reflow, placement bounds, Ctrl+wheel zoom
-  scaling and scroll-region tests.
-
-### 2026-12-19 — Display language now syncs regional format
-
-- `dde-control-center` 6.3.1-0ubuntu3 consumes the `6.3.1-r2` shared
-  snapshot: selecting a new display language in Control Center → Time and
-  date → Language and region now also updates the default regional format,
-  area, date/time/numeric/currency formats and the `LC_*` entries in
-  `~/.config/locale.conf` to the matching region.  Previously only
-  `LANG`/`LANGUAGE` changed, so the dock datetime and other regional
-  formats could stay in the old language (for example showing Chinese
-  `上午 h:mm`/`yyyy/M/d` formats with a US English session).
-
-### 2026-12-18 — Deepin Picker, EchoFlow, network displays and complete metapackage
-
-- New `deepin-picker` 6.0.12-0ubuntu1 consuming the merged
-  `Gentoo-deepinDE/deepin-picker` tag `6.0.12` snapshot; installs the Qt 6 /
-  DTK 6 color picker, D-Bus service, desktop entry, icon, translations and
-  manuals, and adds the package to `ubuntudde-desktop`.
-- New `deepin-network-displays` 0.90.5-0ubuntu1 consuming the merged
-  `Gentoo-deepinDE/deepin-network-displays` tag `0.90.5` snapshot (with the
-  overlay install-path and NetworkManager cast patches merged); installs
-  `/usr/bin/deepin-network-display-daemon`, the
-  `com.deepin.Cooperation.NetworkDisplay` D-Bus service, its systemd user
-  unit, service-trigger metadata and translations.
-- New `deepin-echoflow` 0.2.12-0ubuntu1 consuming the merged
-  `Gentoo-deepinDE/deepin-echoflow` tag `0.2.12` snapshot with vendored
-  CrispASR (5d7d8dd) and ggml (c36dab8) and the Fcitx5 C++20, systemd
-  working-directory and Treeland/Wayland capsule patches merged.  The
-  postinst enables/starts `echoflow.service` and `echoflow-ui.service` for
-  active local graphical sessions and reloads Fcitx5; model weights are
-  downloaded from the EchoFlow settings UI.
-- `ubuntudde-desktop` 6.3.10 adds `deepin-picker`, `deepin-echoflow` and
-  `deepin-network-displays`.
-
-### 2026-12-18 — Quick-settings r1 sync and complete metapackage
-
-- `dde-session` 6.3.1-0ubuntu2: consume the `6.3.1-r1` snapshot and add
-  `dde-treeland-display`, exporting `org.deepin.dde.Display1` (monitors,
-  primary output, brightness and color temperature) for the quick-settings
-  panel under Treeland.
-- `dde-tray-loader` 6.3.1-0ubuntu2: consume the `6.3.1-r1` snapshot so the
-  eye-comfort-mode tray plugin loads on Wayland as well as X11.
-- `dde-control-center` 6.3.1-0ubuntu2: consume the `6.3.1-r1` snapshot with
-  the `WIRELESS_CASTING_ENABLED` guard typo fix and build with
-  `-DENABLE_WIRELESS_CASTING=ON`, producing the wireless-casting quick-panel
-  plugin cleanly instead of reusing stale build output.
-- `ubuntudde-desktop` 6.3.9: complete the metapackage with the remaining
-  Deepin and GXDE packages (`deepin-voice-note`, `deepin-wallpapers-classic`,
-  `com.deepin.gomoku`, `com.deepin.lianliankan`,
-  `libdeepin-ocr-plugin-manager`, `gxde-ai-see`, `gxde-ai-controller`,
-  `gxde-ai-core`, `gxde-k9`).
-
-### 2026-12-18 — Deepin Voice Notes 6.6.10
-
-- New `deepin-voice-note` 6.6.10-0ubuntu1 package consuming the merged
-  `Gentoo-deepinDE/deepin-voice-note` tag `6.6.10` snapshot: Qt 6 / DTK 6
-  port with the `libdmr` audio backend (VLC 3 headers and runtime code
-  compiled out under `MPV_PLAYENGINE`), Qt 6.10 and Qt 6.12 compatible.
-  Installs the editor, manual assets, translations, desktop entry and the
-  `org.deepin.voicenote` D-Bus service.
-- `treeland` 0.12.5-0ubuntu1 syncs upstream 0.12.5 on the Fedora DDE Remix
-  enhanced base with the overlay window-effect, GXDE portal, close-shatter
-  and avoidance/slide-planner patches merged in the shared snapshot; the
-  Debian patch series is no longer applied at build time.
-- `xdg-desktop-portal-dde` 1.1.12-0ubuntu3 updates to Fedora DDE enhanced
-  `9deff600` with the upstream 6.3.1 appearance sync, Wayland screenshot and
-  PipeWire screencast fixes, native DDE appearance preference and persisted
-  global-shortcuts fix.
-- `dde-session-shell` 6.3.1-0ubuntu1 syncs upstream 6.3.1 from the merged
-  shared snapshot: security-question password reset in the session shell and
-  auth-type switching after password expiry, keeping the LightDM Qt 6
-  visibility and greeter PAM fallback fixes.
-- `dde-wlroots` 0.20.2-0ubuntu4 and `treeland` 0.12.5-0ubuntu2 fix Wayland →
-  XWayland drag-and-drop (such as dragging files onto QQ under Treeland) by
-  not sending `XdndLeave`/clearing the negotiated action after `XdndDrop`;
-  treeland is rebuilt against the updated static wlroots.
-
-### 2026-12-17 — Deepin 27 / DDE 6.3.1 sync
-
-- **Deepin 27 / DDE 6.3.1 sync:** `dde-api`, `dde-appearance`,
-  `dde-application-manager`, `dde-control-center`, `dde-daemon`,
-  `dde-launchpad`, `dde-network-core`, `dde-services`, `dde-session`,
-  `dde-shell`, `dde-tray-loader` and `deepin-service-manager` 6.3.1, plus
-  `dde-file-manager` 6.6.16, are packaged from the merged
-  `Gentoo-deepinDE` snapshot tags (`6.3.1` / `6.6.16`). All moved packages
-  build from the shared snapshots without a Debian patch series;
-  `dde-control-center` 6.3.1 adds `dde-security-question-helper` (with
-  `libcrypt-dev`); `dde-daemon` 6.3.1 adds accounts security-question
-  support and audio event fixes; `dde-shell` 6.3.1 is based on the Fedora
-  Remix `fix/crash` branch; `dde-services` 6.3.1 on the Fedora Remix
-  duplicate-trigger fix.
-- `gxde-ai-see` 1.0.8~beta3-0ubuntu5 (with `gxde-ai-controller`) consumes
-  the merged `1.0.8-beta3-dtk6-r2` snapshot and installs the new rounded
-  logo for the application, portal entry and Web UI; the portal panel and
-  exploded-overview WM blur is disabled on both X11 and Wayland/Treeland
-  (the prior X11 portal fixes, larger window grid and Gradle test skip are
-  merged in the snapshot).
-- The GXDE AI See big-bang portal is provided on both compositors:
-  Treeland 0.12.5-0ubuntu1 implements the Wayland/Treeland portal in
-  `treeland` (`13-window-effects-and-gxde-portal.patch`, proxied by
-  `treeland-sd` as `org.gxde.Portal`), while `deepin-kwin`
-  6.1.69-0ubuntu3 implements the X11-session path
-  (`08-multitask-portal.patch`).
-- `dde-control-center` 6.3.1-0ubuntu1 carries the X11 effect-switch fixes from
-  6.3.0-0ubuntu7 (`xcb` platform name instead of `x11`, no sibling-switch
-  toggling, immediate KWin `reconfigure`, Stacked avoidance depends on
-  Collision push).
-- `deepin-kwin` 6.1.69-0ubuntu3 adds
-  `07-fallapart-over-scale-close.patch` so the loaded Fall Apart effect owns
-  the close animation instead of `kwin4_effect_scale` stealing
-  `WindowClosedGrabRole`, and `08-multitask-portal.patch` exposing the X11
-  multitask view as `org.gxde.Portal` for AI See: the view stays open during
-  the drag, highlights the hovered window, forwards Xdnd enter/position/drop
-  with mapped coordinates and the drag icon, and activates the target on
-  mouse release.
-- New `gxde-k9` 2.0.0-0ubuntu1 supplies the service watchdog required by
-  `gxde-ai-see`'s autostart switch; `gxde-ai-see` and `gxde-ai-controller`
-  depend on it.
-- `dde-tray-loader` 6.3.1-0ubuntu1 and `dde-shell` 6.3.1-0ubuntu1 carry the
-  merged tray submenu fixes, media/mail card sizing, remote-session
-  switch-user hiding, Wayland display-mode OSD, scoped EGL workaround,
-  hover-edge activation and XIO teardown guard.
-- `deepin-image-viewer` 6.1.9-0ubuntu1 syncs the latest official release.
+- DDE 6.3.2 core snapshots updated and built for Gentoo and Ubuntu:
+  `dde-appearance`, `dde-application-manager`, `dde-control-center`,
+  `dde-file-manager`, `dde-launchpad`, `dde-network-core`, `dde-services`,
+  `dde-session`, `dde-session-shell`, `dde-session-ui`, `dde-shell`,
+  `dde-tray-loader`, `deepin-service-manager`, `dde-calendar`, `deepin-pdfium`,
+  `deepin-compressor` and related support packages; `deepin-terminal` 6.6.0
+  adopts the rewritten `DTerminal*` widget.
 
 ## Install
 

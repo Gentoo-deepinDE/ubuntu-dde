@@ -1,3 +1,10 @@
+dde-seatd (0.9.3-6) resolute; urgency=medium
+
+  * Add ReadWritePaths=/run to dde-seatd.service so the daemon can create its
+    sockets under ProtectSystem=strict on newer systemd, fixing DDM startup.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 29 Dec 2026 14:25:00 +0800
+
 dde-seatd (0.9.3-5) resolute; urgency=medium
 
   * Add the dde account to the video and render groups so treeland can use

@@ -1,0 +1,12 @@
+--- a/contrib/systemd/dde-seatd.service
++++ b/contrib/systemd/dde-seatd.service
+@@ -19,6 +19,9 @@
+ # Filesystem lockdown
+ ProtectHome=true
+ ProtectSystem=strict
++# dde-seatd creates its sockets in /run; ProtectSystem=strict mounts /run
++# read-only, so explicitly allow writing the daemon sockets there.
++ReadWritePaths=/run
+ ProtectKernelTunables=true
+ ProtectControlGroups=true
+ PrivateTmp=true

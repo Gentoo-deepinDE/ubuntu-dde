@@ -1,3 +1,10 @@
+dde-session (6.3.2-0ubuntu2) resolute; urgency=medium
+
+  * Apply ~/.config/locale.conf on X11 sessions too, so the language selected
+    in Control Center takes effect after re-login under LightDM/X11.
+
+ -- Up-Inhalchu <wang2020aa@outlook.com>  Tue, 29 Dec 2026 14:25:00 +0800
+
 dde-session (6.3.2-0ubuntu1) resolute; urgency=medium
 
   * Update to 6.3.2 (DDE 6.3.2 sync).
