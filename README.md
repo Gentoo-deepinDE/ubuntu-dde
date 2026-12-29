@@ -268,7 +268,7 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
 
 ## Recent updates (last five days)
 
-### 2026-12-29 — Font clipping, system locale and DDM seat fixes
+### 2026-12-29 — Font clipping, system locale, DDM seat and Treeland wallpaper fixes
 
 - `deepin-terminal` 6.6.0-0ubuntu9 consumes the updated `6.6.0` snapshot and
   draws natural-layout text with `Qt::TextDontClip`, so wide Nerd Font
@@ -285,8 +285,12 @@ magick ~/Pictures/example.png sixel:-         # Sixel output
 - `dde-seatd` 0.9.3-6 adds `ReadWritePaths=/run` to `dde-seatd.service`,
   fixing socket creation under `ProtectSystem=strict` on newer systemd and
   the resulting DDM startup crash.
+- `dde-control-center` 6.3.2-0ubuntu2 depends on `qml6-module-qtmultimedia`.
+  `WallpaperPreviewItem.qml` imports QtMultimedia; without that QML module the
+  Personalization plugin failed with `MainObjErr`, hiding the Wallpaper page
+  and making the Treeland background impossible to change.
 - The Ubuntu 26.04 rootfs is upgraded to these packages and the live ISO is
-  rebuilt (`5477e5d4...c3b6f0`); the signed APT repository `repo` release is
+  rebuilt (`180f7106...553215`); the signed APT repository `repo` release is
   synchronized with all 338 repository files.
 
 ### 2026-12-28 — Deepin Terminal 6.6.0 fixes and DDE 6.3.2 refresh

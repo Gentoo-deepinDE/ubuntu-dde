@@ -48,6 +48,7 @@ Depends:
  qml6-module-qt-labs-qmlmodels,
  qml6-module-qtquick-dialogs,
  qml6-module-qtquick-effects,
+ qml6-module-qtmultimedia,
  libdtk6declarative(>> 6.7.40),
  dde-daemon (>> 6.1.99),
  dde-services (>> 1.0.39),
